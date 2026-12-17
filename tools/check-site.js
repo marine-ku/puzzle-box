@@ -4,7 +4,8 @@
 //
 // 確かめること
 //   - トップページの「あそぶ」のリンク先に、ゲームのフォルダ（index.html）があるか
-//   - 各ゲームの index.html が ../firebase-config.js と ../cloud.js を読み込んでいるか
+//   - 各ゲームの index.html が ../firebase-config.js・../cloud.js・../site-nav.js を読み込んでいるか
+//   - 画面の上に、トップページへ戻るバーが出ているか
 //   - ページを開いたときにエラーが出ないか
 //   - ログインした状態で、ゲームが保存場所（SiteCloud.open）を開くか。保存名がゲームどうしでかぶっていないか
 // 本物の Firebase にはつながず、cloud.js をにせもの（メモリに保存するだけ）に差しかえて確かめる。
@@ -57,12 +58,15 @@ const server = http.createServer((req, res) => {
     const html = path.join(root, g, 'index.html');
     if (!fs.existsSync(html)) { problems.push(`${g}/index.html がありません（書き出しを忘れていませんか）`); continue; }
     const text = fs.readFileSync(html, 'utf8');
-    if (!text.includes('../firebase-config.js') || !text.includes('../cloud.js')) problems.push(`${g}/index.html が共通の保存の仕組みを読み込んでいません（tools/export-site.js で書き出し直してください）`);
+    if (!['../firebase-config.js', '../cloud.js', '../site-nav.js'].every((f) => text.includes(f))) problems.push(`${g}/index.html がサイト共通のファイルを読み込んでいません（tools/export-site.js で書き出し直してください）`);
     errs.length = 0;
     await page.goto(base + g + '/');
     await page.waitForTimeout(1500);
     const opens = await page.evaluate(() => window.__opens || []);
     if (errs.length) problems.push(`${g} でエラー: ` + errs.join(' / '));
+    const nav = await page.evaluate(() => { const a = document.querySelector('.site-nav a'), app = document.getElementById('app'); return { home: a && a.getAttribute('href'), fits: !app || Math.round(app.getBoundingClientRect().bottom) <= innerHeight }; });
+    if (nav.home !== '../') problems.push(`${g} に、トップページへ戻るバーが出ていません`);
+    if (!nav.fits) problems.push(`${g} の画面が、トップページへ戻るバーの分だけ下にはみ出しています（#app の高さを確かめてください）`);
     if (!opens.length) console.log(`  注意: ${g} はログインして保存する仕組み（SiteCloud.open）を使っていません`);
     for (const n of new Set(opens)) (names[n] = names[n] || []).push(g);
     console.log(`${g}: 保存名 ${opens.length ? [...new Set(opens)].join(', ') : '（なし）'}`);

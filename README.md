@@ -36,6 +36,7 @@ Firebase の画面はメニューの名前が変わることがあるので、�
 | `index.html`, `*.jpg` | トップページ（ゲームを選ぶ） |
 | `amedama-pop/`, `kasane-tile/` | 各ゲーム（元のリポジトリから書き出したもの） |
 | `cloud.js` | Google でログインして保存する仕組み（設定がなければ何もしない） |
+| `site-nav.js` | ゲームの画面の上に出す、トップページへ戻るバー |
 | `firebase-config.js` | Firebase の設定の値 |
 | `firestore.rules` | 保存を本人だけが読み書きできるようにするルール（Firebase に貼るもの） |
 | `tools/check-site.js` | 公開前の確認スクリプト（`node tools/check-site.js`） |

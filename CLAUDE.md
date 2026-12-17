@@ -23,7 +23,7 @@
    ```sh
    node tools/export-site.js <このリポジトリのフォルダ> <ゲームのフォルダ名>
    ```
-   `index.html`・`style.css`・`*.js` だけがコピーされ、`index.html` の最初の `<script src=...>` の前に、共通の `../firebase-config.js` と `../cloud.js` を読む行が入る。
+   `index.html`・`style.css`・`*.js` だけがコピーされ、`index.html` の最初の `<script src=...>` の前に、共通の `../firebase-config.js`・`../cloud.js`・`../site-nav.js` を読む行が入る。
 3. **表紙の画像**：ゲームの画面のスクリーンショットを `<フォルダ名>.jpg` としてルートに置く（縦長、幅 500px 前後、JPEG の画質 80 くらい）。Playwright で撮って、Pillow などで JPEG にすればよい。
 4. **トップページ（`index.html`）に1つ足す**：
    - 既存の `<section class="game">…</section>` を1つコピーして、画像・`alt`・名前・説明・箇条書き・リンク（`href="<フォルダ名>/"`）を書きかえる
@@ -39,6 +39,7 @@
 ## ゲームの条件
 
 - **フォルダの中だけで動く**：`index.html` から `<script src="…">` で JS を読み、ファイルは `index.html`・`style.css`・`*.js` だけ。画像や音のファイルは書き出しでコピーされないので、絵は canvas や SVG で描き、音は WebAudio で鳴らす（どうしても要るなら `tools/export-site.js` を直す）。
+- **画面全体を `<div id="app">` に入れ、高さは `100dvh` にする**：`site-nav.js` が画面の上に「トップページへ戻るバー」（高さ 42px＋ノッチの分）を出し、`#app` をその分だけ低くする。ダイアログの背景を `.sheet`（`position:fixed; inset:0`）にしていれば、バーの下から始まるように直される。ほかの作りのときは `site-nav.js` の CSS をそのゲームに合わせて足す
 - **ブラウザ保存のキーはゲームごとに別にする**：同じドメイン（`marine-ku.github.io`）のゲームは localStorage を共有する。`<フォルダ名>-v1` のようにする。
 - **ログインして保存（任意だが、付けるのがおすすめ）**：公開ページでは `window.SiteCloud` がある（`cloud.js`）。ゲームのスクリプトより先に読まれるので、起動時にあるかどうかで分かる。
   - `await SiteCloud.open('<保存名>')` → ログインしていれば保存場所 `{ get(), set(d) }`、していなければ `null`
@@ -78,6 +79,7 @@
 | `index.html`, `*.jpg` | トップページ（ゲームを選ぶ）と表紙の画像 |
 | `amedama-pop/`, `kasane-tile/` | 各ゲーム（`marine-ku/Claude` から書き出したもの。直接直さない） |
 | `cloud.js` | Google でログインして保存する仕組み（`window.SiteCloud`）。設定がなければ何もしない |
+| `site-nav.js` | ゲームの画面の上に出す、トップページへ戻るバー |
 | `firebase-config.js` | Firebase の設定の値 |
 | `firestore.rules` | 保存を本人だけが読み書きできるようにするルール（Firebase に貼ったものの控え） |
 | `tools/check-site.js` | 公開前の確認スクリプト |
