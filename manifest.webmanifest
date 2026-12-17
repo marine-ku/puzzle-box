@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "パズルのおもちゃ箱",
+  "short_name": "おもちゃ箱",
+  "description": "ブラウザですぐ遊べる、終わりのないパズルゲーム",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1d1233",
+  "theme_color": "#1d1233",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "あめだまポップ", "url": "amedama-pop/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "かさねタイル", "url": "kasane-tile/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}

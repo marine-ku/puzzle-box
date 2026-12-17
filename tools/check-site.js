@@ -43,6 +43,15 @@ const server = http.createServer((req, res) => {
   const games = [...top.matchAll(/<a class="play[^"]*" href="([^"/]+)\/">/g)].map((m) => m[1]);
   if (!games.length) problems.push('トップページに「あそぶ」のリンクが見つかりません');
 
+  // ホーム画面に追加するための設定（manifest とアイコン）
+  try {
+    const man = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
+    for (const ic of man.icons || []) if (!fs.existsSync(path.join(root, ic.src))) problems.push('アイコンがありません: ' + ic.src);
+    for (const sc of man.shortcuts || []) if (!fs.existsSync(path.join(root, sc.url, 'index.html'))) problems.push('manifest のショートカットの行き先がありません: ' + sc.url);
+    const scs = (man.shortcuts || []).map((s) => s.url.replace(/\/$/, ''));
+    for (const g of games) if (!scs.includes(g)) console.log(`  注意: ${g} が manifest.webmanifest の shortcuts にありません（ホーム画面のアイコンを長押ししたときの一覧）`);
+  } catch (e) { problems.push('manifest.webmanifest が読めません: ' + e.message); }
+
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));

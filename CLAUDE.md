@@ -30,11 +30,12 @@
    - 帯の背景色は `.game:nth-of-type(n)` で決めている。3本目なら `.game:nth-of-type(3){background:#…}` を足す（ほかの帯と見分けやすい暗めの色）
    - 「あそぶ」ボタンの色は `.pink` `.orange` のようなクラス。新しい色ならクラスを足す（白い文字が読める濃さにする）
    - `<meta name="description">` の「パズルゲーム2つ」などの数と、紹介文を合わせる
-5. **README.md**：ゲームの表と「ファイル構成」に1行ずつ足す。「ゲームを更新するとき」のコマンドにもフォルダ名を足す。
-6. **確かめる**：このリポジトリのルートで `node tools/check-site.js`（Node.js と Playwright が要る）。「OK」と出ればよい。
-7. **公開**：コミットして `main` に push（push する前にユーザーに確認する）。数分後、ユーザーに公開ページを開いて遊べるか見てもらう。
+5. **ホーム画面のアプリ（`manifest.webmanifest`）**：`shortcuts` に `{ "name": "<ゲーム名>", "url": "<フォルダ名>/", ... }` を1つ足す（アイコンを長押ししたときの一覧）。`sw.js` は、トップページの「あそぶ」のリンクから自動でゲームを見つけるので、直さなくてよい
+6. **README.md**：ゲームの表と「ファイル構成」に1行ずつ足す。「ゲームを更新するとき」のコマンドにもフォルダ名を足す。
+7. **確かめる**：このリポジトリのルートで `node tools/check-site.js`（Node.js と Playwright が要る）。「OK」と出ればよい。
+8. **公開**：コミットして `main` に push（push する前にユーザーに確認する）。数分後、ユーザーに公開ページを開いて遊べるか見てもらう。
 
-既存のゲームを直したときは、`marine-ku/Claude` で直してから、手順2・6・7だけ行う。
+既存のゲームを直したときは、`marine-ku/Claude` で直してから、手順2・7・8だけ行う。
 
 ## ゲームの条件
 
@@ -70,6 +71,7 @@
 
 - **このリポジトリの設定（公開・非公開、GitHub Pages）は Claude からは変えられない**（API が拒否される）。必要ならユーザーに画面の手順を案内する
 - 作業環境のネットワークから `marine-ku.github.io` や `www.gstatic.com`（Firebase の読み込み元）に届かないことがある。公開ページやログインの確認はユーザーにお願いし、手元では `tools/check-site.js` で確かめる（本物の Firebase の代わりに、メモリに保存するにせものを使う）
+- iPhone・iPad では、ホーム画面に追加したアプリと Safari とで、ブラウザ保存（localStorage）が別々になる。両方で続きを遊ぶには Google でログインする
 - このリポジトリをセッションに足すときは、`add_repo` で `marine-ku/puzzle-box` を push 権限で追加してから clone する
 
 ## ファイル構成
@@ -79,9 +81,13 @@
 | `index.html`, `*.jpg` | トップページ（ゲームを選ぶ）と表紙の画像 |
 | `amedama-pop/`, `kasane-tile/` | 各ゲーム（`marine-ku/Claude` から書き出したもの。直接直さない） |
 | `cloud.js` | Google でログインして保存する仕組み（`window.SiteCloud`）。設定がなければ何もしない |
-| `site-nav.js` | ゲームの画面の上に出す、トップページへ戻るバー |
+| `site-nav.js` | ゲームの画面の上に出す、トップページへ戻るバー。ゲームの画面でも、ホーム画面に追加できるようにする設定を足す |
+| `manifest.webmanifest` | ホーム画面に追加したときのアプリの名前・アイコン・色・ショートカット |
+| `sw.js` | ホーム画面のアプリ用。ファイルを端末にとっておき、電波がなくても遊べるようにする（ネットがあるときは、いつも最新を取りに行く） |
+| `icon-*.png`, `apple-touch-icon.png` | アプリのアイコン。元の絵は `tools/icon.svg`、作り直しは `node tools/make-icons.js` |
 | `firebase-config.js` | Firebase の設定の値 |
 | `firestore.rules` | 保存を本人だけが読み書きできるようにするルール（Firebase に貼ったものの控え） |
 | `tools/check-site.js` | 公開前の確認スクリプト |
+| `tools/icon.svg`, `tools/make-icons.js` | アプリのアイコンの元の絵と、PNG を作るスクリプト |
 | `.nojekyll` | GitHub Pages でファイルをそのまま配るための目印 |
 | `CLAUDE.md` | この引き継ぎ |

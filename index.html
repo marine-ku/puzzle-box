@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>パズルのおもちゃ箱</title>
 <meta name="description" content="ブラウザですぐ遊べる、終わりのないパズルゲーム2つ。同じ色をつなげて消す「あめだまポップ」と、重なったタイルを3枚そろえる「かさねタイル」。">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d1233">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="おもちゃ箱">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
@@ -26,6 +34,16 @@ header p{margin:10px auto 0;max-width:34em;color:#d9c8f2}
 .play:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}
 .pink{background:#ff5d8f}
 .orange{background:#ff7a45}
+.app{padding:36px 20px;background:#2a1747;text-align:center}
+.app[hidden]{display:none}
+.app h2{margin:0 0 8px;font-size:clamp(24px,5vw,32px);line-height:1.1;font-weight:800}
+.app p{margin:8px auto;max-width:34em;color:#e6d9f7}
+.app .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;max-width:720px;margin:16px auto 0;text-align:left}
+.app .how div{background:#ffffff12;border-radius:18px;padding:14px 16px}
+.app .how b{display:block;margin-bottom:4px;color:#ffd23f}
+.app button{font:inherit;font-weight:800;font-size:18px;min-height:52px;padding:0 28px;border:0;border-radius:999px;background:#ffd23f;color:#3b1d4a;cursor:pointer;box-shadow:inset 0 -5px 0 #0002}
+.app button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.app button[hidden]{display:none}
 footer{padding:28px 20px 40px;text-align:center;color:#bfaedb;font-size:14px}
 footer p{margin:6px auto;max-width:40em}
 @media(max-width:700px){.game{grid-template-columns:1fr;gap:20px}.game img{max-width:320px}.game .txt{text-align:center}.game ul{text-align:left;display:inline-block}}
@@ -65,8 +83,29 @@ footer p{margin:6px auto;max-width:40em}
   </div>
 </section>
 
+<section class="app" id="app-guide">
+  <h2>アプリのように使う</h2>
+  <p>ホーム画面に追加すると、アイコンからすぐに開けて、画面いっぱいで遊べます。一度アプリを開いておけば、電波がないところでも遊べます。</p>
+  <button type="button" id="install" hidden>ホーム画面に追加する</button>
+  <div class="how">
+    <div><b>iPhone・iPad</b>Safari で開き、下の共有ボタン（四角から上向きの矢印）→「ホーム画面に追加」→「追加」</div>
+    <div><b>Android</b>Chrome で開き、右上の「︙」→「ホーム画面に追加」または「アプリをインストール」</div>
+  </div>
+</section>
+
 <footer>
-  <p>進み具合は、遊んだ人のブラウザに自動で保存されます。ゲームのメニューに「Googleでログインして保存」があるときは、ログインすると別の端末でも続きから遊べます。</p>
+  <p>進み具合は、遊んだ人のブラウザに自動で保存されます（iPhone・iPad では、ホーム画面に追加したアプリと Safari の保存は別々です）。ゲームのメニューに「Googleでログインして保存」があるときは、ログインすると別の端末でも続きから遊べます。</p>
 </footer>
+<script>
+  // ホーム画面に追加できるようにする（sw.js）。追加したアプリで開いているときは、案内を出さない
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (standalone) document.getElementById('app-guide').hidden = true;
+  let prompt = null;
+  const btn = document.getElementById('install');
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt = e; btn.hidden = false; });
+  btn.addEventListener('click', async () => { if (!prompt) return; prompt.prompt(); await prompt.userChoice.catch(() => {}); prompt = null; btn.hidden = true; });
+  addEventListener('appinstalled', () => { btn.hidden = true; });
+</script>
 </body>
 </html>

@@ -1,4 +1,5 @@
-// サイト共通：ゲームの画面のいちばん上に、トップページへ戻るバーを出す
+// サイト共通（ゲームの画面）：いちばん上に、トップページへ戻るバーを出す。
+// あわせて、ホーム画面に追加したアプリとして開けるように、アイコンなどの設定と sw.js の登録をする。
 // ゲームの index.html に、書き出し（tools/export-site.js）のときに読み込む行が入る。
 // ゲームの画面全体の入れ物（#app、高さ 100dvh）を、バーの高さの分だけ低くする。
 (() => {
@@ -26,5 +27,17 @@ html.site-nav-on .sheet{top:var(--site-nav-h)}
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2 12 4l9 7.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v9.5h4.5v-5.5h4v5.5h4.5V10" fill="#ffffff33" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>
 <span>パズルのおもちゃ箱</span></a></div>`;
   document.documentElement.classList.add('site-nav-on');
+
+  // ホーム画面に追加（アプリとして使う）ための設定。トップページと同じアプリになる
+  const add = (tag, attrs) => { const el = document.createElement(tag); for (const k in attrs) el.setAttribute(k, attrs[k]); document.head.appendChild(el); };
+  add('link', { rel: 'manifest', href: '../manifest.webmanifest' });
+  add('link', { rel: 'icon', type: 'image/png', href: '../icon-192.png' });
+  add('link', { rel: 'apple-touch-icon', href: '../apple-touch-icon.png' });
+  add('meta', { name: 'mobile-web-app-capable', content: 'yes' });
+  add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' });
+  add('meta', { name: 'apple-mobile-web-app-title', content: 'おもちゃ箱' });
+  add('meta', { name: 'apple-mobile-web-app-status-bar-style', content: 'black' });
+  if (!document.querySelector('meta[name=theme-color]')) add('meta', { name: 'theme-color', content: getComputedStyle(document.body).backgroundColor || '#1d1233' });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
   document.body.insertBefore(nav, document.body.firstChild);
 })();
