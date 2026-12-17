@@ -1,0 +1,85 @@
+# 引き継ぎ：パズルのおもちゃ箱（公開サイト）
+
+このリポジトリは、ブラウザゲームを公開しているサイトです。新しいゲームを足すときは、このファイルを最初に読んでください。
+
+- 公開先：https://marine-ku.github.io/puzzle-box/ （GitHub Pages。`main` ブランチのルートをそのまま配る。ビルドはない）
+- `main` に push すると、数分で公開ページに反映される
+- **ゲームの元のファイルは、別のリポジトリ `marine-ku/Claude` の各フォルダにある。** ここにあるゲームのフォルダは、そこから書き出したコピー。ここで直接直さず、元を直して書き出し直す
+- ユーザーへの説明は日本語（丁寧語）で。画面の操作をお願いするときは、ボタンの文字をそのまま書き、1つずつ案内する
+
+## 載っているゲーム
+
+| フォルダ | 元（marine-ku/Claude） | 保存名（`SiteCloud.open`） | ブラウザ保存のキー（localStorage） |
+|---|---|---|---|
+| `amedama-pop/` | `amedama-pop/` | `amedama` | `amedama-pop-v1` |
+| `kasane-tile/` | `kasane-tile/` | `kasane` | `kasane-tile-v1` |
+
+新しいゲームを足したら、この表にも1行足す。保存名とキーは、ほかのゲームとかぶらないものにする。
+
+## 新しいゲームを載せる手順
+
+1. **ゲームを作る**：`marine-ku/Claude` に新しいフォルダを作って作る（そのリポジトリの `CLAUDE.md` の決まりに従う）。下の「ゲームの条件」を満たすようにする。
+2. **書き出す**：`marine-ku/Claude` のルートで
+   ```sh
+   node tools/export-site.js <このリポジトリのフォルダ> <ゲームのフォルダ名>
+   ```
+   `index.html`・`style.css`・`*.js` だけがコピーされ、`index.html` の最初の `<script src=...>` の前に、共通の `../firebase-config.js` と `../cloud.js` を読む行が入る。
+3. **表紙の画像**：ゲームの画面のスクリーンショットを `<フォルダ名>.jpg` としてルートに置く（縦長、幅 500px 前後、JPEG の画質 80 くらい）。Playwright で撮って、Pillow などで JPEG にすればよい。
+4. **トップページ（`index.html`）に1つ足す**：
+   - 既存の `<section class="game">…</section>` を1つコピーして、画像・`alt`・名前・説明・箇条書き・リンク（`href="<フォルダ名>/"`）を書きかえる
+   - 帯の背景色は `.game:nth-of-type(n)` で決めている。3本目なら `.game:nth-of-type(3){background:#…}` を足す（ほかの帯と見分けやすい暗めの色）
+   - 「あそぶ」ボタンの色は `.pink` `.orange` のようなクラス。新しい色ならクラスを足す（白い文字が読める濃さにする）
+   - `<meta name="description">` の「パズルゲーム2つ」などの数と、紹介文を合わせる
+5. **README.md**：ゲームの表と「ファイル構成」に1行ずつ足す。「ゲームを更新するとき」のコマンドにもフォルダ名を足す。
+6. **確かめる**：このリポジトリのルートで `node tools/check-site.js`（Node.js と Playwright が要る）。「OK」と出ればよい。
+7. **公開**：コミットして `main` に push（push する前にユーザーに確認する）。数分後、ユーザーに公開ページを開いて遊べるか見てもらう。
+
+既存のゲームを直したときは、`marine-ku/Claude` で直してから、手順2・6・7だけ行う。
+
+## ゲームの条件
+
+- **フォルダの中だけで動く**：`index.html` から `<script src="…">` で JS を読み、ファイルは `index.html`・`style.css`・`*.js` だけ。画像や音のファイルは書き出しでコピーされないので、絵は canvas や SVG で描き、音は WebAudio で鳴らす（どうしても要るなら `tools/export-site.js` を直す）。
+- **ブラウザ保存のキーはゲームごとに別にする**：同じドメイン（`marine-ku.github.io`）のゲームは localStorage を共有する。`<フォルダ名>-v1` のようにする。
+- **ログインして保存（任意だが、付けるのがおすすめ）**：公開ページでは `window.SiteCloud` がある（`cloud.js`）。ゲームのスクリプトより先に読まれるので、起動時にあるかどうかで分かる。
+  - `await SiteCloud.open('<保存名>')` → ログインしていれば保存場所 `{ get(), set(d) }`、していなければ `null`
+    - `get()` → `{ exists, data(), metadata }`、`set({ save: '<JSON文字列>', at: <数値> })`
+    - 1件の大きさは 1MiB まで（Firestore の上限）。盤面とスコア程度なら問題ない
+  - `SiteCloud.signedIn()`、`SiteCloud.name()`（表示名）、`SiteCloud.signIn()`、`SiteCloud.signOut()`、`SiteCloud.onChange(f)`（ログイン状態が変わると `f(true/false)`）
+  - `SiteCloud` がない場所（ファイルを直接開いたとき、Claude の共有ページ）でも、ブラウザ保存だけで遊べるようにする
+- **実装の見本**：`marine-ku/Claude` の `kasane-tile/ui.js` の「Claude のアカウントへの保存」の部分（`cloudQueue`・`cloudSave`・`openCloud`・`cloudInit`・`accountBtn`・`accountAct`）と、`persist()`・`start()` の中の `ready`・`bootFresh` の使い方。コピーして、保存名・`progress`（進み具合の比べ方）・読み込んだあとの再開のしかたを、そのゲームに合わせて変える。考え方は次のとおり。
+  - 起動したら `cloudInit()`。この端末にブラウザ保存がないとき（`bootFresh`）や、アカウントの保存のほうが新しいときは、アカウントの保存で続ける
+  - あとからログインしたときは、進んでいるほうの保存で続ける（`progress` で比べる）
+  - 保存は、最後の操作から1.5秒後にまとめて1回と、画面を閉じたとき（`visibilitychange`）。操作のたびに書き込まない（無料枠のため）
+  - 保存に失敗しても、ブラウザ保存だけで遊び続けられるようにする
+  - メニューに `accountBtn()` のボタン（「Googleでログインして保存」／「ログアウト（名前）」）を置く。名前は `esc()` でエスケープする
+
+## Firebase（ログインと保存）
+
+- プロジェクト ID：`game-a3b30`（持ち主はユーザーの Google アカウント）。料金は無料の Spark プランで、クレジットカードは登録していない。**有料プラン（Blaze）への切りかえは勧めない**
+- 設定の値は `firebase-config.js`（公開してよい値。守りはルールで行う）
+- ログイン：Google。承認済みドメインに `marine-ku.github.io` を登録済み
+- 保存場所：Firestore の `users/{ログインした人のID}/games/{保存名}`。ルールは `firestore.rules`（ユーザーが Firebase の画面に貼ったもの）。保存名は何でも通るので、**ゲームを足してもルールを変える必要はない**
+- 無料枠の目安（1日）：書き込み2万回、読み込み5万回、容量1GB。超えた日は、その日の残りだけアカウントへの保存が止まる（ブラウザ保存は続く）
+- Firebase の画面はメニューの名前や場所がよく変わる。案内するときは直接のリンクを使う
+  - ログイン：https://console.firebase.google.com/project/game-a3b30/authentication
+  - 保存場所：https://console.firebase.google.com/project/game-a3b30/firestore
+  - ルール：https://console.firebase.google.com/project/game-a3b30/firestore/rules
+
+## Claude（クラウドの作業環境）で作業するときの注意
+
+- **このリポジトリの設定（公開・非公開、GitHub Pages）は Claude からは変えられない**（API が拒否される）。必要ならユーザーに画面の手順を案内する
+- 作業環境のネットワークから `marine-ku.github.io` や `www.gstatic.com`（Firebase の読み込み元）に届かないことがある。公開ページやログインの確認はユーザーにお願いし、手元では `tools/check-site.js` で確かめる（本物の Firebase の代わりに、メモリに保存するにせものを使う）
+- このリポジトリをセッションに足すときは、`add_repo` で `marine-ku/puzzle-box` を push 権限で追加してから clone する
+
+## ファイル構成
+
+| ファイル | 内容 |
+|---|---|
+| `index.html`, `*.jpg` | トップページ（ゲームを選ぶ）と表紙の画像 |
+| `amedama-pop/`, `kasane-tile/` | 各ゲーム（`marine-ku/Claude` から書き出したもの。直接直さない） |
+| `cloud.js` | Google でログインして保存する仕組み（`window.SiteCloud`）。設定がなければ何もしない |
+| `firebase-config.js` | Firebase の設定の値 |
+| `firestore.rules` | 保存を本人だけが読み書きできるようにするルール（Firebase に貼ったものの控え） |
+| `tools/check-site.js` | 公開前の確認スクリプト |
+| `.nojekyll` | GitHub Pages でファイルをそのまま配るための目印 |
+| `CLAUDE.md` | この引き継ぎ |

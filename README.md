@@ -15,30 +15,19 @@
 
 保存の中身はステージやレベル・スコア・途中の盤面だけで、名前やメールアドレスは保存しません。ログインした人の保存は、その人本人しか読み書きできません（`firestore.rules`）。
 
-## ログインして保存できるようにする（Firebase の設定）
+## ログインして保存の設定（設定済み）
 
-無料の Firebase（Google のサービス）を使います。最初に1回だけ設定します。
+無料の Firebase（Google のサービス）を使っています。設定は済んでいます（プロジェクト `game-a3b30`、無料の Spark プラン）。
 
-1. https://console.firebase.google.com/ を開き、Google アカウントでログインして「プロジェクトを作成」。名前は自由（例：`puzzle-box`）。Google アナリティクスはオフで構いません。
-2. プロジェクトの画面で「ウェブ」（`</>` のマーク）を押してアプリを登録。表示される `firebaseConfig = { ... }` の中身を控えます。
-3. 左のメニューの「構築 → Authentication」→「始める」→「ログイン方法」で **Google** を有効にして保存。
-4. 同じ Authentication の「設定 → 承認済みドメイン」に、サイトのドメイン（例：`あなたのユーザー名.github.io`）を追加。
-5. 左のメニューの「構築 → Firestore Database」→「データベースを作成」。場所は `asia-northeast1`（東京）など近いところ、「本番環境モード」で作成。
-6. Firestore の「ルール」タブに、このリポジトリの `firestore.rules` の中身を貼り付けて「公開」。
-7. `firebase-config.js` の `window.FIREBASE_CONFIG = null;` を、手順2の中身に置きかえます。
+- ログイン：Google。承認済みドメインに `marine-ku.github.io`
+- 保存場所：Firestore。ルールはこのリポジトリの `firestore.rules` の中身
+- 設定の値：`firebase-config.js`（公開して問題ない値です。守りはルールで行います）
 
-```js
-window.FIREBASE_CONFIG = {
-  apiKey: "....",
-  authDomain: "....firebaseapp.com",
-  projectId: "....",
-  storageBucket: "....",
-  messagingSenderId: "....",
-  appId: "...."
-};
-```
+Firebase の画面はメニューの名前が変わることがあるので、次のリンクから直接開くと確実です。
 
-この設定の値は、サイトを開く人のブラウザに渡る前提のもので、公開しても問題ありません（守りは手順6のルールで行います）。
+- ログインの設定：https://console.firebase.google.com/project/game-a3b30/authentication
+- 保存場所：https://console.firebase.google.com/project/game-a3b30/firestore
+- ルール：https://console.firebase.google.com/project/game-a3b30/firestore/rules
 
 ## ファイル構成
 
@@ -47,14 +36,22 @@ window.FIREBASE_CONFIG = {
 | `index.html`, `*.jpg` | トップページ（ゲームを選ぶ） |
 | `amedama-pop/`, `kasane-tile/` | 各ゲーム（元のリポジトリから書き出したもの） |
 | `cloud.js` | Google でログインして保存する仕組み（設定がなければ何もしない） |
-| `firebase-config.js` | Firebase の設定（はじめは空） |
+| `firebase-config.js` | Firebase の設定の値 |
 | `firestore.rules` | 保存を本人だけが読み書きできるようにするルール（Firebase に貼るもの） |
+| `tools/check-site.js` | 公開前の確認スクリプト（`node tools/check-site.js`） |
+| `CLAUDE.md` | 新しいゲームを足すときの引き継ぎ（手順・ゲームの条件・注意） |
 | `.nojekyll` | GitHub Pages でファイルをそのまま配るための目印 |
 
 ## ゲームを更新するとき
 
-ゲームの元のファイルは別のリポジトリにあります。そちらで直したあと、次のコマンドでこのリポジトリに書き出します。
+ゲームの元のファイルは別のリポジトリ（`marine-ku/Claude`）にあります。そちらで直したあと、次のコマンドでこのリポジトリに書き出します。
 
 ```sh
 node tools/export-site.js <このリポジトリのフォルダ> amedama-pop kasane-tile
 ```
+
+書き出したら `node tools/check-site.js` で確かめてから、`main` に push します。
+
+## 新しいゲームを追加するとき
+
+手順・ゲームが満たす条件・注意点を [`CLAUDE.md`](CLAUDE.md) にまとめています。Claude と作業するときは、最初に「puzzle-box の CLAUDE.md を読んで」と伝えるとスムーズです。
