@@ -65,3 +65,15 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 @keyframes rise{from{transform:translateY(20px);opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-height:640px){.moves{width:62px;height:62px}.moves b{font-size:26px}.lv b{font-size:24px}.goal canvas{width:28px;height:28px}.goal{font-size:16px}}
+/* クリアしたステージの一覧 */
+.card .seg{display:flex;gap:6px;justify-content:center;margin:10px 0 8px}
+.card .seg button{flex:1;min-height:40px;border-radius:999px;background:#ecdff5;color:#4a2560;font-size:14px}
+.card .seg button[aria-pressed=true]{background:#5a2a7a;color:#fff}
+.card .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;max-height:min(46vh,340px);overflow:auto;padding:4px 2px}
+.card .picks .st{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:58px;padding:4px 2px;border-radius:14px;background:#fff;color:#4a2560;box-shadow:inset 0 0 0 2px #ecdff5}
+.card .picks .st b{font-size:20px;line-height:1.1}
+.card .picks .st span{font-size:13px;letter-spacing:1px;color:#e3d3ea;line-height:1.2}
+.card .picks .st i{font-style:normal;color:var(--sun);text-shadow:0 1px 0 #c58f00}
+.card .picks .st em{font-style:normal;font-size:11px;letter-spacing:0;color:#9a7aa8}
+.card .picks .st.full{background:#fff4c9;box-shadow:inset 0 0 0 2px #ffd76a}
+.card .picks p{grid-column:1/-1}

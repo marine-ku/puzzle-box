@@ -16,8 +16,10 @@
   const sprites = new Map(), parts = [], fxs = [], pops = [], waiters = [];
 
   // ---------- 保存 ----------
+  // 遊んでいる盤面の置き場所：ステージ・のんびり・やりなおし（クリアしたステージをもう一度）
+  const slotOf = (g) => (g.replay ? 'replay' : g.mode);
   function persist() {
-    save.games[st.mode] = st;
+    save.games[slotOf(st)] = st;
     if (st.mode === 'relax' && st.score > save.best.relax) save.best.relax = st.score;
     if (ready) save.at = Date.now();
     localSave();
@@ -27,8 +29,29 @@
   function loadGame(mode) {
     const g = save.games[mode];
     if (g && g.grid && (g.status === 'play' || g.status === 'lost')) return E.load(g);
-    return mode === 'stage' ? E.newGame('stage', save.stage) : E.newGame('relax');
+    return mode === 'relax' ? E.newGame('relax') : E.newGame('stage', save.stage);
   }
+  function replayGame(n) { const g = E.newGame('stage', n); g.replay = true; return g; }
+
+  // ---------- 星（ステージごとの一番よい数を覚える） ----------
+  // starsBy[ステージ] = 星の数。ステージごとの記録がなかったころの星は legacy にまとめて持ち、
+  // 記録のないステージの数に合わせて合計に足す（やりなおして記録がつくと、その分だけ減らす）
+  function fixStars() {
+    if (!save.starsBy) { save.starsBy = {}; save.legacy = { n: save.stage - 1, stars: save.stars || 0 }; }
+    save.stars = totalStars();
+  }
+  function totalStars() {
+    let sum = 0;
+    for (const k in save.starsBy) sum += save.starsBy[k];
+    const lg = save.legacy;
+    if (lg && lg.n > 0) {
+      let un = 0;
+      for (let i = 1; i <= lg.n; i++) if (!save.starsBy[i]) un++;
+      sum += Math.round(lg.stars * un / lg.n);
+    }
+    return sum;
+  }
+  const starsOf = (n) => save.starsBy[n] || 0;
 
   // ---------- 描画の準備 ----------
   const cv = $('board'), ctx = cv.getContext('2d');
@@ -322,9 +345,13 @@
   async function winSeq() {
     const f = st.moves / st.movesTotal;
     const stars = st.extraUsed ? 1 : f >= 0.3 ? 3 : f >= 0.12 ? 2 : 1;
-    save.stage = st.stage + 1;
-    save.best.stage = Math.max(save.best.stage, save.stage);
-    save.stars += stars;
+    const before = starsOf(st.stage);
+    if (stars > before) save.starsBy[st.stage] = stars;
+    save.stars = totalStars();
+    if (!st.replay) {
+      save.stage = st.stage + 1;
+      save.best.stage = Math.max(save.best.stage, save.stage);
+    }
     persist();
     hud();
     toast('クリア！'); snd('win');
@@ -332,7 +359,7 @@
     if (st.moves > 0) { const b = E.bonus(st); hud(); await play(b); await sleep(250); }
     for (let i = 0; i < 4; i++) { const fr = E.fireAll(st); if (!fr) break; await play(fr); }
     persist(); hud();
-    showWin(stars);
+    showWin(stars, before);
   }
 
   // ---------- 毎フレーム ----------
@@ -466,7 +493,7 @@
   const prevLeft = {};
   function hud() {
     const stage = st.mode === 'stage';
-    $('lvLabel').textContent = stage ? 'ステージ' : 'モード';
+    $('lvLabel').textContent = st.replay ? 'やりなおし' : stage ? 'ステージ' : 'モード';
     $('lvNum').textContent = stage ? st.stage : 'のんびり';
     $('lvNum').classList.toggle('small', !stage);
     $('moves').textContent = stage ? st.moves : '∞';
@@ -536,23 +563,29 @@
   let menuFirst = true;
   function showMenu(first) {
     menuFirst = first;
-    const sg = save.games.stage, cont = st.mode === 'stage' ? st : sg;
+    const sg = save.games.stage, cont = slotOf(st) === 'stage' ? st : sg;
     const stageNo = cont && cont.status !== 'won' ? cont.stage : save.stage;
-    const stageMain = st.mode === 'stage';
+    const replay = slotOf(st) === 'replay' && st.status !== 'won';
+    const stageMain = st.mode === 'stage' && !replay;
+    const cleared = save.stage - 1;
     dialog(`
       <div class="art"></div>
       <h2>あめだまポップ</h2>
       <p class="sub">同じ色のあめが2つ以上つながったところをタップ</p>
       <div class="btns">
+        ${replay ? `<button type="button" data-a="back" class="main">${first ? 'やりなおしのつづき' : 'やりなおしにもどる'}（ステージ ${st.stage}）</button>` : ''}
         <button type="button" data-a="stage" class="${stageMain ? 'main' : ''}">ステージ ${stageNo} ${stageMain && !first ? 'にもどる' : 'をあそぶ'}</button>
-        <button type="button" data-a="relax" class="${stageMain ? '' : 'main'}">のんびりモード${stageMain || first ? '' : 'にもどる'}</button>
+        ${cleared > 0 ? '<button type="button" data-a="pick">クリアしたステージをえらぶ</button>' : ''}
+        <button type="button" data-a="relax" class="${stageMain || replay ? '' : 'main'}">のんびりモード${stageMain || replay || first ? '' : 'にもどる'}</button>
         <button type="button" data-a="help">あそびかた</button>
         ${accountBtn()}
         ${st.mode === 'relax' ? '<button type="button" data-a="fresh">のんびり：新しい盤面にする</button>' : ''}
       </div>
-      <p class="sub">これまでの星 ${save.stars}　・　のんびりのベスト ${Math.max(save.best.relax, st.mode === 'relax' ? st.score : 0).toLocaleString('ja-JP')}</p>`,
+      <p class="sub">これまでの星 ${save.stars}${cleared > 0 ? ` / ${cleared * 3}` : ''}　・　のんびりのベスト ${Math.max(save.best.relax, st.mode === 'relax' ? st.score : 0).toLocaleString('ja-JP')}</p>`,
     {
+      back: () => { close(); if (st.status === 'lost') showLose(); },
       stage: () => { close(); switchMode('stage'); },
+      pick: () => showPick(false, first),
       relax: () => { close(); switchMode('relax'); },
       account: () => accountAct(),
       help: () => showHelp(first),
@@ -579,16 +612,65 @@
     card.querySelectorAll('[data-ic]').forEach((s) => { const c = icon(ic[s.dataset.ic], 40); c.style.width = c.style.height = '40px'; c.style.flex = 'none'; s.replaceWith(c); });
   }
 
-  function showWin(stars) {
+  // クリアしたステージの一覧。星の数を見て、えらんだステージを新しい盤面でもう一度あそぶ
+  function showPick(onlyShort, first) {
+    const cleared = save.stage - 1;
+    const lg = save.legacy;
+    const list = [];
+    for (let n = 1; n <= cleared; n++) {
+      const k = starsOf(n), unknown = !k && lg && n <= lg.n;
+      if (onlyShort && k >= 3) continue;
+      list.push(`<button type="button" class="st${k >= 3 ? ' full' : ''}" data-a="go" data-n="${n}" aria-label="ステージ ${n}、${unknown ? '星の記録なし' : '星 ' + k}">
+        <b>${n}</b><span>${unknown ? '<em>記録なし</em>' : [1, 2, 3].map((i) => i <= k ? '<i>★</i>' : '★').join('')}</span></button>`);
+    }
+    const short = (() => { let c = 0; for (let n = 1; n <= cleared; n++) if (starsOf(n) < 3) c++; return c; })();
+    dialog(`
+      <h2>ステージをえらぶ</h2>
+      <p class="sub">クリアしたステージを、新しい盤面でもう一度あそべます。星がふえると記録が更新されます（先のステージの進み具合はそのまま）。</p>
+      <div class="seg" role="group" aria-label="表示するステージ">
+        <button type="button" data-a="all" aria-pressed="${!onlyShort}">ぜんぶ</button>
+        <button type="button" data-a="short" aria-pressed="${onlyShort}">星3つ未満（${short}）</button>
+      </div>
+      <div class="picks">${list.join('') || '<p class="sub">ぜんぶ星3つです！</p>'}</div>
+      <div class="btns"><button type="button" data-a="back">もどる</button></div>`,
+    {
+      all: () => showPick(false, first),
+      short: () => showPick(true, first),
+      go: () => {},
+      back: () => showMenu(first)
+    });
+    card.querySelectorAll('[data-a=go]').forEach((b) => b.addEventListener('click', () => startReplay(+b.dataset.n)));
+    const firstShort = card.querySelector('.picks .st:not(.full)');
+    if (firstShort && !onlyShort) firstShort.scrollIntoView({ block: 'nearest' });
+  }
+  function startReplay(n) {
+    close();
+    save.games[slotOf(st)] = st;
+    save.mode = 'replay';
+    st = replayGame(n);
+    dropIn();
+  }
+
+  function showWin(stars, before) {
+    const replay = !!st.replay;
+    const up = stars > before && before > 0;
     dialog(`
       <div class="stars">${[1, 2, 3].map((i) => i <= stars ? '<i>★</i>' : '★').join('')}</div>
       <h2>ステージ ${st.stage} クリア</h2>
       <p>スコア <b>${st.score.toLocaleString('ja-JP')}</b></p>
-      <p class="sub">これまでの星 ${save.stars}</p>
-      <div class="btns"><button type="button" class="main" data-a="next">つぎのステージへ</button><button type="button" data-a="menu">メニュー</button></div>`,
+      ${replay ? `<p>${up ? `<b>記録更新！</b>（星 ${before} → ${stars}）` : stars > before ? `星 ${stars} を記録しました` : `このステージの記録は星 ${before}`}</p>` : ''}
+      <p class="sub">これまでの星 ${save.stars} / ${(save.stage - 1) * 3}</p>
+      <div class="btns">${replay
+        ? `${stars < 3 ? '<button type="button" class="main" data-a="again">もう一度（新しい盤面）</button>' : ''}
+           <button type="button" class="${stars < 3 ? '' : 'main'}" data-a="pick">ステージをえらぶ</button>
+           <button type="button" data-a="cont">ステージ ${(save.games.stage && save.games.stage.status !== 'won' ? save.games.stage.stage : save.stage)} のつづきへ</button>`
+        : '<button type="button" class="main" data-a="next">つぎのステージへ</button><button type="button" data-a="menu">メニュー</button>'}</div>`,
     {
       next: () => { close(); st = E.newGame('stage', save.stage); dropIn(); },
-      menu: () => { st = E.newGame('stage', save.stage); dropIn(); showMenu(false); }
+      menu: () => { st = E.newGame('stage', save.stage); dropIn(); showMenu(false); },
+      again: () => { close(); st = replayGame(st.stage); dropIn(); },
+      pick: () => { delete save.games.replay; showPick(false, false); },
+      cont: () => { close(); delete save.games.replay; switchMode('stage'); }
     });
   }
 
@@ -605,7 +687,7 @@
       </div>`,
     {
       more: () => { close(); E.addMoves(st, 5); persist(); hud(); hintMap = E.hints(st); },
-      retry: () => { close(); st = E.newGame('stage', st.stage); dropIn(); },
+      retry: () => { close(); st = st.replay ? replayGame(st.stage) : E.newGame('stage', st.stage); dropIn(); },
       menu: () => showMenu(false)
     });
     card.querySelectorAll('.left .goal').forEach((d) => {
@@ -623,8 +705,8 @@
   }
 
   function switchMode(m) {
-    if (st.mode === m) { if (st.status === 'lost') showLose(); return; }
-    save.games[st.mode] = st;
+    if (slotOf(st) === m) { if (st.status === 'lost') showLose(); return; }
+    save.games[slotOf(st)] = st;
     save.mode = m;
     st = loadGame(m);
     dropIn();
@@ -655,7 +737,7 @@
   async function cloudSave() {
     if (!cloudRef || cloudBusy || !cloudDirty) return;
     cloudBusy = true; cloudDirty = false;
-    try { await cloudRef.set({ save: JSON.stringify((save.games[st.mode] = st, save)), at: save.at || Date.now() }); } catch (e) { cloudDirty = true; }
+    try { await cloudRef.set({ save: JSON.stringify((save.games[slotOf(st)] = st, save)), at: save.at || Date.now() }); } catch (e) { cloudDirty = true; }
     cloudBusy = false;
     if (cloudDirty) { clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudSave, 4000); }
   }
@@ -687,6 +769,7 @@
         if (remote && remote.v === 1 && (login ? ahead : (bootFresh || newer))) {
           while (busy) await sleep(200);
           save = Object.assign({ v: 1, mode: 'stage', stage: 1, best: { stage: 1, relax: 0 }, stars: 0, sound: true, games: {} }, remote);
+          fixStars();
           localSave();
           st = loadGame(save.mode);
           soundLabel(); dropIn();
@@ -722,7 +805,8 @@
     if (!s) { try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { s = null; } }
     if (s && s.v === 1) save = Object.assign(save, s, { best: Object.assign({}, save.best, s.best), games: s.games || {} });
     else bootFresh = true;
-    if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => { save.games[st.mode] = st; return { save }; });
+    fixStars();
+    if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => { save.games[slotOf(st)] = st; return { save }; });
     st = loadGame(save.mode);
     layout();
     new ResizeObserver(layout).observe($('jar'));
