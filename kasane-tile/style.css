@@ -1,0 +1,53 @@
+:root{color-scheme:dark;--bg:#0f3a3f;--felt:#155058;--ink:#fdf6e8;--soft:#a9d3d0;--accent:#ff7a45;--accentd:#c4481a;--sun:#ffd66b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow:hidden;
+  background-image:repeating-linear-gradient(45deg,#ffffff05 0 2px,transparent 2px 14px);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 14px;font-weight:800}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+#app{height:100dvh;max-width:600px;margin:0 auto;display:flex;flex-direction:column;
+  padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));gap:8px}
+
+.hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.stat{background:#00000026;border-radius:14px;padding:4px 10px;display:flex;flex-direction:column;line-height:1.15}
+.stat span{font-size:13px;color:var(--soft)}
+.stat b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat.lv{background:var(--accent);box-shadow:inset 0 -4px 0 var(--accentd)}
+.stat.lv span{color:#ffe6d8}
+
+.table{flex:1;min-height:0;position:relative;border-radius:24px;background:var(--felt);box-shadow:inset 0 0 0 3px #ffffff14,inset 0 12px 30px #00000045;overflow:hidden;touch-action:manipulation}
+#board{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+.bar{display:flex;gap:6px}
+.bar button{flex:1 1 0;background:#fdf6e8;color:#24484b;box-shadow:inset 0 -4px 0 #d8c9a8;font-size:15px;white-space:nowrap}
+.bar button i{font-style:normal;display:inline-block;min-width:22px;margin-left:4px;padding:0 6px;border-radius:99px;background:var(--accent);color:#fff;font-size:13px}
+.bar.sub{justify-content:flex-end}
+.bar .ghost{background:#ffffff1a;color:var(--ink);box-shadow:none;flex:0 1 auto;min-height:40px}
+.bar .ghost[aria-pressed=false]{color:var(--soft)}
+
+.sheet{position:fixed;inset:0;background:#06202acc;display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
+.sheet[hidden]{display:none}
+.card{width:min(410px,100%);max-height:100%;overflow:auto;background:#fdf6e8;color:#1f3e41;border-radius:26px;padding:22px 22px 20px;text-align:center;box-shadow:0 10px 0 #0005;animation:rise .25s ease-out}
+.card h2{margin:4px 0 6px;font-size:34px;line-height:1.05;font-weight:800;color:#155058}
+.card p{margin:8px 0}
+.card .sub{color:#5b7774;font-size:14px}
+.card .art{display:flex;justify-content:center;align-items:flex-end;gap:2px;margin:4px 0 10px}
+.card .art canvas:nth-child(even){transform:translateY(-8px) rotate(4deg)}
+.card .art canvas:nth-child(odd){transform:rotate(-4deg)}
+.card .btns{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.card .btns button{background:#e6efe9;color:#1f3e41}
+.card .btns button.main{background:var(--accent);color:#fff;box-shadow:inset 0 -5px 0 var(--accentd);font-size:18px;min-height:52px}
+.card ul{text-align:left;padding-left:1.2em;margin:8px 0;font-size:15px}
+.card li{margin:6px 0}
+.card .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.card .nums div{background:#e6efe9;border-radius:14px;padding:6px 4px;display:flex;flex-direction:column}
+.card .nums span{font-size:13px;color:#5b7774}
+.card .nums b{font-size:22px}
+
+.toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.85);background:#fdf6e8;color:#155058;font-weight:800;font-size:22px;padding:10px 22px;border-radius:18px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:4;box-shadow:0 6px 0 #0005;text-align:center;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+@keyframes rise{from{transform:translateY(20px);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:380px){.stat b{font-size:18px}.bar button{padding:0 8px;font-size:14px}}

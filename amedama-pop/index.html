@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- BUILD:HEAD-START -->
+<title>あめだまポップ</title>
+<meta name="claude:search" content="同じ色のあめが2つ以上つながったところをタップして消す、2マッチ（タップ消し）のパズルゲームです。5つ以上そろえるとロケット、7つでばくだん、9つでにじ玉ができ、となり合わせて使うと合体します。ステージの目標を手数内に集めるモードと、手数のないのんびりモードがあり、盤面は毎回ランダムで終わりなく遊べます。スマホの縦画面向けで、ぶどう色の背景に顔のついたカラフルなあめが並びます。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<!-- BUILD:HEAD-END -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- BUILD:BODY-START -->
+<div id="app">
+  <header class="hud">
+    <div class="lv"><span id="lvLabel">ステージ</span><b id="lvNum">1</b></div>
+    <div class="moves" id="movesBox"><b id="moves">0</b><span id="movesUnit">手</span></div>
+    <div class="goals" id="goals" aria-label="目標"></div>
+  </header>
+  <main class="stage">
+    <div class="jar" id="jar">
+      <canvas id="board" aria-label="あめの盤面。同じ色が2つ以上つながったところをタップすると消えます"></canvas>
+    </div>
+  </main>
+  <footer class="bar">
+    <div class="score"><span>スコア</span><b id="score">0</b></div>
+    <button type="button" id="soundBtn" class="ghost" aria-pressed="true">音 あり</button>
+    <button type="button" id="menuBtn" class="ghost">メニュー</button>
+  </footer>
+</div>
+<div class="sheet" id="sheet" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- BUILD:BODY-END -->
+<script src="../firebase-config.js"></script>
+<script src="../cloud.js"></script>
+<script src="engine.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

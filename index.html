@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>パズルのおもちゃ箱</title>
+<meta name="description" content="ブラウザですぐ遊べる、終わりのないパズルゲーム2つ。同じ色をつなげて消す「あめだまポップ」と、重なったタイルを3枚そろえる「かさねタイル」。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;background:#1d1233;color:#fff4e6}
+header{padding:40px 20px 28px;text-align:center}
+h1{margin:0;font-size:clamp(32px,7vw,48px);line-height:1.05;font-weight:800}
+header p{margin:10px auto 0;max-width:34em;color:#d9c8f2}
+.game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:28px;padding:40px max(20px,calc((100vw - 1000px)/2))}
+.game:nth-of-type(1){background:#2a1747}
+.game:nth-of-type(2){background:#0f3a3f}
+.game img{width:100%;max-width:400px;justify-self:center;border-radius:24px;box-shadow:0 12px 0 #0004;display:block}
+.game h2{margin:0 0 8px;font-size:clamp(30px,6vw,44px);line-height:1.05;font-weight:800}
+.game p{margin:0 0 14px;max-width:30em}
+.game ul{margin:0 0 20px;padding-left:1.2em}
+.game li{margin:4px 0}
+.play{display:inline-flex;align-items:center;min-height:52px;padding:0 30px;border-radius:999px;font-weight:800;font-size:19px;text-decoration:none;color:#fff;box-shadow:inset 0 -5px 0 #0003}
+.play:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}
+.pink{background:#ff5d8f}
+.orange{background:#ff7a45}
+footer{padding:28px 20px 40px;text-align:center;color:#bfaedb;font-size:14px}
+footer p{margin:6px auto;max-width:40em}
+@media(max-width:700px){.game{grid-template-columns:1fr;gap:20px}.game img{max-width:320px}.game .txt{text-align:center}.game ul{text-align:left;display:inline-block}}
+</style>
+</head>
+<body>
+<header>
+  <h1>パズルのおもちゃ箱</h1>
+  <p>ブラウザですぐ遊べる、終わりのないパズルゲームです。盤面は毎回ちがい、スマホの縦画面でも遊べます。</p>
+</header>
+
+<section class="game">
+  <img src="amedama-pop.jpg" alt="あめだまポップの盤面。顔のついた色とりどりのあめが並んでいる" width="560" height="627">
+  <div class="txt">
+    <h2>あめだまポップ</h2>
+    <p>同じ色のあめが2つ以上つながったところをタップして消す、タップ消しのパズル。</p>
+    <ul>
+      <li>5つ以上そろえるとロケット、7つでばくだん、9つでにじ玉</li>
+      <li>特別なあめどうしをとなりで使うと合体</li>
+      <li>目標を集めるステージと、手数のないのんびりモード</li>
+    </ul>
+    <a class="play pink" href="amedama-pop/">あそぶ</a>
+  </div>
+</section>
+
+<section class="game">
+  <img src="kasane-tile.jpg" alt="かさねタイルの盤面。りんごやくま、さかななどの絵のタイルが重なっている" width="489" height="700">
+  <div class="txt">
+    <h2>かさねタイル</h2>
+    <p>重なったタイルの山から、上に出ているタイルをタップしてトレーへ。同じ絵を3枚そろえると消えます。</p>
+    <ul>
+      <li>トレーは7マス。いっぱいになったら失敗</li>
+      <li>もどす・3枚だす・まぜるの道具つき</li>
+      <li>レベルはどこまでも続く</li>
+    </ul>
+    <a class="play orange" href="kasane-tile/">あそぶ</a>
+  </div>
+</section>
+
+<footer>
+  <p>進み具合は、遊んだ人のブラウザに自動で保存されます。ゲームのメニューに「Googleでログインして保存」があるときは、ログインすると別の端末でも続きから遊べます。</p>
+</footer>
+</body>
+</html>

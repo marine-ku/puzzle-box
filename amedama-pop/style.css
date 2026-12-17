@@ -1,0 +1,67 @@
+:root{color-scheme:dark;--bg:#2a1747;--tray:#3a2462;--ink:#fff4e6;--soft:#cdb8f0;--pink:#ff5d8f;--pinkd:#c2306a;--sun:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow:hidden;
+  background-image:radial-gradient(circle at 20% 12%,#ffffff14 0 2px,transparent 3px),radial-gradient(circle at 78% 30%,#ffffff12 0 2px,transparent 3px),radial-gradient(circle at 40% 80%,#ffffff10 0 2px,transparent 3px);
+  background-size:140px 140px,190px 190px,170px 170px;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:800}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#app{height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;
+  padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));gap:10px}
+
+.hud{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:10px}
+.lv{display:flex;flex-direction:column;line-height:1.1}
+.lv span{font-size:13px;color:var(--soft)}
+.lv b{font-size:30px;font-weight:800}
+.lv b.small{font-size:18px}
+.moves{width:76px;height:76px;border-radius:50%;background:var(--pink);box-shadow:inset 0 -6px 0 var(--pinkd),0 4px 0 #0003;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.moves b{font-size:32px;font-weight:800}
+.moves span{font-size:13px}
+.moves.low{animation:beat .8s ease-in-out infinite}
+.moves.relax b{font-size:15px}
+.goals{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.goal{display:flex;align-items:center;gap:4px;background:#ffffff14;border-radius:14px;padding:4px 10px 4px 4px;font-weight:800;font-size:18px}
+.goal canvas{width:34px;height:34px}
+.goal.done{background:#5ef2a933}
+.goal.done b::after{content:"✓";margin-left:2px;color:#7dffb8}
+.goal.bump{animation:bump .25s}
+.goal.best{padding:6px 12px;font-size:15px}
+.goal.best span{color:var(--soft);font-weight:500;margin-right:6px}
+
+.stage{flex:1;min-height:0;display:grid;place-items:center;container-type:size}
+.jar{width:min(100cqw,100cqh*8.4/9.4);aspect-ratio:8.4/9.4;position:relative;border-radius:28px;background:var(--tray);box-shadow:inset 0 0 0 3px #ffffff18,inset 0 10px 30px #00000040,0 0 0 6px #ffffff0a;overflow:hidden;touch-action:manipulation}
+.jar::before{content:"";position:absolute;left:8%;right:8%;top:0;height:10px;border-radius:0 0 12px 12px;background:#ffffff22}
+#board{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+.bar{display:flex;align-items:center;gap:8px}
+.score{flex:1;display:flex;align-items:baseline;gap:8px}
+.score span{font-size:13px;color:var(--soft)}
+.score b{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.ghost{background:#ffffff16;font-size:15px}
+.ghost[aria-pressed=false]{color:var(--soft)}
+
+.sheet{position:fixed;inset:0;background:#1a0d30cc;display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
+.sheet[hidden]{display:none}
+.card{width:min(400px,100%);max-height:100%;overflow:auto;background:#fff7ee;color:#3b1d4a;border-radius:28px;padding:24px 22px 22px;text-align:center;box-shadow:0 10px 0 #0004;animation:rise .25s ease-out}
+.card h2{margin:4px 0 6px;font-size:32px;line-height:1.05;font-weight:800;color:#5a2a7a}
+.card p{margin:8px 0;font-size:16px}
+.card .sub{color:#7a5a8a;font-size:14px}
+.card .art{width:100%;height:96px;display:block;margin:0 auto 4px}
+.card .btns{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.card .btns button{background:#ecdff5;color:#4a2560}
+.card .btns button.main{background:var(--pink);color:#fff;box-shadow:inset 0 -5px 0 var(--pinkd);font-size:18px;min-height:52px}
+.card .stars{font-size:42px;letter-spacing:6px;color:#e8d8ef;line-height:1.2}
+.card .stars i{font-style:normal;color:var(--sun);text-shadow:0 2px 0 #c58f00}
+.card ul{text-align:left;padding-left:1.2em;margin:8px 0;font-size:15px}
+.card li{margin:6px 0}
+.card .left{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.card .left .goal{background:#ecdff5;color:#4a2560}
+
+.toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.8);background:#fff7ee;color:#5a2a7a;font-weight:800;font-size:24px;padding:10px 24px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:4;box-shadow:0 6px 0 #0004}
+.toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+@keyframes beat{50%{transform:scale(1.08)}}
+@keyframes bump{50%{transform:scale(1.15)}}
+@keyframes rise{from{transform:translateY(20px);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-height:640px){.moves{width:62px;height:62px}.moves b{font-size:26px}.lv b{font-size:24px}.goal canvas{width:28px;height:28px}.goal{font-size:16px}}
