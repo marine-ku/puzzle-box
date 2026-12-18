@@ -54,7 +54,7 @@
 - **実装の見本**：`marine-ku/Claude` の `kasane-tile/ui.js` の「Claude のアカウントへの保存」の部分（`cloudQueue`・`cloudSave`・`openCloud`・`cloudInit`・`accountBtn`・`accountAct`）と、`persist()`・`start()` の中の `ready`・`bootFresh` の使い方。コピーして、保存名・`progress`（進み具合の比べ方）・読み込んだあとの再開のしかたを、そのゲームに合わせて変える。考え方は次のとおり。
   - 起動したら `cloudInit()`。この端末にブラウザ保存がないとき（`bootFresh`）や、アカウントの保存のほうが新しいときは、アカウントの保存で続ける
   - あとからログインしたときは、進んでいるほうの保存で続ける（`progress` で比べる）
-  - 保存は、最後の操作から1.5秒後にまとめて1回と、画面を閉じたとき（`visibilitychange`）。操作のたびに書き込まない（無料枠のため）
+  - アカウントへの保存は、遊んでいる間は30秒に1回まで（`CLOUD_EVERY`）。クリアしたときと、画面を閉じたとき（`visibilitychange`・`pagehide`）は `cloudNow()` ですぐ保存する。操作のたびに書き込まない（無料枠のため。1人が1時間遊んで書き込みは120回ほど）
   - 保存に失敗しても、ブラウザ保存だけで遊び続けられるようにする
   - メニューに `accountBtn()` のボタン（「Googleでログインして保存」／「ログアウト（名前）」）を置く。名前は `esc()` でエスケープする
 

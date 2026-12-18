@@ -353,6 +353,7 @@
       save.best.stage = Math.max(save.best.stage, save.stage);
     }
     persist();
+    cloudNow();
     hud();
     toast('クリア！'); snd('win');
     await sleep(1000);
@@ -728,18 +729,30 @@
 
 
   // ---------- Claude のアカウントへの保存（端末やアプリをまたいでも続きから遊べる。使えないときはこの端末だけ） ----------
-  let ready = false, bootFresh = false, cloudRef = null, cloudBusy = false, cloudDirty = false, cloudTimer = 0;
+  // アカウントへの保存は、遊んでいる間は30秒に1回まで（無料の範囲で長く使えるように）。クリアしたときと、画面を閉じたときは、すぐに保存する
+  const CLOUD_EVERY = 30000;
+  let ready = false, bootFresh = false, cloudRef = null, cloudBusy = false, cloudDirty = false, cloudTimer = 0, cloudRush = false;
   function cloudQueue() {
     if (!cloudRef) return;
     cloudDirty = true;
-    clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudSave, 1500);
+    if (!cloudTimer) cloudTimer = setTimeout(cloudSave, CLOUD_EVERY);
+  }
+  // すぐにアカウントへ保存する（クリアしたとき・画面を閉じたとき）
+  function cloudNow() {
+    if (!cloudRef || !cloudDirty) return;
+    cloudRush = true; // 保存の途中なら、それが終わってすぐにもう1回
+    if (cloudBusy) return;
+    clearTimeout(cloudTimer); cloudTimer = 0;
+    cloudSave();
   }
   async function cloudSave() {
+    cloudTimer = 0;
     if (!cloudRef || cloudBusy || !cloudDirty) return;
-    cloudBusy = true; cloudDirty = false;
-    try { await cloudRef.set({ save: JSON.stringify((save.games[slotOf(st)] = st, save)), at: save.at || Date.now() }); } catch (e) { cloudDirty = true; }
+    cloudBusy = true; cloudDirty = false; cloudRush = false;
+    let ok = true;
+    try { await cloudRef.set({ save: JSON.stringify((save.games[slotOf(st)] = st, save)), at: save.at || Date.now() }); } catch (e) { cloudDirty = true; ok = false; }
     cloudBusy = false;
-    if (cloudDirty) { clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudSave, 4000); }
+    if (cloudDirty && !cloudTimer) cloudTimer = setTimeout(cloudSave, ok && cloudRush ? 0 : CLOUD_EVERY);
   }
   // 保存先：Claude で開いたときは Claude のアカウント。公開ページでは、ログインしたアカウント（SiteCloud があるとき）
   async function openCloud() {
@@ -782,7 +795,8 @@
       if (login) toast('ログインしました');
     } catch (e) { /* アカウントに保存できないときは、この端末だけで続ける */ }
   }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(cloudTimer); cloudSave(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cloudNow(); });
+  window.addEventListener('pagehide', cloudNow);
   if (window.SiteCloud) window.SiteCloud.onChange((signed) => {
     cloudRef = null;
     if (signed && ready) cloudInit(true);
