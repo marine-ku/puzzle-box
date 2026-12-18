@@ -47,6 +47,7 @@ Firebase の画面はメニューの名前が変わることがあるので、�
 | `firebase-config.js` | Firebase の設定の値 |
 | `firestore.rules` | 保存を本人だけが読み書きできるようにするルール（Firebase に貼るもの） |
 | `tools/check-site.js` | 公開前の確認スクリプト（`node tools/check-site.js`） |
+| `tools/make-game-icons.js` | トップページのゲームのアイコン（`*-icon.jpg`）を描くスクリプト（`node tools/make-game-icons.js`） |
 | `CLAUDE.md` | 新しいゲームを足すときの引き継ぎ（手順・ゲームの条件・注意） |
 | `.nojekyll` | GitHub Pages でファイルをそのまま配るための目印 |
 

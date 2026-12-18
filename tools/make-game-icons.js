@@ -1,0 +1,213 @@
+// トップページに並べるゲームのアイコン（<フォルダ名>-icon.jpg、256×256）を描くスクリプト
+// 使い方（このリポジトリのルートで）: node tools/make-game-icons.js [フォルダ名…]  → ルートに <フォルダ名>-icon.jpg ができる（Playwright が要る）
+// 絵はそれぞれのゲームの色と描き方をまねて、ブラウザの canvas で描く。ゲームを足したら、下の ICONS に描き方を1つ足す。
+'use strict';
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+const root = path.join(__dirname, '..');
+
+// ---------- つみつみ都道府県：形はゲームのデータ（tsumitsumi-todofuken/engine.js）から取る ----------
+function tsumitsumiData() {
+  const E = require(path.join(root, 'tsumitsumi-todofuken', 'engine.js'));
+  const COLORS = [['#7cc8ee', '#2b789f'], ['#9bd67c', '#468a2e'], ['#ffd76b', '#a8800e'], ['#f7a65e', '#ad5c1b'], ['#f59bb6', '#ad4a6a'], ['#b9a3e3', '#6a52a3'], ['#70d6c4', '#25897a'], ['#f08778', '#a24233']];
+  const byName = (s) => E.SHAPES.find((x) => x.short === s);
+  const put = (name, x, y, a) => {
+    const s = byName(name), c = Math.cos(a), si = Math.sin(a);
+    return { col: COLORS[s.region], pts: s.pts.map(([px, py]) => [x + px * c - py * si, y + px * si + py * c]) };
+  };
+  // 物理エンジンで実際に積んで止まった置き方（鹿児島・千葉・山口）と、上で落とすのを待っている香川
+  return {
+    island: E.ISLAND.pts, sea: E.SEA, peak: E.ISLAND.peakX,
+    pieces: [put('鹿児島', 0.541, 0.762, 1.142), put('千葉', -0.284, 2.354, 1.894), put('山口', 0.717, 3.628, -0.241)],
+    hang: put('香川', 0.62, 6.25, 0)
+  };
+}
+
+// ---------- ブラウザの中で描く（N×N の座標で描く） ----------
+const ICONS = {
+  'amedama-pop': function (g, N) {
+    const TAU = Math.PI * 2;
+    const PAL = {
+      red: ['#ff5a6e', '#c81e45', '#ffc2ca'], yellow: ['#ffd23f', '#d38f00', '#fff3b0'], blue: ['#43a8ff', '#1c5fc8', '#c6e6ff'],
+      green: ['#4fd67a', '#178c41', '#c8f7d6'], purple: ['#b26bff', '#6c2bcc', '#e8d2ff']
+    };
+    const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+    const bg = g.createRadialGradient(N * 0.5, N * 0.38, 10, N * 0.5, N * 0.5, N * 0.75);
+    bg.addColorStop(0, '#4a2a80'); bg.addColorStop(1, '#1d1233');
+    g.fillStyle = bg; g.fillRect(0, 0, N, N);
+    const cell = N / 4;
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { g.fillStyle = (r + c) % 2 ? '#ffffff12' : '#ffffff08'; rr(c * cell + 5, r * cell + 5, cell - 10, cell - 10, cell * 0.22); g.fill(); }
+    function shapePath(color, R) {
+      g.beginPath();
+      if (color === 'red') g.arc(0, 0, R, 0, TAU);
+      else if (color === 'yellow') { for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, d = i % 2 ? R * 0.64 : R * 1.08; g.lineTo(Math.cos(a) * d, Math.sin(a) * d + R * 0.06); } g.closePath(); }
+      else if (color === 'blue') rr(-R * 0.86, -R * 0.86, R * 1.72, R * 1.72, R * 0.36);
+      else if (color === 'green') { for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; g.lineTo(Math.cos(a) * R, Math.sin(a) * R); } g.closePath(); }
+      else { g.moveTo(0, R * 0.98); g.bezierCurveTo(-R * 1.3, R * 0.05, -R * 1.0, -R * 1.05, 0, -R * 0.45); g.bezierCurveTo(R * 1.0, -R * 1.05, R * 1.3, R * 0.05, 0, R * 0.98); }
+    }
+    function face(R, dy, eye) {
+      g.fillStyle = '#ff7f9f66';
+      g.beginPath(); g.ellipse(-R * 0.5, dy + R * 0.22, R * 0.16, R * 0.1, 0, 0, TAU); g.ellipse(R * 0.5, dy + R * 0.22, R * 0.16, R * 0.1, 0, 0, TAU); g.fill();
+      g.fillStyle = eye;
+      g.beginPath(); g.ellipse(-R * 0.28, dy, R * 0.1, R * 0.13, 0, 0, TAU); g.ellipse(R * 0.28, dy, R * 0.1, R * 0.13, 0, 0, TAU); g.fill();
+      g.fillStyle = '#fff';
+      g.beginPath(); g.arc(-R * 0.25, dy - R * 0.05, R * 0.035, 0, TAU); g.arc(R * 0.31, dy - R * 0.05, R * 0.035, 0, TAU); g.fill();
+      g.strokeStyle = eye; g.lineWidth = R * 0.07; g.lineCap = 'round';
+      g.beginPath(); g.arc(0, dy + R * 0.14, R * 0.13, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke();
+    }
+    function candy(color, x, y, R, rot) {
+      const [base, dark, light] = PAL[color];
+      g.save(); g.translate(x, y); g.rotate(rot || 0); g.lineJoin = 'round';
+      g.shadowColor = '#0006'; g.shadowBlur = R * 0.3; g.shadowOffsetY = R * 0.12;
+      shapePath(color, R); g.strokeStyle = dark; g.lineWidth = R * 0.34; g.stroke();
+      g.shadowColor = 'transparent';
+      const gr = g.createRadialGradient(-R * 0.35, -R * 0.45, R * 0.1, 0, 0, R * 1.25);
+      gr.addColorStop(0, light); gr.addColorStop(0.45, base); gr.addColorStop(1, dark);
+      shapePath(color, R); g.fillStyle = gr; g.fill(); g.strokeStyle = base; g.lineWidth = R * 0.12; g.stroke();
+      g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.ellipse(-R * 0.36, -R * 0.44, R * 0.26, R * 0.13, -0.6, 0, TAU); g.fill();
+      face(color === 'purple' ? R * 0.9 : R, color === 'purple' ? R * 0.05 : R * 0.08, '#3b1630');
+      g.restore();
+    }
+    function sparkle(x, y, r, c) {
+      g.fillStyle = c; g.beginPath();
+      g.moveTo(x, y - r); g.quadraticCurveTo(x, y, x + r, y); g.quadraticCurveTo(x, y, x, y + r); g.quadraticCurveTo(x, y, x - r, y); g.quadraticCurveTo(x, y, x, y - r); g.fill();
+    }
+    // まん中の赤があめがはじけるところ
+    g.save(); g.translate(N * 0.5, N * 0.53);
+    g.strokeStyle = '#fff3b0'; g.lineCap = 'round'; g.lineWidth = 6;
+    for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + 0.2; g.beginPath(); g.moveTo(Math.cos(a) * 78, Math.sin(a) * 78); g.lineTo(Math.cos(a) * 96, Math.sin(a) * 96); g.stroke(); }
+    g.restore();
+    candy('blue', 62, 66, 30, -0.12);
+    candy('yellow', 196, 62, 33, 0.15);
+    candy('green', 58, 196, 30, 0.1);
+    candy('purple', 198, 198, 34, -0.1);
+    candy('red', N * 0.5, N * 0.53, 54, 0);
+    sparkle(124, 30, 11, '#ffd23f'); sparkle(232, 128, 8, '#fff'); sparkle(22, 124, 8, '#ffd23f'); sparkle(130, 232, 8, '#fff');
+  },
+
+  'kasane-tile': function (g, N) {
+    const TAU = Math.PI * 2, INK = '#3a2a2a';
+    const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+    const dot = (x, y, r, c) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = c; g.fill(); };
+    const oval = (x, y, rx, ry, rot, c, line) => { g.beginPath(); g.ellipse(x, y, rx, ry, rot || 0, 0, TAU); if (c) { g.fillStyle = c; g.fill(); } if (line) { g.strokeStyle = INK; g.lineWidth = line; g.stroke(); } };
+    const shine = (x, y, rx, ry) => oval(x, y, rx, ry, -0.6, 'rgba(255,255,255,.55)');
+    const eyes = (dx, y, r) => { dot(-dx, y, r, INK); dot(dx, y, r, INK); dot(-dx + r * 0.35, y - r * 0.35, r * 0.35, '#fff'); dot(dx + r * 0.35, y - r * 0.35, r * 0.35, '#fff'); };
+    const cheeks = (dx, y, R) => { oval(-dx, y, R * 0.13, R * 0.08, 0, '#ff8a9a99'); oval(dx, y, R * 0.13, R * 0.08, 0, '#ff8a9a99'); };
+    const mixHex = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const [x, y] = [p(a), p(b)]; return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+    const PIC = {
+      apple: ['#e53935', (R, L) => {
+        g.beginPath(); g.moveTo(R * 0.05, -R * 0.45); g.quadraticCurveTo(R * 0.12, -R * 0.8, R * 0.3, -R * 0.95); g.strokeStyle = '#6d4c41'; g.lineWidth = L * 1.4; g.stroke();
+        g.beginPath(); g.moveTo(0, -R * 0.5);
+        g.bezierCurveTo(R * 0.55, -R * 0.85, R * 1.1, -R * 0.3, R * 0.75, R * 0.45);
+        g.bezierCurveTo(R * 0.5, R * 1.0, R * 0.1, R * 0.85, 0, R * 0.75);
+        g.bezierCurveTo(-R * 0.1, R * 0.85, -R * 0.5, R * 1.0, -R * 0.75, R * 0.45);
+        g.bezierCurveTo(-R * 1.1, -R * 0.3, -R * 0.55, -R * 0.85, 0, -R * 0.5);
+        g.fillStyle = '#e53935'; g.fill(); g.strokeStyle = INK; g.lineWidth = L; g.stroke();
+        oval(R * 0.38, -R * 0.72, R * 0.3, R * 0.14, -0.5, '#43a047', L * 0.8);
+        shine(-R * 0.4, -R * 0.15, R * 0.18, R * 0.1);
+      }],
+      chick: ['#fbc02d', (R, L) => {
+        const col = '#fbc02d';
+        for (const a of [-0.35, 0, 0.35]) oval(Math.sin(a) * R * 0.3, -R * 0.82, R * 0.08, R * 0.2, a, col, L * 0.7);
+        oval(0, R * 0.1, R * 0.85, R * 0.8, 0, col, L);
+        oval(R * 0.62, R * 0.3, R * 0.2, R * 0.3, -0.6, '#f9a825');
+        eyes(R * 0.3, -R * 0.05, R * 0.1);
+        g.beginPath(); g.moveTo(-R * 0.14, R * 0.12); g.lineTo(R * 0.14, R * 0.12); g.lineTo(0, R * 0.34); g.closePath(); g.fillStyle = '#ef6c00'; g.fill();
+        cheeks(R * 0.5, R * 0.2, R);
+      }],
+      bear: ['#8d5a3b', (R, L) => {
+        const col = '#8d5a3b';
+        oval(-R * 0.6, -R * 0.58, R * 0.26, R * 0.26, 0, col, L); oval(R * 0.6, -R * 0.58, R * 0.26, R * 0.26, 0, col, L);
+        dot(-R * 0.6, -R * 0.58, R * 0.12, '#d7a77f'); dot(R * 0.6, -R * 0.58, R * 0.12, '#d7a77f');
+        oval(0, R * 0.08, R * 0.85, R * 0.78, 0, col, L);
+        oval(0, R * 0.32, R * 0.36, R * 0.27, 0, '#d7a77f');
+        oval(0, R * 0.22, R * 0.12, R * 0.08, 0, INK);
+        eyes(R * 0.33, -R * 0.08, R * 0.09);
+        cheeks(R * 0.55, R * 0.25, R);
+      }]
+    };
+    // ゲームと同じタイル（下に厚み、クリーム色、まん中に絵）。dim：下の段（少し暗い）
+    function tile(kind, x, y, w, rot, dim) {
+      const h = w * 1.12, d = w * 0.09, [col, pic] = PIC[kind];
+      g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(rot || 0); g.translate(-w / 2, -h / 2);
+      g.shadowColor = '#0007'; g.shadowBlur = w * 0.14; g.shadowOffsetY = w * 0.06;
+      rr(d, d, w, h, w * 0.16); g.fillStyle = '#b49a6c'; g.fill();
+      g.shadowColor = 'transparent';
+      rr(d * 0.5, d * 0.5, w, h, w * 0.16); g.fillStyle = '#d9c39a'; g.fill();
+      const gr = g.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, '#fffdf6'); gr.addColorStop(0.55, '#f8efdc'); gr.addColorStop(1, mixHex('#f1e4c8', col, 0.28));
+      rr(0, 0, w, h, w * 0.16); g.fillStyle = gr; g.fill();
+      g.strokeStyle = '#c9b48a'; g.lineWidth = w * 0.025; g.stroke();
+      g.save(); g.translate(w / 2, h / 2); g.lineJoin = 'round'; g.lineCap = 'round'; pic(w * 0.36, w * 0.36 * 0.08); g.restore();
+      if (dim) { rr(0, 0, w, h, w * 0.16); g.fillStyle = '#0f3a3f55'; g.fill(); }
+      g.restore();
+    }
+    const bg = g.createRadialGradient(N * 0.5, N * 0.4, 10, N * 0.5, N * 0.5, N * 0.75);
+    bg.addColorStop(0, '#1f7078'); bg.addColorStop(1, '#0c3136');
+    g.fillStyle = bg; g.fillRect(0, 0, N, N);
+    // 下の段に2まい、その上に1まい重なっている
+    tile('chick', 26, 104, 96, -0.06, true);
+    tile('apple', 136, 100, 96, 0.06, true);
+    tile('bear', 72, 40, 112, 0, false);
+    // 手前のトレイ（3つそろえると消える）
+    g.fillStyle = '#0a272b'; rr(28, 222, 200, 26, 13); g.fill();
+    for (let i = 0; i < 5; i++) { g.fillStyle = i < 2 ? '#8d5a3b' : '#ffffff1a'; rr(40 + i * 37, 229, 28, 12, 6); g.fill(); }
+  },
+
+  'tsumitsumi-todofuken': function (g, N, D) {
+    const yTop = 7.1, S = N / (yTop - D.sea + 0.7), cx = D.peak;
+    const tx = (x) => N / 2 + (x - cx) * S, ty = (y) => (yTop - y) * S;
+    const poly = (pts) => { g.beginPath(); pts.forEach((q, i) => (i ? g.lineTo(tx(q[0]), ty(q[1])) : g.moveTo(tx(q[0]), ty(q[1])))); g.closePath(); };
+    const sky = g.createLinearGradient(0, 0, 0, N);
+    sky.addColorStop(0, '#0b1238'); sky.addColorStop(0.4, '#1e3c82'); sky.addColorStop(0.75, '#4e8fd6'); sky.addColorStop(1, '#a8e0ff');
+    g.fillStyle = sky; g.fillRect(0, 0, N, N);
+    g.fillStyle = '#fff';
+    for (const [x, y, r] of [[28, 26, 1.8], [62, 52, 1.2], [214, 22, 2], [236, 64, 1.3], [22, 90, 1.2], [188, 48, 1.1], [240, 110, 1], [44, 132, 1]]) { g.globalAlpha = 0.9; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    g.globalAlpha = 1;
+    // 北海道（台）
+    poly(D.island);
+    const ig = g.createLinearGradient(0, ty(0), 0, ty(D.sea));
+    ig.addColorStop(0, '#a7d67a'); ig.addColorStop(0.6, '#86bb5e'); ig.addColorStop(1, '#c9b27a');
+    g.fillStyle = ig; g.fill(); g.lineJoin = 'round'; g.lineWidth = 2.4; g.strokeStyle = '#4c7a32'; g.stroke();
+    // 海
+    const sy = ty(D.sea), sg = g.createLinearGradient(0, sy, 0, N);
+    sg.addColorStop(0, '#2f86d6'); sg.addColorStop(1, '#174a8c');
+    g.fillStyle = sg; g.beginPath(); g.moveTo(0, sy);
+    for (let x = 0; x <= N; x += 4) g.lineTo(x, sy + Math.sin(x / 11) * 2.2);
+    g.lineTo(N, N); g.lineTo(0, N); g.fill();
+    // 積んだ県
+    for (const p of D.pieces) { poly(p.pts); g.fillStyle = p.col[0]; g.fill(); g.lineWidth = 2.2; g.strokeStyle = p.col[1]; g.stroke(); }
+    // 落とすのを待っている県と、落ちる線
+    const hx = tx(D.hang.pts.reduce((s, q) => s + q[0], 0) / D.hang.pts.length);
+    const hy = Math.max(...D.hang.pts.map((q) => ty(q[1])));
+    g.setLineDash([5, 6]); g.strokeStyle = '#ffffffaa'; g.lineWidth = 2.2;
+    g.beginPath(); g.moveTo(hx, hy + 5); g.lineTo(hx, ty(5.0)); g.stroke(); g.setLineDash([]);
+    poly(D.hang.pts); g.shadowColor = '#fff8'; g.shadowBlur = 12; g.fillStyle = D.hang.col[0]; g.fill(); g.shadowBlur = 0;
+    g.lineWidth = 2.2; g.strokeStyle = D.hang.col[1]; g.stroke();
+  }
+};
+
+(async () => {
+  const want = process.argv.slice(2);
+  const names = want.length ? want : Object.keys(ICONS);
+  const b = await chromium.launch();
+  const p = await b.newPage();
+  await p.setContent('<html><body style="margin:0"></body></html>');
+  for (const name of names) {
+    if (!ICONS[name]) { console.log('描き方がありません: ' + name); process.exitCode = 1; continue; }
+    const data = name === 'tsumitsumi-todofuken' ? tsumitsumiData() : null;
+    // 2倍の大きさで描いてから 256×256 に縮める（線がなめらかになる）
+    const url = await p.evaluate(([src, data]) => {
+      const N = 256, big = document.createElement('canvas'); big.width = big.height = N * 2;
+      const g = big.getContext('2d'); g.scale(2, 2);
+      (0, eval)('(' + src + ')')(g, N, data);
+      const out = document.createElement('canvas'); out.width = out.height = N;
+      const o = out.getContext('2d'); o.imageSmoothingQuality = 'high'; o.drawImage(big, 0, 0, N, N);
+      return out.toDataURL('image/jpeg', 0.88);
+    }, [ICONS[name].toString(), data]);
+    fs.writeFileSync(path.join(root, name + '-icon.jpg'), Buffer.from(url.split(',')[1], 'base64'));
+    console.log('できました: ' + name + '-icon.jpg');
+  }
+  await b.close();
+})();

@@ -26,7 +26,7 @@
    ```
    `index.html`・`style.css`・`*.js` だけがコピーされ、`index.html` の最初の `<script src=...>` の前に、共通の `../firebase-config.js`・`../cloud.js`・`../site-nav.js` を読む行が入る。
 3. **表紙の画像とアイコン**：ゲームの画面のスクリーンショットを `<フォルダ名>.jpg` としてルートに置く（縦長、幅 500px 前後、JPEG の画質 80 くらい）。Playwright で撮って、Pillow などで JPEG にすればよい。
-   あわせて、その画像からゲームらしい部分を正方形に切り出して、`<フォルダ名>-icon.jpg`（256×256、JPEG の画質 85 くらい）も置く（トップページのアイコン）。
+   トップページのアイコン `<フォルダ名>-icon.jpg`（256×256）は、表紙の切り抜きではなく、`tools/make-game-icons.js` の `ICONS` にそのゲームの絵柄（色・キャラクター・形）をまねた描き方を1つ足して、`node tools/make-game-icons.js <フォルダ名>` で作る。文字は入れない（下に名前が出る）。作ったら、ほかのアイコンと並べて見て、角を丸めて小さく出しても何のゲームか分かるかを確かめる。
 4. **トップページ（`index.html`）に1つ足す**：
    - 上のアイコンの並び（`<nav class="picker">`）に `<a class="tile" href="<フォルダ名>/"><img src="<フォルダ名>-icon.jpg" …><span>名前</span></a>` を1つ足す。名前が長いときは、折り返したい所に `<wbr>` を入れる
    - 既存の `<section class="game">…</section>` を1つコピーして、画像・`alt`・名前・説明・箇条書き・リンク（`href="<フォルダ名>/"`）を書きかえる
@@ -93,5 +93,6 @@
 | `firestore.rules` | 保存を本人だけが読み書きできるようにするルール（Firebase に貼ったものの控え） |
 | `tools/check-site.js` | 公開前の確認スクリプト |
 | `tools/icon.svg`, `tools/make-icons.js` | アプリのアイコンの元の絵と、PNG を作るスクリプト |
+| `tools/make-game-icons.js` | トップページに並べるゲームのアイコン（`<フォルダ名>-icon.jpg`）を描くスクリプト |
 | `.nojekyll` | GitHub Pages でファイルをそのまま配るための目印 |
 | `CLAUDE.md` | この引き継ぎ |
