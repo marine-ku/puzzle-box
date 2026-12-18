@@ -4,6 +4,7 @@
 //
 // 確かめること
 //   - トップページの「あそぶ」のリンク先に、ゲームのフォルダ（index.html）があるか
+//   - トップページのアイコンの並びに、どのゲームもあるか
 //   - 各ゲームの index.html が ../firebase-config.js・../cloud.js・../site-nav.js を読み込んでいるか
 //   - 画面の上に、トップページへ戻るバーが出ているか
 //   - ページを開いたときにエラーが出ないか
@@ -60,6 +61,9 @@ const server = http.createServer((req, res) => {
   await page.goto(base);
   await page.waitForTimeout(300);
   if (errs.length) problems.push('トップページでエラー: ' + errs.join(' / '));
+  // トップページのアイコンの並び（.tile）に、どのゲームもあるか
+  const tiles = await page.$$eval('a.tile', (xs) => xs.map((x) => x.getAttribute('href').replace(/\/$/, '')));
+  for (const g of games) if (!tiles.includes(g)) problems.push(`${g} のアイコンが、トップページの並び（<nav class="picker">）にありません`);
   for (const img of await page.$$eval('img', (xs) => xs.filter((x) => !x.naturalWidth).map((x) => x.getAttribute('src')))) problems.push('トップページの画像が読めません: ' + img);
 
   const names = {};
