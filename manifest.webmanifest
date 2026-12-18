@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "パズルのおもちゃ箱",
-  "short_name": "おもちゃ箱",
-  "description": "ブラウザですぐ遊べるパズルやバランスのゲーム",
+  "name": "いちごおもちゃ箱",
+  "short_name": "いちごおもちゃ箱",
+  "description": "ブラウザですぐ遊べるゲーム",
   "lang": "ja",
   "start_url": "./",
   "scope": "./",

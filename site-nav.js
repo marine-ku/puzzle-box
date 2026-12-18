@@ -23,9 +23,9 @@ html.site-nav-on .sheet{top:var(--site-nav-h)}
   const nav = document.createElement('nav');
   nav.className = 'site-nav';
   nav.setAttribute('aria-label', 'サイト');
-  nav.innerHTML = `<div class="in"><a href="../" aria-label="トップページ（パズルのおもちゃ箱）にもどる">
+  nav.innerHTML = `<div class="in"><a href="../" aria-label="トップページ（いちごおもちゃ箱）にもどる">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2 12 4l9 7.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v9.5h4.5v-5.5h4v5.5h4.5V10" fill="#ffffff33" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>
-<span>パズルのおもちゃ箱</span></a></div>`;
+<span>いちごおもちゃ箱</span></a></div>`;
   document.documentElement.classList.add('site-nav-on');
 
   // ホーム画面に追加（アプリとして使う）ための設定。トップページと同じアプリになる
@@ -35,7 +35,7 @@ html.site-nav-on .sheet{top:var(--site-nav-h)}
   add('link', { rel: 'apple-touch-icon', href: '../apple-touch-icon.png' });
   add('meta', { name: 'mobile-web-app-capable', content: 'yes' });
   add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' });
-  add('meta', { name: 'apple-mobile-web-app-title', content: 'おもちゃ箱' });
+  add('meta', { name: 'apple-mobile-web-app-title', content: 'いちごおもちゃ箱' });
   add('meta', { name: 'apple-mobile-web-app-status-bar-style', content: 'black' });
   if (!document.querySelector('meta[name=theme-color]')) add('meta', { name: 'theme-color', content: getComputedStyle(document.body).backgroundColor || '#1d1233' });
   // sw.js 自体も、ブラウザのキャッシュを使わずに新しい版があるかを確かめる。ゲームの画面は遊んでいる途中かもしれないので、読み込み直しはしない（次に開いたときに新しくなる）
