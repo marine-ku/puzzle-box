@@ -38,6 +38,11 @@ html.site-nav-on .sheet{top:var(--site-nav-h)}
   add('meta', { name: 'apple-mobile-web-app-title', content: 'おもちゃ箱' });
   add('meta', { name: 'apple-mobile-web-app-status-bar-style', content: 'black' });
   if (!document.querySelector('meta[name=theme-color]')) add('meta', { name: 'theme-color', content: getComputedStyle(document.body).backgroundColor || '#1d1233' });
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
+  // sw.js 自体も、ブラウザのキャッシュを使わずに新しい版があるかを確かめる。ゲームの画面は遊んでいる途中かもしれないので、読み込み直しはしない（次に開いたときに新しくなる）
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('../sw.js', { updateViaCache: 'none' }).then((reg) => {
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+    }).catch(() => {});
+  }
   document.body.insertBefore(nav, document.body.firstChild);
 })();

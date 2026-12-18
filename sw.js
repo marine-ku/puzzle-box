@@ -1,5 +1,6 @@
 // ホーム画面に追加したアプリ用：開いたページやファイルを端末にとっておき、電波がないときも遊べるようにする。
 // ネットにつながるときは、いつも最新のファイルを取りに行く（ゲームを更新したら、次に開いたときに新しくなる）。
+// GitHub Pages はファイルを10分間使い回してよいとして配るので、ブラウザのキャッシュを使わず、毎回サーバーに新しい版があるかを確かめる（変わっていなければ短い返事だけで済む）。
 // Firebase（ログイン・保存）やフォントなど、ほかのサイトへの通信には手を出さない。
 const CACHE = 'puzzle-box-v1';
 const CORE = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png', './amedama-pop.jpg', './kasane-tile.jpg'];
@@ -33,7 +34,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   e.respondWith((async () => {
     try {
-      const res = await fetch(req);
+      const res = await fetch(req, { cache: 'no-cache' });
       if (res.ok) { const c = await caches.open(CACHE); await c.put(req, res.clone()); }
       return res;
     } catch (err) {

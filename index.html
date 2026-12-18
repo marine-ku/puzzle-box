@@ -133,7 +133,19 @@ footer p{margin:6px auto;max-width:40em}
 </footer>
 <script>
   // ホーム画面に追加できるようにする（sw.js）。追加したアプリで開いているときは、案内を出さない
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) {
+    const had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+    // 新しい sw.js に入れかわったら、このページも新しい版で読み込み直す（トップページは遊んでいる途中の状態がないので、読み込み直してよい）
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloaded) { reloaded = true; location.reload(); } });
+  }
+  // ホーム画面のアプリは、閉じても裏で止まっているだけのことが多い。しばらく裏にいたあと戻ってきたら、読み込み直して最新にする
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) hiddenAt = Date.now();
+    else if (hiddenAt && Date.now() - hiddenAt > 60 * 1000 && navigator.onLine !== false) location.reload();
+  });
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   if (standalone) document.getElementById('app-guide').hidden = true;
   let prompt = null;
