@@ -113,11 +113,12 @@
     rotate(dir) { if (this.phase === 'aim') this.ha += (dir || -1) * ROT; }
     drop() {
       if (this.phase !== 'aim') return false;
-      const b = addPiece(this.world, this.cur, this.hx, this.hangY(), this.ha);
+      const y = this.hangY();
+      const b = addPiece(this.world, this.cur, this.hx, y, this.ha);
       this.pieces.push({ n: this.cur, b, by: this.turn });
       this.lastBy = this.turn;
       this.phase = 'fall'; this.t = 0; this.rest = 0; this.drops++;
-      this.events.push({ type: 'drop' });
+      this.events.push({ type: 'drop', n: this.cur, x: this.hx, y, a: this.ha, by: this.turn });
       return true;
     }
     computeTop() {

@@ -29,8 +29,9 @@
   };
 
   // ---------- 配置とカメラ ----------
-  const cv = $('stage'), ctx = cv.getContext('2d');
-  let W = 0, H = 0, dpr = 1, S = 40, camY = E.SEA - 1, camYT = camY;
+  const cv = $('stage');
+  let ctx = cv.getContext('2d'); // ふだんは画面。記念の画像を描くあいだだけ、画像のほうに切りかえる
+  let W = 0, H = 0, dpr = 1, S = 40, camX = 0, camY = E.SEA - 1, camYT = camY, shooting = false;
   function layout() {
     const r = $('table').getBoundingClientRect();
     dpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -42,7 +43,7 @@
   const scaleFor = (need) => Math.min(W / need, H / 9);
   const BASE_W = E.ISLAND.w + 0.8; // 北海道がまるごと入る幅
   let St = 26;
-  const sx = (x) => W / 2 + x * S;
+  const sx = (x) => W / 2 + (x - camX) * S;
   const sy = (y) => H - (y - camY) * S;
 
   // つるしている県の、表示用の位置と角度（なめらかに動かす）
@@ -136,7 +137,7 @@
       ctx.fillText(`${name}（${km.toLocaleString('ja-JP')}km）`, W - 6, y - 2);
     }
     // ひとりのときは、さいこう記録の線
-    if (game && game.mode === 'solo' && save.best.h > 0) {
+    if (!shooting && game && game.mode === 'solo' && save.best.h > 0) {
       const y = sy(save.best.h / KM);
       if (y > -10 && y < H + 10) {
         ctx.strokeStyle = '#ffd66bcc'; ctx.lineWidth = 2; ctx.setLineDash([10, 6]);
@@ -289,8 +290,10 @@
     while (game.events.length) {
       const ev = game.events.shift();
       if (ev.type === 'fall') { if (!fallName) fallName = E.SHAPES[ev.n - 1].name; }
+      else if (ev.type === 'drop') lastDrop = ev;
       else if (ev.type === 'over') { snd('over'); record(); overAt = now + 1800; hud(); }
       else if (ev.type === 'next') {
+        keepStable();
         hang.a = hang.ta = game.ha; hang.y = game.hangY() + 1.2;
         lockUntil = now + 300;
         const km = Math.round(game.top * KM), prev = lastKm;
@@ -441,6 +444,7 @@
     game = new E.Game(mode, { level });
     hookWorld(game.world);
     fallName = ''; overAt = 0; cpu = null; lastKm = 0; parts.length = 0;
+    lastDrop = null; keepStable(); dropShot();
     hang.x = game.hx; hang.a = hang.ta = 0; hang.y = game.hangY() + 1.5;
     camY = camYT = E.SEA - 1.2;
     lockUntil = performance.now() + 300;
@@ -465,7 +469,10 @@
     const g = game, km = Math.round(g.best * KM);
     const fell = fallName ? `「${esc(fallName)}」が海に落ちました` : '海に落ちました';
     const nums = `<div class="nums"><div><span>たかさ</span><b>${km}km</b></div><div><span>つんだ数</span><b>${g.count}こ</b></div></div>`;
-    const btns = `<div class="btns"><button type="button" class="main" data-a="again">もういちど</button><button type="button" data-a="menu">メニューへ</button></div>`;
+    const shot = makeShot();
+    const btns = `<img class="shot" id="shotImg" alt="ゲームオーバーの直前に積めていたようすの画像">
+      <p class="sub" id="shotHint">長押しでも画像を保存できます</p>
+      <div class="btns"><button type="button" class="main" data-a="again">もういちど</button><button type="button" data-a="shot">この積み方を画像で保存</button><button type="button" data-a="menu">メニューへ</button></div>`;
     let html;
     if (g.mode === 'solo') {
       html = `<h2>おちた！</h2><p class="sub">${fell}</p>${nums}${g.newRecord ? '<p><span class="new">さいこう記録！</span></p>' : `<p class="sub">さいこう記録 ${save.best.h}km</p>`}${btns}`;
@@ -479,7 +486,88 @@
       html = `<h2 class="${win ? 'p1' : 'p2'}">${win ? 'あなたのかち！' : 'CPUのかち…'}</h2><p class="sub">${win ? 'CPU' : 'あなた'}のばんで${fell}</p>${nums}<p class="sub">CPU（${LEVEL_NAME[g.level]}）との成績：${r[0]}勝 ${r[1]}敗</p>${btns}`;
       if (win) snd('win');
     }
-    dialog(html, { again: () => { close(); newGame(g.mode, g.level); }, menu: () => showMenu(false) });
+    dialog(html, { again: () => { close(); newGame(g.mode, g.level); }, shot: () => saveShot(), menu: () => showMenu(false) });
+    $('shotHint').hidden = !matchMedia('(pointer: coarse)').matches;
+    shot.toBlob((blob) => {
+      if (!blob || !$('shotImg')) return;
+      shotBlob = blob; shotUrl = URL.createObjectURL(blob);
+      $('shotImg').src = shotUrl;
+    }, 'image/png');
+  }
+
+  // ---------- 記念の画像（ゲームオーバーの直前に積めていたようす） ----------
+  // 県が止まって次の番になるたびに、積んであるようすを覚えておく。画像には、それと最後に落とした県（うすく）を描く
+  let lastStable = null, lastDrop = null, shotBlob = null, shotUrl = '', downloads = null;
+  function keepStable() { lastStable = { pieces: game.snapshot(), top: game.top, count: game.count }; }
+  function dropShot() { if (shotUrl) URL.revokeObjectURL(shotUrl); shotBlob = null; shotUrl = ''; }
+  function shotTitle() {
+    const g = game, km = Math.round(lastStable.top * KM), sh = lastDrop && E.SHAPES[lastDrop.n - 1];
+    const what = sh ? `${sh.name}を落としたところで、` : '';
+    if (g.mode === 'solo') return [`ひとり　たかさ ${km}km・${lastStable.count}こ`, `${what}海に落ちました`];
+    if (g.mode === 'duo') return [`ふたりで対戦　${2 - g.loser}Pのかち！`, `${g.loser + 1}Pが${what}海に落ちました`];
+    return [`CPU（${LEVEL_NAME[g.level]}）と対戦　${g.loser === 1 ? 'あなたのかち！' : 'CPUのかち'}`, `${g.loser === 1 ? 'CPU' : 'あなた'}が${what}海に落ちました`];
+  }
+  function makeShot() {
+    const st = lastStable, d = lastDrop;
+    let x0 = E.ISLAND.x0, x1 = E.ISLAND.x1, top = Math.max(0, st.top);
+    const add = (n, x, y, a) => { const e = E.extent(n, a); x0 = Math.min(x0, x + e.x0); x1 = Math.max(x1, x + e.x1); top = Math.max(top, y + e.y1); };
+    for (const p of st.pieces) add(p.n, p.x, p.y, p.a);
+    if (d) add(d.n, d.x, d.y, d.a);
+    const PW = 720, HEAD = 150, bottom = E.SEA - 0.9, worldH = top + 1 - bottom;
+    let s = PW / (x1 - x0 + 1);
+    if (worldH * s > 1700) s = 1700 / worldH;
+    const PH = Math.round(worldH * s);
+    const c = document.createElement('canvas');
+    c.width = PW; c.height = PH + HEAD;
+    const keep = [ctx, W, H, S, camX, camY, dpr];
+    try {
+      ctx = c.getContext('2d'); W = PW; H = PH; S = s; camX = (x0 + x1) / 2; camY = bottom; dpr = 1; shooting = true;
+      ctx.setTransform(1, 0, 0, 1, 0, HEAD);
+      drawSky(0);
+      drawIsland(ctx, sx, sy, S, true);
+      for (const p of st.pieces) drawShape(ctx, p.n, sx(p.x), sy(p.y), p.a, S);
+      if (d) {
+        ctx.globalAlpha = 0.6;
+        drawShape(ctx, d.n, sx(d.x), sy(d.y), d.a, S, { glow: '#ffffff' });
+        ctx.globalAlpha = 1;
+      }
+      drawSea(0);
+      // 上の帯：ゲームの名前・結果・日付
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = '#163152'; ctx.fillRect(0, 0, PW, HEAD);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#fff';
+      const f = '"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif';
+      ctx.font = `800 36px ${f}`; ctx.fillText('つみつみ都道府県', 24, 50);
+      const [l1, l2] = shotTitle();
+      ctx.font = `800 24px ${f}`; ctx.fillStyle = '#ffd66b'; ctx.fillText(l1, 24, 92);
+      ctx.font = `500 19px ${f}`; ctx.fillStyle = '#a8c4e0'; ctx.fillText(l2, 24, 126);
+      const t = new Date();
+      ctx.textAlign = 'right'; ctx.fillText(`${t.getFullYear()}年${t.getMonth() + 1}月${t.getDate()}日`, PW - 24, 50);
+    } finally {
+      [ctx, W, H, S, camX, camY, dpr] = keep; shooting = false;
+    }
+    return c;
+  }
+  async function saveShot() {
+    if (!shotBlob) { toast('画像を作っています'); return; }
+    const t = new Date(), pad = (v) => String(v).padStart(2, '0');
+    const name = `tsumitsumi-${t.getFullYear()}${pad(t.getMonth() + 1)}${pad(t.getDate())}-${pad(t.getHours())}${pad(t.getMinutes())}.png`;
+    // Claude で開いたとき：Claude の保存のしくみ
+    if (downloads) {
+      try { await downloads.save({ filename: name, data: shotBlob }); toast('保存しました'); }
+      catch (e) { if (!e || e.code !== 'declined') toast('保存できませんでした'); }
+      return;
+    }
+    // スマホ：共有メニュー（「画像を保存」を選べる）
+    const file = typeof File === 'function' ? new File([shotBlob], name, { type: 'image/png' }) : null;
+    if (file && matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'つみつみ都道府県' }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    // パソコンなど：ダウンロード
+    const a = document.createElement('a');
+    a.href = shotUrl; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
   }
 
   // ---------- ダイアログ ----------
@@ -652,6 +740,7 @@
     layout();
     new ResizeObserver(layout).observe($('table'));
     newGame('solo');
+    if (window.claude && window.claude.use) window.claude.use('downloads').then((d) => { downloads = d; }, () => {});
     requestAnimationFrame(frame);
     showMenu(false);
     ready = true;
