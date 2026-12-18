@@ -13,6 +13,7 @@
 |---|---|---|---|
 | `amedama-pop/` | `amedama-pop/` | `amedama` | `amedama-pop-v1` |
 | `kasane-tile/` | `kasane-tile/` | `kasane` | `kasane-tile-v1` |
+| `tsumitsumi-todofuken/` | `tsumitsumi-todofuken/` | `tsumitsumi` | `tsumitsumi-todofuken-v1` |
 
 新しいゲームを足したら、この表にも1行足す。保存名とキーは、ほかのゲームとかぶらないものにする。
 
@@ -79,7 +80,7 @@
 | ファイル | 内容 |
 |---|---|
 | `index.html`, `*.jpg` | トップページ（ゲームを選ぶ）と表紙の画像 |
-| `amedama-pop/`, `kasane-tile/` | 各ゲーム（`marine-ku/Claude` から書き出したもの。直接直さない） |
+| `amedama-pop/`, `kasane-tile/`, `tsumitsumi-todofuken/` | 各ゲーム（`marine-ku/Claude` から書き出したもの。直接直さない） |
 | `cloud.js` | Google でログインして保存する仕組み（`window.SiteCloud`）。設定がなければ何もしない |
 | `site-nav.js` | ゲームの画面の上に出す、トップページへ戻るバー。ゲームの画面でも、ホーム画面に追加できるようにする設定を足す |
 | `manifest.webmanifest` | ホーム画面に追加したときのアプリの名前・アイコン・色・ショートカット |

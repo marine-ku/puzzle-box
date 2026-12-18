@@ -2,7 +2,7 @@
   "id": "./",
   "name": "パズルのおもちゃ箱",
   "short_name": "おもちゃ箱",
-  "description": "ブラウザですぐ遊べる、終わりのないパズルゲーム",
+  "description": "ブラウザですぐ遊べるパズルやバランスのゲーム",
   "lang": "ja",
   "start_url": "./",
   "scope": "./",
@@ -16,6 +16,7 @@
   ],
   "shortcuts": [
     { "name": "あめだまポップ", "url": "amedama-pop/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "かさねタイル", "url": "kasane-tile/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+    { "name": "かさねタイル", "url": "kasane-tile/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "つみつみ都道府県", "url": "tsumitsumi-todofuken/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]
 }

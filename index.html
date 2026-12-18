@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>パズルのおもちゃ箱</title>
-<meta name="description" content="ブラウザですぐ遊べる、終わりのないパズルゲーム2つ。同じ色をつなげて消す「あめだまポップ」と、重なったタイルを3枚そろえる「かさねタイル」。">
+<meta name="description" content="ブラウザですぐ遊べるパズルゲーム3つ。同じ色をつなげて消す「あめだまポップ」、重なったタイルを3枚そろえる「かさねタイル」、北海道の上に都府県を積む「つみつみ都道府県」。">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d1233">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -25,7 +25,8 @@ header p{margin:10px auto 0;max-width:34em;color:#d9c8f2}
 .game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:28px;padding:40px max(20px,calc((100vw - 1000px)/2))}
 .game:nth-of-type(1){background:#2a1747}
 .game:nth-of-type(2){background:#0f3a3f}
-.game img{width:100%;max-width:400px;justify-self:center;border-radius:24px;box-shadow:0 12px 0 #0004;display:block}
+.game:nth-of-type(3){background:#163152}
+.game img{width:100%;height:auto;max-width:400px;justify-self:center;border-radius:24px;box-shadow:0 12px 0 #0004;display:block}
 .game h2{margin:0 0 8px;font-size:clamp(30px,6vw,44px);line-height:1.05;font-weight:800}
 .game p{margin:0 0 14px;max-width:30em}
 .game ul{margin:0 0 20px;padding-left:1.2em}
@@ -34,6 +35,7 @@ header p{margin:10px auto 0;max-width:34em;color:#d9c8f2}
 .play:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}
 .pink{background:#ff5d8f}
 .orange{background:#ff7a45}
+.blue{background:#2f7fd6}
 .app{padding:36px 20px;background:#2a1747;text-align:center}
 .app[hidden]{display:none}
 .app h2{margin:0 0 8px;font-size:clamp(24px,5vw,32px);line-height:1.1;font-weight:800}
@@ -52,7 +54,7 @@ footer p{margin:6px auto;max-width:40em}
 <body>
 <header>
   <h1>パズルのおもちゃ箱</h1>
-  <p>ブラウザですぐ遊べる、終わりのないパズルゲームです。盤面は毎回ちがい、スマホの縦画面でも遊べます。</p>
+  <p>ブラウザですぐ遊べる、パズルやバランスのゲームです。毎回ちがう遊びになり、スマホの縦画面でも遊べます。</p>
 </header>
 
 <section class="game">
@@ -80,6 +82,20 @@ footer p{margin:6px auto;max-width:40em}
       <li>レベルはどこまでも続く</li>
     </ul>
     <a class="play orange" href="kasane-tile/">あそぶ</a>
+  </div>
+</section>
+
+<section class="game">
+  <img src="tsumitsumi-todofuken.jpg" alt="つみつみ都道府県の画面。海に浮かぶ北海道の上に、色分けされた県が積み上がっている" width="499" height="870">
+  <div class="txt">
+    <h2>つみつみ都道府県</h2>
+    <p>海に浮かぶ北海道を台にして、都府県のかたちを上から落として積むバランスゲーム。海に落としたら負け。</p>
+    <ul>
+      <li>大きさは実際の面積の比率どおり</li>
+      <li>ひとりで高さ（km）をきそう。100kmをこえると宇宙</li>
+      <li>1台で交代のふたり対戦と、CPU対戦（3段階）</li>
+    </ul>
+    <a class="play blue" href="tsumitsumi-todofuken/">あそぶ</a>
   </div>
 </section>
 
