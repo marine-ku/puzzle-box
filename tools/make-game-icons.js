@@ -24,6 +24,22 @@ function tsumitsumiData() {
   };
 }
 
+// ---------- つみつみ世界の国：形はゲームのデータ（tsumitsumi-sekai/engine.js）から取る ----------
+function sekaiData() {
+  const E = require(path.join(root, 'tsumitsumi-sekai', 'engine.js'));
+  const COLORS = [['#ffd76b', '#a8800e'], ['#7cc8ee', '#2b789f'], ['#f7a65e', '#ad5c1b'], ['#f08778', '#a24233'], ['#b9a3e3', '#6a52a3'], ['#70d6c4', '#25897a']];
+  const put = (code, x, y, a) => {
+    const s = E.SHAPES.find((q) => q.code === code), c = Math.cos(a), si = Math.sin(a);
+    return { col: COLORS[s.region], rings: s.rings.map((r) => r.map(([px, py]) => [x + px * c - py * si, y + px * si + py * c])) };
+  };
+  // 物理エンジンで実際に積んで止まった置き方（サウジアラビア・フランス・日本）
+  return {
+    island: E.ISLAND.pts, sea: E.SEA, top: 2.94,
+    pieces: [put('SAU', -0.867, -0.806, 0.556), put('FRA', 0.223, 0.603, -1.98), put('JPN', -0.886, 1.396, 0.131)]
+  };
+}
+const DATA = { 'tsumitsumi-todofuken': tsumitsumiData, 'tsumitsumi-sekai': sekaiData };
+
 // ---------- ブラウザの中で描く（N×N の座標で描く） ----------
 const ICONS = {
   'amedama-pop': function (g, N) {
@@ -185,6 +201,40 @@ const ICONS = {
     g.beginPath(); g.moveTo(hx, hy + 5); g.lineTo(hx, ty(5.0)); g.stroke(); g.setLineDash([]);
     poly(D.hang.pts); g.shadowColor = '#fff8'; g.shadowBlur = 12; g.fillStyle = D.hang.col[0]; g.fill(); g.shadowBlur = 0;
     g.lineWidth = 2.2; g.strokeStyle = D.hang.col[1]; g.stroke();
+  },
+
+  'tsumitsumi-sekai': function (g, N, D) {
+    const yTop = D.top + 1.3, S = N / (yTop - D.sea + 0.55), cx = -0.4;
+    const tx = (x) => N / 2 + (x - cx) * S, ty = (y) => (yTop - y) * S;
+    const ring = (pts) => { pts.forEach((q, i) => (i ? g.lineTo(tx(q[0]), ty(q[1])) : g.moveTo(tx(q[0]), ty(q[1])))); g.closePath(); };
+    const sky = g.createLinearGradient(0, 0, 0, N);
+    sky.addColorStop(0, '#0b1238'); sky.addColorStop(0.45, '#1e3c82'); sky.addColorStop(0.8, '#4e8fd6'); sky.addColorStop(1, '#a8e0ff');
+    g.fillStyle = sky; g.fillRect(0, 0, N, N);
+    g.fillStyle = '#fff';
+    for (const [x, y, r] of [[26, 24, 1.8], [70, 44, 1.2], [210, 20, 2], [236, 58, 1.3], [24, 84, 1.2], [186, 40, 1.1], [238, 100, 1], [52, 120, 1]]) { g.globalAlpha = 0.9; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    g.globalAlpha = 1;
+    // ロシア（台）
+    g.beginPath(); ring(D.island);
+    const ig = g.createLinearGradient(0, ty(0), 0, ty(D.sea));
+    ig.addColorStop(0, '#a7d67a'); ig.addColorStop(0.6, '#86bb5e'); ig.addColorStop(1, '#c9b27a');
+    g.fillStyle = ig; g.fill(); g.lineJoin = 'round'; g.lineWidth = 2.2; g.strokeStyle = '#4c7a32'; g.stroke();
+    // 海
+    const sy = ty(D.sea), sg = g.createLinearGradient(0, sy, 0, N);
+    sg.addColorStop(0, '#2f86d6'); sg.addColorStop(1, '#174a8c');
+    g.fillStyle = sg; g.beginPath(); g.moveTo(0, sy);
+    for (let x = 0; x <= N; x += 4) g.lineTo(x, sy + Math.sin(x / 11) * 2);
+    g.lineTo(N, N); g.lineTo(0, N); g.fill();
+    // 積んだ国（日本は4つの島がひとまとまり）
+    for (const p of D.pieces) {
+      g.beginPath(); for (const r of p.rings) ring(r);
+      g.fillStyle = p.col[0]; g.fill(); g.lineWidth = 2; g.strokeStyle = p.col[1]; g.stroke();
+    }
+    // 地球のまわりをまわる衛星（高く積むゲームのしるし）
+    g.save(); g.translate(206, 70); g.rotate(-0.5);
+    g.fillStyle = '#7cc8ee'; g.fillRect(-22, -6, 14, 12); g.fillRect(8, -6, 14, 12);
+    g.strokeStyle = '#2b789f'; g.lineWidth = 1.5; g.strokeRect(-22, -6, 14, 12); g.strokeRect(8, -6, 14, 12);
+    g.fillStyle = '#e8edf5'; g.fillRect(-7, -8, 14, 16); g.strokeStyle = '#8a96a8'; g.strokeRect(-7, -8, 14, 16);
+    g.restore();
   }
 };
 
@@ -196,7 +246,7 @@ const ICONS = {
   await p.setContent('<html><body style="margin:0"></body></html>');
   for (const name of names) {
     if (!ICONS[name]) { console.log('描き方がありません: ' + name); process.exitCode = 1; continue; }
-    const data = name === 'tsumitsumi-todofuken' ? tsumitsumiData() : null;
+    const data = DATA[name] ? DATA[name]() : null;
     // 2倍の大きさで描いてから 256×256 に縮める（線がなめらかになる）
     const url = await p.evaluate(([src, data]) => {
       const N = 256, big = document.createElement('canvas'); big.width = big.height = N * 2;
