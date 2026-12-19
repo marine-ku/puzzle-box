@@ -356,6 +356,16 @@
   cv.addEventListener('pointercancel', () => { drag = null; });
   function doDrop() { if (game.drop()) snd('drop'); }
   function doRot() { if (canAct()) { game.rotate(-1); snd('rot'); } }
+  // iPhone：同じところを続けてタップしても、画面が拡大しないようにする。
+  // 2回目のタップでの拡大だけを止めて、そのタップはボタンを押したことにする（まわす・ボタンの連打がそのまま効く）
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', (e) => {
+    const now = e.timeStamp, quick = now - lastTouchEnd < 400;
+    lastTouchEnd = now;
+    if (!quick || !e.cancelable || e.touches.length || e.target.closest('input,textarea,select')) return;
+    e.preventDefault();
+    e.target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+  }, { passive: false });
   $('rotBtn').addEventListener('click', doRot);
   $('dropBtn').addEventListener('click', () => { if (canAct()) doDrop(); });
   document.addEventListener('keydown', (e) => {

@@ -1,5 +1,5 @@
 :root{color-scheme:dark;--bg:#2a1747;--tray:#3a2462;--ink:#fff4e6;--soft:#cdb8f0;--pink:#ff5d8f;--pinkd:#c2306a;--sun:#ffd23f}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;touch-action:manipulation}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow:hidden;
   background-image:radial-gradient(circle at 20% 12%,#ffffff14 0 2px,transparent 3px),radial-gradient(circle at 78% 30%,#ffffff12 0 2px,transparent 3px),radial-gradient(circle at 40% 80%,#ffffff10 0 2px,transparent 3px);

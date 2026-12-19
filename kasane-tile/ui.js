@@ -431,6 +431,16 @@
   function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1100); }
 
   // ---------- どうぐ ----------
+  // iPhone：同じところを続けてタップしても、画面が拡大しないようにする。
+  // 2回目のタップでの拡大だけを止めて、そのタップはボタンを押したことにする（まわす・ボタンの連打がそのまま効く）
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', (e) => {
+    const now = e.timeStamp, quick = now - lastTouchEnd < 400;
+    lastTouchEnd = now;
+    if (!quick || !e.cancelable || e.touches.length || e.target.closest('input,textarea,select')) return;
+    e.preventDefault();
+    e.target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+  }, { passive: false });
   $('undoBtn').addEventListener('click', () => { if (!busy && E.undo(st)) { snd('tool'); retarget(false); hud(); persist(); } });
   $('outBtn').addEventListener('click', () => { if (!busy && E.takeOut(st)) { snd('tool'); retarget(false); hud(); persist(); } });
   $('mixBtn').addEventListener('click', () => {

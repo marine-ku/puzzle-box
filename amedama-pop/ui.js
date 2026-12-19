@@ -723,6 +723,16 @@
     if (st.status === 'lost') return showLose();
     doTap(rw, c);
   });
+  // iPhone：同じところを続けてタップしても、画面が拡大しないようにする。
+  // 2回目のタップでの拡大だけを止めて、そのタップはボタンを押したことにする（まわす・ボタンの連打がそのまま効く）
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', (e) => {
+    const now = e.timeStamp, quick = now - lastTouchEnd < 400;
+    lastTouchEnd = now;
+    if (!quick || !e.cancelable || e.touches.length || e.target.closest('input,textarea,select')) return;
+    e.preventDefault();
+    e.target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+  }, { passive: false });
   $('menuBtn').addEventListener('click', () => { if (!busy) showMenu(false); });
   $('soundBtn').addEventListener('click', () => { save.sound = !save.sound; soundLabel(); persist(); if (save.sound) snd('pop', 3); });
   function soundLabel() { const b = $('soundBtn'); b.textContent = save.sound ? '音 あり' : '音 なし'; b.setAttribute('aria-pressed', String(save.sound)); }
