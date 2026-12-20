@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>いちごおもちゃ箱</title>
-<meta name="description" content="ブラウザですぐ遊べるゲーム5つ。同じ色をつなげて消す「あめだまポップ」、重なったタイルを3枚そろえる「かさねタイル」、北海道の上に都府県を積む「つみつみ都道府県」、ロシアの上に世界の国を積む「つみつみ世界の国」、ゼリーのブロックで列をそろえて消す「ぷるんブロック」。">
+<meta name="description" content="ブラウザですぐ遊べるゲーム7つ。同じ色をつなげて消す「あめだまポップ」、重なったタイルを3枚そろえる「かさねタイル」、北海道の上に都府県を積む「つみつみ都道府県」、ロシアの上に世界の国を積む「つみつみ世界の国」、ゼリーのブロックで列をそろえて消す「ぷるんブロック」、コップのジュースを1色ずつに分ける「いろわけジュース」、同じ星をくっつけて大きくする「くっつき星」。">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d1233">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -38,6 +38,8 @@ header p{margin:10px auto 0;max-width:34em;color:#d9c8f2}
 .game:nth-of-type(3){background:#163152}
 .game:nth-of-type(4){background:#173a2b}
 .game:nth-of-type(5){background:#3a1740}
+.game:nth-of-type(6){background:#45271a}
+.game:nth-of-type(7){background:#151a45}
 .game img{width:100%;height:auto;max-width:400px;justify-self:center;border-radius:24px;box-shadow:0 12px 0 #0004;display:block}
 .game h2{margin:0 0 8px;font-size:clamp(30px,6vw,44px);line-height:1.05;font-weight:800}
 .game p{margin:0 0 14px;max-width:30em}
@@ -50,6 +52,8 @@ header p{margin:10px auto 0;max-width:34em;color:#d9c8f2}
 .blue{background:#2f7fd6}
 .green{background:#2e8f57}
 .berry{background:#c42e72}
+.juice{background:#d2621a}
+.night{background:#5b4bd8}
 .app{padding:36px 20px;background:#2a1747;text-align:center}
 .app[hidden]{display:none}
 .app h2{margin:0 0 8px;font-size:clamp(24px,5vw,32px);line-height:1.1;font-weight:800}
@@ -77,6 +81,8 @@ footer p{margin:6px auto;max-width:40em}
   <a class="tile" href="tsumitsumi-todofuken/"><img src="tsumitsumi-todofuken-icon.jpg" alt="" width="256" height="256"><span>つみつみ<wbr>都道府県</span></a>
   <a class="tile" href="tsumitsumi-sekai/"><img src="tsumitsumi-sekai-icon.jpg" alt="" width="256" height="256"><span>つみつみ<wbr>世界の国</span></a>
   <a class="tile" href="purun-block/"><img src="purun-block-icon.jpg" alt="" width="256" height="256"><span>ぷるん<wbr>ブロック</span></a>
+  <a class="tile" href="irowake-juice/"><img src="irowake-juice-icon.jpg" alt="" width="256" height="256"><span>いろわけ<wbr>ジュース</span></a>
+  <a class="tile" href="kuttsuki-hoshi/"><img src="kuttsuki-hoshi-icon.jpg" alt="" width="256" height="256"><span>くっつき星</span></a>
 </nav>
 <p class="more"><a href="#about">ゲームのせつめいを見る</a></p>
 
@@ -150,6 +156,34 @@ footer p{margin:6px auto;max-width:40em}
       <li>毎日おなじピースの順番で遊ぶ「きょうのチャレンジ」</li>
     </ul>
     <a class="play berry" href="purun-block/">あそぶ</a>
+  </div>
+</section>
+
+<section class="game">
+  <img src="irowake-juice.jpg" alt="いろわけジュースの画面。木の棚に、いちご・メロン・ソーダなどの色が層になって入ったコップが並び、1色にそろったコップにはストローが立っている" width="500" height="900">
+  <div class="txt">
+    <h2>いろわけジュース</h2>
+    <p>いちばん上のジュースを別のコップに注いで、どのコップも1色にそろえるパズル。時間制限はないので、ゆっくり考えられる。</p>
+    <ul>
+      <li>レベルはどこまでも続き、色やコップがだんだん増える（目安の手数で星3つ）</li>
+      <li>上をどけるまで色が見えない「？」の層や、空きコップが1つだけの「手ごわいレベル」も</li>
+      <li>毎日おなじ問題の「きょうの1杯」と、作ったジュースのメニュー表</li>
+    </ul>
+    <a class="play juice" href="irowake-juice/">あそぶ</a>
+  </div>
+</section>
+
+<section class="game">
+  <img src="kuttsuki-hoshi.jpg" alt="くっつき星の画面。夜空の箱の中に、顔のついたまるい星や月、惑星が積もっている" width="500" height="900">
+  <div class="txt">
+    <h2>くっつき星</h2>
+    <p>夜空の箱に星を落とすと、同じ星どうしがくっついて1つ大きな星になる。ほしくずから月、惑星へと育てていき、箱からあふれたら終わり。</p>
+    <ul>
+      <li>ころころ転がる動きを見ながら、スコアをのばすエンドレス</li>
+      <li>小さい星をまとめて消す「はらう」は、1000点ごとに増える</li>
+      <li>毎日おなじ星の順番で遊ぶ「きょうの1回」と、ほしぞら図鑑</li>
+    </ul>
+    <a class="play night" href="kuttsuki-hoshi/">あそぶ</a>
   </div>
 </section>
 

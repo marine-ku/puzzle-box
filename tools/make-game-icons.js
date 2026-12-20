@@ -276,6 +276,78 @@ const ICONS = {
     g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 12; g.shadowOffsetY = 7;
     for (const [r, c] of [[0, 1], [0, 2], [0, 3], [1, 2]]) cell(ox + c * s + 6, oy + r * s - 12, s, JELLY[5]);
     g.restore();
+  },
+
+  'irowake-juice': function (g, N) {
+    // ゲームと同じ、木の棚に並んだジュースのコップ。左はまざったコップ、右はそろってストローの立ったコップ
+    const mix = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+    const C = ['#ff3b5c', '#ff9420', '#ffe13a', '#33c0ff', '#9547de', '#86dc50'];
+    const bg = g.createLinearGradient(0, 0, 0, N);
+    bg.addColorStop(0, '#5a3524'); bg.addColorStop(1, '#2a170e');
+    g.fillStyle = bg; g.fillRect(0, 0, N, N);
+    const glass = (x, y, w, h, layers, straw) => {
+      const r = w * 0.38, lh = (h - w * 0.2) / 4, bottom = y + h - w * 0.08;
+      const path = (px, py, pw, ph) => { g.beginPath(); g.moveTo(px, py); g.lineTo(px, py + ph - r); g.arcTo(px, py + ph, px + r, py + ph, r); g.lineTo(px + pw - r, py + ph); g.arcTo(px + pw, py + ph, px + pw, py + ph - r, r); g.lineTo(px + pw, py); };
+      if (straw) {
+        const sx = x + w * 0.6; g.lineCap = 'round'; g.lineJoin = 'round';
+        g.beginPath(); g.moveTo(sx, y + h * 0.4); g.lineTo(sx + w * 0.3, y - w * 0.5); g.lineTo(sx + w * 0.62, y - w * 0.58);
+        g.strokeStyle = '#fff'; g.lineWidth = 9; g.stroke(); g.setLineDash([8, 8]); g.strokeStyle = '#ff5c5c'; g.stroke(); g.setLineDash([]);
+      }
+      g.save(); path(x + 3, y, w - 6, h - 3); g.closePath(); g.clip();
+      g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(x, y, w, h);
+      layers.forEach((k, i) => {
+        const col = C[k], yy = bottom - (i + 1) * lh;
+        const gr = g.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, mix(col, '#000000', 0.12)); gr.addColorStop(0.35, mix(col, '#ffffff', 0.15)); gr.addColorStop(1, mix(col, '#000000', 0.2));
+        g.fillStyle = gr; g.fillRect(x, yy, w, lh + 0.6);
+      });
+      g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x, bottom - layers.length * lh, w, 3);
+      g.restore();
+      path(x, y, w, h); g.lineWidth = 5; g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke();
+      g.beginPath(); g.moveTo(x + w * 0.2, y + h * 0.1); g.lineTo(x + w * 0.2, y + h * 0.7); g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 4; g.stroke();
+    };
+    // 棚
+    g.fillStyle = '#1a0d06'; g.fillRect(0, 216, N, 16);
+    const sh = g.createLinearGradient(0, 206, 0, 220); sh.addColorStop(0, '#c4884f'); sh.addColorStop(1, '#7c4b2a');
+    g.fillStyle = sh; g.fillRect(0, 206, N, 14);
+    glass(22, 66, 62, 140, [3, 0, 1, 0]);
+    glass(97, 66, 62, 140, [1, 2, 4]);
+    glass(172, 66, 62, 140, [0, 0, 0, 0], true);
+  },
+
+  'kuttsuki-hoshi': function (g, N) {
+    // ゲームと同じ、顔のついたまるい星。夜空の箱に、ちきゅう・つき・小さい星が積もっている
+    const TAU = Math.PI * 2;
+    const mix = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+    const dot = (x, y, r, c) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = c; g.fill(); };
+    const bg = g.createLinearGradient(0, 0, 0, N);
+    bg.addColorStop(0, '#0a0d2a'); bg.addColorStop(0.7, '#1b1f55'); bg.addColorStop(1, '#2c2464');
+    g.fillStyle = bg; g.fillRect(0, 0, N, N);
+    g.globalAlpha = 0.85;
+    for (const [x, y, r] of [[30, 30, 1.8], [80, 18, 1.3], [200, 26, 2], [236, 40, 1.3], [170, 14, 1.1], [52, 52, 1.1]]) dot(x, y, r, '#fff');
+    g.globalAlpha = 1;
+    const star = (cx, cy, R, col, deco) => {
+      g.save(); g.translate(cx, cy);
+      g.beginPath(); g.arc(0, 0, R, 0, TAU);
+      const gr = g.createRadialGradient(-R * 0.35, -R * 0.4, R * 0.1, 0, 0, R); gr.addColorStop(0, mix(col, '#ffffff', 0.45)); gr.addColorStop(0.7, col); gr.addColorStop(1, mix(col, '#1a1040', 0.25));
+      g.fillStyle = gr; g.fill();
+      g.save(); g.beginPath(); g.arc(0, 0, R, 0, TAU); g.clip(); if (deco) deco(R); g.restore();
+      g.beginPath(); g.arc(0, 0, R, 0, TAU); g.lineWidth = Math.max(1.5, R * 0.06); g.strokeStyle = mix(col, '#1a1040', 0.45); g.stroke();
+      const ink = '#2a1c4a', er = R * 0.11, ex = R * 0.28;
+      dot(-ex, 0, er, ink); dot(ex, 0, er, ink); dot(-ex + er * 0.35, -er * 0.35, er * 0.4, '#fff'); dot(ex + er * 0.35, -er * 0.35, er * 0.4, '#fff');
+      g.beginPath(); g.arc(0, R * 0.12, R * 0.14, 0.15 * Math.PI, 0.85 * Math.PI); g.strokeStyle = ink; g.lineWidth = Math.max(1.5, R * 0.06); g.lineCap = 'round'; g.stroke();
+      g.globalAlpha = 0.55; dot(-ex - R * 0.12, R * 0.2, R * 0.1, '#ff7aa0'); dot(ex + R * 0.12, R * 0.2, R * 0.1, '#ff7aa0'); g.globalAlpha = 1;
+      g.beginPath(); g.ellipse(-R * 0.42, -R * 0.52, R * 0.22, R * 0.11, -0.6, 0, TAU); g.fillStyle = 'rgba(255,255,255,.5)'; g.fill();
+      g.restore();
+    };
+    // 箱と、あふれる線
+    g.strokeStyle = 'rgba(210,215,255,.65)'; g.lineWidth = 5; g.lineJoin = 'round'; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(16, 70); g.lineTo(16, 240); g.lineTo(240, 240); g.lineTo(240, 70); g.stroke();
+    g.setLineDash([9, 8]); g.strokeStyle = 'rgba(255,170,200,.6)'; g.lineWidth = 3; g.beginPath(); g.moveTo(22, 92); g.lineTo(234, 92); g.stroke(); g.setLineDash([]);
+    star(82, 176, 60, '#4aa3ff', (R) => { g.fillStyle = '#5fcf6a'; g.beginPath(); g.ellipse(-R * 0.45, -R * 0.4, R * 0.35, R * 0.22, 0.5, 0, TAU); g.fill(); g.beginPath(); g.ellipse(R * 0.5, R * 0.5, R * 0.4, R * 0.25, -0.4, 0, TAU); g.fill(); });
+    star(186, 196, 41, '#fff0bf', (R) => { for (const [x, y, r] of [[-0.5, -0.45, 0.16], [0.5, 0.4, 0.2], [0.2, -0.62, 0.1]]) dot(x * R, y * R, r * R, 'rgba(190,160,80,.35)'); });
+    star(196, 131, 24, '#ff9fd0');
+    // 落とす前の星
+    star(128, 40, 22, '#ffe27a');
   }
 };
 

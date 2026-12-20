@@ -18,6 +18,8 @@
 | `tsumitsumi-todofuken/` | `tsumitsumi-todofuken/` | `tsumitsumi` | `tsumitsumi-todofuken-v1` |
 | `tsumitsumi-sekai/` | `tsumitsumi-sekai/` | `tsumitsumi-sekai` | `tsumitsumi-sekai-v1` |
 | `purun-block/` | `purun-block/` | `purun` | `purun-block-v1` |
+| `irowake-juice/` | `irowake-juice/` | `irowake` | `irowake-juice-v1` |
+| `kuttsuki-hoshi/` | `kuttsuki-hoshi/` | `kuttsuki` | `kuttsuki-hoshi-v1` |
 
 新しいゲームを足したら、この表にも1行足す。保存名とキーは、ほかのゲームとかぶらないものにする。
 
@@ -87,7 +89,7 @@
 | ファイル | 内容 |
 |---|---|
 | `index.html`, `*.jpg` | トップページ（アイコンを並べてゲームを選ぶ。下に各ゲームのせつめい）と、表紙の画像（`<フォルダ名>.jpg`）・アイコン（`<フォルダ名>-icon.jpg`） |
-| `amedama-pop/`, `kasane-tile/`, `tsumitsumi-todofuken/`, `tsumitsumi-sekai/`, `purun-block/` | 各ゲーム（`marine-ku/Claude` から書き出したもの。直接直さない） |
+| `amedama-pop/`, `kasane-tile/`, `tsumitsumi-todofuken/`, `tsumitsumi-sekai/`, `purun-block/`, `irowake-juice/`, `kuttsuki-hoshi/` | 各ゲーム（`marine-ku/Claude` から書き出したもの。直接直さない） |
 | `cloud.js` | Google でログインして保存する仕組み（`window.SiteCloud`）。設定がなければ何もしない |
 | `site-nav.js` | ゲームの画面の上に出す、トップページへ戻るバー。ゲームの画面でも、ホーム画面に追加できるようにする設定を足す |
 | `manifest.webmanifest` | ホーム画面に追加したときのアプリの名前・アイコン・色・ショートカット |
