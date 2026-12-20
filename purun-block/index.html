@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- BUILD:HEAD-START -->
+<title>ぷるんブロック</title>
+<meta name="claude:search" content="ゼリーのブロックを8×8の盤に置いて、縦か横の1列がうまると消えるブロックパズルです。手もとの3つのピースをドラッグして置き、置けなくなったら終わり。フルーツを集めるステージ（どこまでも続く）、スコアをのばすエンドレス、毎日同じピースで遊ぶきょうのチャレンジがあります。紫の台に、色とりどりのつやのあるゼリーのブロックとフルーツが並びます。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<!-- BUILD:HEAD-END -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- BUILD:BODY-START -->
+<div id="app">
+  <header class="hud" id="hud"></header>
+  <main class="table" id="table">
+    <canvas id="board" aria-label="8×8の盤と、手もとの3つのピース。ピースをドラッグして盤に置き、縦か横の1列をうめると消えます"></canvas>
+  </main>
+  <footer class="bar">
+    <button type="button" id="swapBtn">入れかえ <i id="swapN">1</i></button>
+    <button type="button" id="soundBtn" class="ghost" aria-pressed="true">音 あり</button>
+    <button type="button" id="menuBtn" class="ghost">メニュー</button>
+  </footer>
+</div>
+<div class="sheet" id="sheet" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- BUILD:BODY-END -->
+<script src="../firebase-config.js"></script>
+<script src="../cloud.js"></script>
+<script src="../site-nav.js"></script>
+<script src="engine.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

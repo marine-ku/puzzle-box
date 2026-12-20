@@ -235,6 +235,47 @@ const ICONS = {
     g.strokeStyle = '#2b789f'; g.lineWidth = 1.5; g.strokeRect(-22, -6, 14, 12); g.strokeRect(8, -6, 14, 12);
     g.fillStyle = '#e8edf5'; g.fillRect(-7, -8, 14, 16); g.strokeStyle = '#8a96a8'; g.strokeRect(-7, -8, 14, 16);
     g.restore();
+  },
+
+  'purun-block': function (g, N) {
+    // ゲームと同じ、つやのあるゼリーのブロック。盤の上に、そろいかけの列と、上から置こうとしている T のピース
+    const TAU = Math.PI * 2;
+    const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+    const mix = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+    const JELLY = ['#ff4f6d', '#ff9a3c', '#ffcf2e', '#4fcf6a', '#33b4ff', '#9a6bff', '#ff74cf'];
+    function strawberry(R) {
+      g.beginPath(); g.moveTo(0, R * 0.95);
+      g.bezierCurveTo(-R * 0.55, R * 0.7, -R * 0.95, R * 0.05, -R * 0.8, -R * 0.4);
+      g.bezierCurveTo(-R * 0.65, -R * 0.75, -R * 0.2, -R * 0.65, 0, -R * 0.55);
+      g.bezierCurveTo(R * 0.2, -R * 0.65, R * 0.65, -R * 0.75, R * 0.8, -R * 0.4);
+      g.bezierCurveTo(R * 0.95, R * 0.05, R * 0.55, R * 0.7, 0, R * 0.95);
+      g.fillStyle = '#ff3b5c'; g.fill(); g.strokeStyle = '#4a1d40'; g.lineWidth = R * 0.1; g.stroke();
+      for (const [x, y] of [[-0.4, -0.15], [0, -0.2], [0.4, -0.15], [-0.22, 0.2], [0.22, 0.2], [0, 0.55]]) { g.beginPath(); g.ellipse(x * R, y * R, R * 0.05, R * 0.08, 0, 0, TAU); g.fillStyle = '#ffe27a'; g.fill(); }
+      for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i - 2) * 0.55; g.beginPath(); g.ellipse(Math.cos(a) * R * 0.28, -R * 0.57 + Math.sin(a) * R * 0.1, R * 0.24, R * 0.09, a, 0, TAU); g.fillStyle = '#3fae3a'; g.fill(); }
+    }
+    function cell(x, y, s, col, berry) {
+      const c = berry ? '#fff1e4' : col, m = s * 0.04, w = s - m * 2, r = s * 0.24;
+      rr(x + m, y + m + s * 0.03, w, w - s * 0.02, r); g.fillStyle = mix(c, '#2a0a20', 0.45); g.fill();
+      const gr = g.createLinearGradient(0, y + m, 0, y + m + w);
+      gr.addColorStop(0, mix(c, '#ffffff', 0.35)); gr.addColorStop(0.5, c); gr.addColorStop(1, mix(c, '#3a0a2a', 0.22));
+      rr(x + m, y + m, w, w - s * 0.04, r); g.fillStyle = gr; g.fill();
+      g.strokeStyle = mix(c, '#3a0a2a', 0.35); g.lineWidth = s * 0.03; g.stroke();
+      rr(x + m + s * 0.14, y + m + s * 0.09, w * 0.56, s * 0.16, s * 0.08); g.fillStyle = 'rgba(255,255,255,.55)'; g.fill();
+      if (berry) { g.save(); g.translate(x + s / 2, y + s * 0.52); strawberry(s * 0.32); g.restore(); }
+    }
+    const bg = g.createRadialGradient(N * 0.5, N * 0.35, 10, N * 0.5, N * 0.5, N * 0.8);
+    bg.addColorStop(0, '#5a2a63'); bg.addColorStop(1, '#2a0f30');
+    g.fillStyle = bg; g.fillRect(0, 0, N, N);
+    const s = 50, ox = (N - s * 4) / 2, oy = (N - s * 4) / 2 + 6;
+    rr(ox - 6, oy - 6, s * 4 + 12, s * 4 + 12, 18); g.fillStyle = '#1f0b26'; g.fill();
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { rr(ox + c * s + 3, oy + r * s + 3, s - 6, s - 6, 11); g.fillStyle = (r + c) % 2 ? '#311439' : '#2c1134'; g.fill(); }
+    // 下の2段（右下があいていて、T のピースで1列そろう）
+    const board = [[2, 0, 3], [2, 2, -1], [3, 0, 0], [3, 1, 4], [3, 2, 2], [1, 0, 1], [2, 3, 6]];
+    for (const [r, c, k] of board) cell(ox + c * s, oy + r * s, s, JELLY[Math.max(0, k)], k < 0);
+    // 置こうとしている T のピース（少し浮いて、影つき）
+    g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 12; g.shadowOffsetY = 7;
+    for (const [r, c] of [[0, 1], [0, 2], [0, 3], [1, 2]]) cell(ox + c * s + 6, oy + r * s - 12, s, JELLY[5]);
+    g.restore();
   }
 };
 
