@@ -35,7 +35,8 @@ self.addEventListener('fetch', (e) => {
   e.respondWith((async () => {
     try {
       const res = await fetch(req, { cache: 'no-cache' });
-      if (res.ok) { const c = await caches.open(CACHE); await c.put(req, res.clone()); }
+      // 端末にとっておくのは裏で行い、届いた分からすぐページに渡す（とっておき終わるのを待たない）
+      if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {})); }
       return res;
     } catch (err) {
       const hit = await caches.match(req, { ignoreSearch: true });

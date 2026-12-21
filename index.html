@@ -226,11 +226,22 @@ footer p{margin:6px auto;max-width:40em}
     let reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloaded) { reloaded = true; location.reload(); } });
   }
-  // ホーム画面のアプリは、閉じても裏で止まっているだけのことが多い。しばらく裏にいたあと戻ってきたら、読み込み直して最新にする
+  // ホーム画面のアプリは、閉じても裏で止まっているだけのことが多い。しばらく裏にいたあと戻ってきたら、
+  // サーバーのトップページが新しくなっているかだけを小さな問い合わせ（HEAD）で確かめ、新しくなっていたときだけ読み込み直す。
+  // （毎回読み込み直すと、戻るたびに重く、読み込み直しの途中でアイコンを押してもきかないことがある）
+  const version = () => fetch('./', { method: 'HEAD', cache: 'no-cache' })
+    .then((r) => (r.ok ? r.headers.get('last-modified') || r.headers.get('etag') : null)).catch(() => null);
+  let shown = null;
+  addEventListener('load', () => { version().then((v) => { shown = shown || v; }); });
   let hiddenAt = 0;
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) hiddenAt = Date.now();
-    else if (hiddenAt && Date.now() - hiddenAt > 60 * 1000 && navigator.onLine !== false) location.reload();
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (!hiddenAt || Date.now() - hiddenAt < 60 * 1000 || navigator.onLine === false) return;
+    hiddenAt = 0;
+    const v = await version();
+    if (!v) return;
+    if (shown && v !== shown) location.reload();
+    else shown = v;
   });
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   if (standalone) document.getElementById('app-guide').hidden = true;
