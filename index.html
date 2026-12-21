@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>いちごおもちゃ箱</title>
-<meta name="description" content="ブラウザですぐ遊べるゲーム7つ。同じ色をつなげて消す「あめだまポップ」、重なったタイルを3枚そろえる「かさねタイル」、北海道の上に都府県を積む「つみつみ都道府県」、ロシアの上に世界の国を積む「つみつみ世界の国」、ゼリーのブロックで列をそろえて消す「ぷるんブロック」、コップのジュースを1色ずつに分ける「いろわけジュース」、同じ星をくっつけて大きくする「くっつき星」。">
+<meta name="description" content="ブラウザですぐ遊べるゲーム8つ。同じ色をつなげて消す「あめだまポップ」、重なったタイルを3枚そろえる「かさねタイル」、北海道の上に都府県を積む「つみつみ都道府県」、ロシアの上に世界の国を積む「つみつみ世界の国」、ゼリーのブロックで列をそろえて消す「ぷるんブロック」、コップのジュースを1色ずつに分ける「いろわけジュース」、同じ星をくっつけて大きくする「くっつき星」、からまったにょろを外へ逃がす「にょろにょろ」。">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d1233">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -40,6 +40,7 @@ header p{margin:10px auto 0;max-width:34em;color:#d9c8f2}
 .game:nth-of-type(5){background:#3a1740}
 .game:nth-of-type(6){background:#45271a}
 .game:nth-of-type(7){background:#151a45}
+.game:nth-of-type(8){background:#1d4a2b}
 .game img{width:100%;height:auto;max-width:400px;justify-self:center;border-radius:24px;box-shadow:0 12px 0 #0004;display:block}
 .game h2{margin:0 0 8px;font-size:clamp(30px,6vw,44px);line-height:1.05;font-weight:800}
 .game p{margin:0 0 14px;max-width:30em}
@@ -54,6 +55,7 @@ header p{margin:10px auto 0;max-width:34em;color:#d9c8f2}
 .berry{background:#c42e72}
 .juice{background:#d2621a}
 .night{background:#5b4bd8}
+.coral{background:#e0553a}
 .app{padding:36px 20px;background:#2a1747;text-align:center}
 .app[hidden]{display:none}
 .app h2{margin:0 0 8px;font-size:clamp(24px,5vw,32px);line-height:1.1;font-weight:800}
@@ -83,6 +85,7 @@ footer p{margin:6px auto;max-width:40em}
   <a class="tile" href="purun-block/"><img src="purun-block-icon.jpg" alt="" width="256" height="256"><span>ぷるん<wbr>ブロック</span></a>
   <a class="tile" href="irowake-juice/"><img src="irowake-juice-icon.jpg" alt="" width="256" height="256"><span>いろわけ<wbr>ジュース</span></a>
   <a class="tile" href="kuttsuki-hoshi/"><img src="kuttsuki-hoshi-icon.jpg" alt="" width="256" height="256"><span>くっつき星</span></a>
+  <a class="tile" href="nyoro-nyoro/"><img src="nyoro-nyoro-icon.jpg" alt="" width="256" height="256"><span>にょろ<wbr>にょろ</span></a>
 </nav>
 <p class="more"><a href="#about">ゲームのせつめいを見る</a></p>
 
@@ -184,6 +187,20 @@ footer p{margin:6px auto;max-width:40em}
       <li>毎日おなじ星の順番で遊ぶ「きょうの1回」と、ほしぞら図鑑</li>
     </ul>
     <a class="play night" href="kuttsuki-hoshi/">あそぶ</a>
+  </div>
+</section>
+
+<section class="game">
+  <img src="nyoro-nyoro.jpg" alt="にょろにょろの画面。草の市松もようの野原に、しまもようや水玉のカラフルなにょろがからまってならび、赤いにょろが下へ出ていくところ" width="500" height="900">
+  <div class="txt">
+    <h2>にょろにょろ</h2>
+    <p>からまった細長い「にょろ」をタップすると、頭の向きにまっすぐ進む。前にほかのにょろや石があるとぶつかるので、出せる順番を見きわめて、ぜんぶ外へ逃がすパズル。</p>
+    <ul>
+      <li>レベルはどこまでも続き、盤が大きく、にょろが長くなる（ハートがのこるほど星がふえる）</li>
+      <li>動かない石が出てくるレベルも。こまったら、出られるにょろを光らせる「ヒント」</li>
+      <li>10色のにょろを集める「にょろ図鑑」</li>
+    </ul>
+    <a class="play coral" href="nyoro-nyoro/">あそぶ</a>
   </div>
 </section>
 

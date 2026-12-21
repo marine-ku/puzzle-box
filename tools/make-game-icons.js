@@ -348,6 +348,51 @@ const ICONS = {
     star(196, 131, 24, '#ff9fd0');
     // 落とす前の星
     star(128, 40, 22, '#ffe27a');
+  },
+
+  'nyoro-nyoro': function (g, N) {
+    // ゲームと同じ、草の市松の野原にからまったにょろ。右上の1匹は外へ出ていくところ
+    const TAU = Math.PI * 2;
+    const mix = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+    const DR = [-1, 0, 1, 0], DC = [0, 1, 0, -1];
+    const cs = 48, ox = 56, oy = 62;
+    g.fillStyle = '#1d4a2b'; g.fillRect(0, 0, N, N);
+    const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+    rr(ox - cs / 2 - 7, oy - cs / 2 - 7, cs * 4 + 14, cs * 4 + 14, 18); g.fillStyle = '#4f9a45'; g.fill();
+    g.save(); rr(ox - cs / 2, oy - cs / 2, cs * 4, cs * 4, 12); g.clip();
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { g.fillStyle = (r + c) % 2 ? '#8fcf68' : '#9ad873'; g.fillRect(ox - cs / 2 + c * cs, oy - cs / 2 + r * cs, cs, cs); }
+    g.restore();
+    const P = (r, c) => [ox + c * cs, oy + r * cs];
+    const line = (pts) => { g.beginPath(); g.moveTo(...pts[0]); for (const p of pts.slice(1)) g.lineTo(...p); };
+    const snake = (cells, dir, col, pat) => {
+      const pts = cells.map(([r, c]) => P(r, c)), dark = mix(col, '#10301a', 0.45), bw = cs * 0.56, h = pts[pts.length - 1];
+      const fx = DC[dir], fy = DR[dir], lx = -fy, ly = fx;
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      g.save(); g.translate(0, 4); line(pts); g.strokeStyle = 'rgba(0,40,10,.25)'; g.lineWidth = bw + 3; g.stroke(); g.restore();
+      line(pts); g.strokeStyle = dark; g.lineWidth = bw + 4; g.stroke();
+      line(pts); g.strokeStyle = col; g.lineWidth = bw; g.stroke();
+      if (pat === 1) { line(pts); g.setLineDash([8, 10]); g.lineCap = 'butt'; g.strokeStyle = mix(col, '#ffffff', 0.38); g.lineWidth = bw * 0.92; g.stroke(); g.setLineDash([]); g.lineCap = 'round'; }
+      if (pat === 2) { line(pts); g.setLineDash([0.01, 17]); g.strokeStyle = mix(col, '#ffffff', 0.45); g.lineWidth = bw * 0.36; g.stroke(); g.setLineDash([]); }
+      g.save(); g.translate(-4, -4); line(pts); g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = bw * 0.22; g.stroke(); g.restore();
+      const hr = cs * 0.4;
+      g.beginPath(); g.moveTo(h[0] + fx * hr * 0.8, h[1] + fy * hr * 0.8); g.lineTo(h[0] + fx * hr * 1.45, h[1] + fy * hr * 1.45); g.strokeStyle = '#e8384f'; g.lineWidth = 4; g.stroke();
+      for (const sg of [-1, 1]) { g.beginPath(); g.moveTo(h[0] + fx * hr * 1.4, h[1] + fy * hr * 1.4); g.lineTo(h[0] + fx * hr * 1.65 + lx * sg * hr * 0.22, h[1] + fy * hr * 1.65 + ly * sg * hr * 0.22); g.stroke(); }
+      g.beginPath(); g.arc(h[0], h[1], hr, 0, TAU); g.fillStyle = col; g.fill(); g.strokeStyle = dark; g.lineWidth = 2.5; g.stroke();
+      g.beginPath(); g.arc(h[0] - 4, h[1] - 5, hr * 0.42, 0, TAU); g.fillStyle = 'rgba(255,255,255,.22)'; g.fill();
+      for (const sg of [-1, 1]) {
+        const x = h[0] + fx * hr * 0.3 + lx * sg * hr * 0.45, y = h[1] + fy * hr * 0.3 + ly * sg * hr * 0.45;
+        g.beginPath(); g.arc(x, y, hr * 0.3, 0, TAU); g.fillStyle = '#fff'; g.fill();
+        g.beginPath(); g.arc(x + fx * hr * 0.1, y + fy * hr * 0.1, hr * 0.17, 0, TAU); g.fillStyle = '#1d2a22'; g.fill();
+        g.beginPath(); g.arc(x + fx * hr * 0.1 - 1.5, y + fy * hr * 0.1 - 1.5, hr * 0.06, 0, TAU); g.fillStyle = '#fff'; g.fill();
+      }
+      g.globalAlpha = 0.45;
+      for (const sg of [-1, 1]) { g.beginPath(); g.arc(h[0] - fx * hr * 0.15 + lx * sg * hr * 0.68, h[1] - fy * hr * 0.15 + ly * sg * hr * 0.68, hr * 0.17, 0, TAU); g.fillStyle = '#ff7a90'; g.fill(); }
+      g.globalAlpha = 1;
+    };
+    snake([[3, 0], [2, 0], [2, 1], [3, 1], [3, 2], [3, 3]], 1, '#3cc4ff', 2);
+    snake([[0, 0], [1, 0], [1, 1], [1, 2], [0, 2]], 0, '#7ed957', 1);
+    snake([[1, 3], [2, 3], [2, 2]], 3, '#ffd23a', 0);
+    snake([[0.35, 3], [-0.72, 3]], 0, '#ff4d6d', 0);
   }
 };
 
