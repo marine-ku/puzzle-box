@@ -127,7 +127,75 @@
     if (!st) return;
     cs = Math.min((W - 18) / st.cols, (H - 18) / st.rows, 66);
     bx = (W - cs * st.cols) / 2; by = (H - cs * st.rows) / 2;
+    // 大きい盤は拡大して遊べる（1マスが 46px くらいになるまで）
+    maxZoom = Math.max(1, 46 / cs);
+    zm = 1; ox = 0; oy = 0; camTo = null;
+    $('zoomBox').hidden = maxZoom < 1.25;
+    zoomBtns();
   }
+
+  // ---------- 拡大・ずらす ----------
+  // 画面の位置 = 盤の位置 × zm + (ox, oy)
+  let zm = 1, ox = 0, oy = 0, maxZoom = 1, camTo = null;
+  function clampCam(z, x, y) {
+    const bw = cs * st.cols * z, bh = cs * st.rows * z, m = 10;
+    x = bw <= W - 2 * m ? (W - bw) / 2 - bx * z : Math.min(m - bx * z, Math.max(W - m - (bx + cs * st.cols) * z, x));
+    y = bh <= H - 2 * m ? (H - bh) / 2 - by * z : Math.min(m - by * z, Math.max(H - m - (by + cs * st.rows) * z, y));
+    return [x, y];
+  }
+  function setCam(z, x, y) { zm = Math.max(1, Math.min(maxZoom, z)); [ox, oy] = clampCam(zm, x, y); zoomBtns(); }
+  // 画面の (sx, sy) を動かさずに、倍率を z にする
+  function zoomAround(sx, sy, z, smooth) {
+    z = Math.max(1, Math.min(maxZoom, z));
+    const wx = (sx - ox) / zm, wy = (sy - oy) / zm, [x, y] = clampCam(z, sx - wx * z, sy - wy * z);
+    if (smooth) camTo = { z, x, y }; else { camTo = null; setCam(z, x, y); }
+  }
+  function zoomBtns() { $('zoomOut').disabled = zm <= 1.01 && !(camTo && camTo.z > 1.01); $('zoomIn').disabled = zm >= maxZoom - 0.01 && !(camTo && camTo.z < maxZoom - 0.01); }
+  $('zoomIn').addEventListener('click', () => zoomAround(W / 2, H / 2, (camTo ? camTo.z : zm) * 1.7, true));
+  $('zoomOut').addEventListener('click', () => zoomAround(W / 2, H / 2, (camTo ? camTo.z : zm) / 1.7, true));
+  // 指の動き：動かさずに離したらタップ。1本の指でずらす、2本の指で広げる・ちぢめる
+  const ptrs = new Map();
+  let gest = null;
+  const pt = (e) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  cv.addEventListener('pointerdown', (e) => {
+    if (!sheet.hidden || !st) return;
+    try { cv.setPointerCapture(e.pointerId); } catch (er) { /* なくてもよい */ }
+    ptrs.set(e.pointerId, pt(e));
+    camTo = null;
+    if (ptrs.size === 1) { const p = pt(e); gest = { mode: 'tap', sx: p.x, sy: p.y, ox0: ox, oy0: oy }; }
+    else if (ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()];
+      gest = { mode: 'pinch', d0: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), wx: ((a.x + b.x) / 2 - ox) / zm, wy: ((a.y + b.y) / 2 - oy) / zm, z0: zm };
+    }
+  });
+  cv.addEventListener('pointermove', (e) => {
+    if (!ptrs.has(e.pointerId) || !gest) return;
+    ptrs.set(e.pointerId, pt(e));
+    if (gest.mode === 'pinch' && ptrs.size >= 2) {
+      const [a, b] = [...ptrs.values()];
+      const z = Math.max(1, Math.min(maxZoom, gest.z0 * Math.hypot(a.x - b.x, a.y - b.y) / gest.d0));
+      setCam(z, (a.x + b.x) / 2 - gest.wx * z, (a.y + b.y) / 2 - gest.wy * z);
+    } else if (gest.mode === 'tap' || gest.mode === 'pan') {
+      const p = pt(e), dx = p.x - gest.sx, dy = p.y - gest.sy;
+      if (gest.mode === 'tap' && Math.hypot(dx, dy) > 10) gest.mode = zm > 1.01 ? 'pan' : 'none';
+      if (gest.mode === 'pan') setCam(zm, gest.ox0 + dx, gest.oy0 + dy);
+    }
+  });
+  function ptrEnd(e) {
+    if (!ptrs.has(e.pointerId)) return;
+    const wasTap = gest && gest.mode === 'tap' && ptrs.size === 1 && e.type === 'pointerup';
+    ptrs.delete(e.pointerId);
+    if (wasTap) { const p = pt(e); tapAt((p.x - ox) / zm, (p.y - oy) / zm); }
+    if (!ptrs.size) gest = null;
+    else if (ptrs.size === 1) { const p = [...ptrs.values()][0]; gest = { mode: 'pan', sx: p.x, sy: p.y, ox0: ox, oy0: oy }; }
+  }
+  cv.addEventListener('pointerup', ptrEnd);
+  cv.addEventListener('pointercancel', ptrEnd);
+  cv.addEventListener('wheel', (e) => {
+    if (!sheet.hidden || !st || maxZoom < 1.05) return;
+    e.preventDefault();
+    const p = pt(e); zoomAround(p.x, p.y, zm * Math.exp(-e.deltaY * 0.0015), false);
+  }, { passive: false });
   const px = (c) => bx + (c + 0.5) * cs, py = (r) => by + (r + 0.5) * cs;
   // にょろ i の道すじ（ピクセル）。ext マス先まで頭の向きにのばす
   function pathOf(i, ext) {
@@ -176,10 +244,10 @@
     }
     return best;
   }
-  cv.addEventListener('pointerdown', (e) => {
+  // 盤の上の (x, y) をタップした
+  function tapAt(x, y) {
     if (!sheet.hidden || !st || busy || st.status !== 'play') return;
-    const r = cv.getBoundingClientRect();
-    const i = hit(e.clientX - r.left, e.clientY - r.top);
+    const i = hit(x, y);
     if (i < 0 || moving(i)) return;
     const s = st.snakes[i], L = s.cells.length;
     const res = E.tap(st, i);
@@ -187,25 +255,33 @@
     if (hintAt === i) hintAt = -1;
     if (res.out) {
       save.stats.escaped++; save.out[s.color] = (save.out[s.color] || 0) + 1;
-      anims.push({ i, kind: 'out', t: 0, L, dist: res.dist, P: pathOf(i, res.dist + L + Math.max(st.rows, st.cols) + 6) });
+      anims.push({ i, kind: 'out', t: 0, L, dist: res.dist, P: pathOf(i, res.dist + L + Math.ceil(Math.max(W, H) / cs) + 4) });
       snd('go');
     } else {
       save.stats.bumps++;
       anims.push({ i, kind: 'bump', t: 0, L, dist: res.dist, by: res.by, P: pathOf(i, res.dist + 1), hit: false });
     }
     hud(); persist();
-  });
+  }
 
   // ---------- 毎フレーム ----------
   let last = performance.now();
   const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
   function update(dt) {
     clock += dt; appear += dt;
+    if (camTo) {
+      const k = 1 - Math.exp(-dt * 12);
+      zm += (camTo.z - zm) * k; ox += (camTo.x - ox) * k; oy += (camTo.y - oy) * k;
+      if (Math.abs(camTo.z - zm) < 0.002 && Math.abs(camTo.x - ox) < 0.5 && Math.abs(camTo.y - oy) < 0.5) { setCam(camTo.z, camTo.x, camTo.y); camTo = null; }
+      zoomBtns();
+    }
     for (let n = anims.length - 1; n >= 0; n--) {
       const a = anims[n]; a.t += dt;
       if (a.kind === 'out') {
-        a.u = 7 * a.t + 26 * a.t * a.t;
-        if (a.u > a.P.length - a.L) { anims.splice(n, 1); afterMove(); }
+        // 画面の上で同じくらいの速さに見えるように（マスが小さいときは、マスの数では速く進む）
+        a.u = (7 * a.t + 26 * a.t * a.t) * Math.min(2.5, Math.max(1, 35 / (cs * zm)));
+        const tp = a.P[Math.min(a.P.length - 1, Math.floor(a.u))], tx = tp[0] * zm + ox, ty = tp[1] * zm + oy, mg = cs * zm;
+        if (a.u > a.P.length - a.L || tx < -mg || tx > W + mg || ty < -mg || ty > H + mg) { anims.splice(n, 1); afterMove(); }
       } else {
         const d = a.dist + 0.32, tf = Math.max(0.06, d / 15), tb = 0.24;
         if (a.t < tf) a.u = d * (a.t / tf) * (a.t / tf);
@@ -241,42 +317,67 @@
       parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - cs * 2, life: 0, max: 0.6 + Math.random() * 0.5, c: i % 3 ? col : '#fff', r: cs * (0.06 + Math.random() * 0.06) });
     }
   }
+  // 盤と、止まっているにょろは、1枚の絵にとっておく（大きい盤でも毎回描き直さない）
+  const layer = document.createElement('canvas'), lctx = layer.getContext('2d');
+  let layerKey = '', layerCam = null;
+  function drawField(g) {
+    rr(g, bx - 6, by - 6, cs * st.cols + 12, cs * st.rows + 12, cs * 0.35); g.fillStyle = '#4f9a45'; g.fill();
+    g.save(); rr(g, bx, by, cs * st.cols, cs * st.rows, cs * 0.25); g.clip();
+    for (let r = 0; r < st.rows; r++) for (let c = 0; c < st.cols; c++) { g.fillStyle = (r + c) % 2 ? '#8fcf68' : '#9ad873'; g.fillRect(bx + c * cs, by + r * cs, cs + 0.5, cs + 0.5); }
+    g.restore();
+  }
+  function shakeOf(k) { const t = clock - shake.get(k); return Math.sin(t * 60) * cs * 0.06 * (1 - t / 0.45); }
+  // 動いている・ゆれている・光っている・あらわれている途中のものは、とっておく絵に入れない
+  const appearing = () => appear * 3 < st.snakes.length * 0.04 + 1;
+  const live = (i) => moving(i) || shake.has(i) || i === hintAt || appearing();
+  function drawStill(g, liveOnly) {
+    for (const [r, c] of st.rocks) {
+      const k = 'r' + (r * st.cols + c);
+      if (shake.has(k) !== liveOnly) continue;
+      drawRock(g, px(c) + (liveOnly ? shakeOf(k) : 0), py(r), cs);
+    }
+    const glow = hintAt >= 0 ? 0.45 + 0.35 * Math.sin((clock - hintT) * 6) : 0;
+    st.snakes.forEach((s, i) => {
+      if (st.gone[i] || moving(i) || live(i) !== liveOnly) return;
+      const fade = Math.min(1, Math.max(0, appear * 3 - i * 0.04));
+      if (fade <= 0) return;
+      let pts = s.cells.map(([r, c]) => [px(c), py(r)]);
+      if (shake.has(i)) { const d = shakeOf(i); pts = pts.map(([x, y]) => [x + d, y + d * 0.5]); }
+      g.globalAlpha = fade;
+      drawSnake(g, pts, s.dir, s.color, s.pat, cs, { glow: i === hintAt ? glow : 0 });
+      g.globalAlpha = 1;
+    });
+  }
   function draw() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     if (!st) return;
-    // 野原（市松の草）
-    rr(ctx, bx - 6, by - 6, cs * st.cols + 12, cs * st.rows + 12, cs * 0.35); ctx.fillStyle = '#4f9a45'; ctx.fill();
-    ctx.save(); rr(ctx, bx, by, cs * st.cols, cs * st.rows, cs * 0.25); ctx.clip();
-    for (let r = 0; r < st.rows; r++) for (let c = 0; c < st.cols; c++) { ctx.fillStyle = (r + c) % 2 ? '#8fcf68' : '#9ad873'; ctx.fillRect(bx + c * cs, by + r * cs, cs + 0.5, cs + 0.5); }
-    ctx.restore();
-    // 石
-    for (const [r, c] of st.rocks) {
-      const k = 'r' + (r * st.cols + c);
-      const dx = shake.has(k) ? Math.sin((clock - shake.get(k)) * 60) * cs * 0.06 * (1 - (clock - shake.get(k)) / 0.45) : 0;
-      drawRock(ctx, px(c) + dx, py(r), cs);
+    // とっておく絵：中身が変わったとき、または拡大・ずらしが止まったときに描き直す。動かしている間は、前の絵をのばして使う
+    const key = [st.seed, st.level, st.gone.join(''), anims.map((a) => a.i).join(','), [...shake.keys()].join(','), hintAt, appearing(), W, H, dpr].join('|');
+    const moved = !layerCam || layerCam.z !== zm || layerCam.x !== ox || layerCam.y !== oy;
+    const gesturing = camTo || (gest && (gest.mode === 'pan' || gest.mode === 'pinch'));
+    if (key !== layerKey || (moved && !gesturing)) {
+      if (layer.width !== cv.width || layer.height !== cv.height) { layer.width = cv.width; layer.height = cv.height; }
+      lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, layer.width, layer.height);
+      lctx.setTransform(dpr * zm, 0, 0, dpr * zm, dpr * ox, dpr * oy);
+      drawField(lctx); drawStill(lctx, false);
+      layerKey = key; layerCam = { z: zm, x: ox, y: oy };
     }
-    // にょろ（止まっているもの → 動いているもの の順）
-    const glow = hintAt >= 0 ? 0.45 + 0.35 * Math.sin((clock - hintT) * 6) : 0;
-    st.snakes.forEach((s, i) => {
-      if (st.gone[i] || moving(i)) return;
-      const fade = Math.min(1, Math.max(0, appear * 3 - i * 0.04));
-      if (fade <= 0) return;
-      let pts = s.cells.map(([r, c]) => [px(c), py(r)]);
-      if (shake.has(i)) { const t = clock - shake.get(i), d = Math.sin(t * 60) * cs * 0.06 * (1 - t / 0.45); pts = pts.map(([x, y]) => [x + d, y + d * 0.5]); }
-      ctx.globalAlpha = fade;
-      drawSnake(ctx, pts, s.dir, s.color, s.pat, cs, { glow: i === hintAt ? glow : 0 });
-      ctx.globalAlpha = 1;
-    });
+    const k = zm / layerCam.z;
+    ctx.setTransform(k, 0, 0, k, dpr * (ox - layerCam.x * k), dpr * (oy - layerCam.y * k));
+    ctx.drawImage(layer, 0, 0);
+    ctx.setTransform(dpr * zm, 0, 0, dpr * zm, dpr * ox, dpr * oy);
+    drawStill(ctx, true);
     for (const a of anims) {
       const s = st.snakes[a.i];
       drawSnake(ctx, bodyPts(a.P, a.u || 0, a.L), s.dir, s.color, s.pat, cs, { ouch: a.kind === 'bump' && a.hit });
     }
     for (const p of parts) { ctx.globalAlpha = Math.max(0, 1 - p.life / p.max); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); }
     ctx.globalAlpha = 1;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);   // 文字は画面の位置に
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const p of pops) {
-      const sz = Math.round(Math.max(18, cs * 0.6)), yy = p.y - p.life * cs * 0.7;
+      const sz = 30, yy = p.y - p.life * 24;
       ctx.font = `800 ${sz}px "M PLUS Rounded 1c", sans-serif`;
       ctx.globalAlpha = Math.min(1, 2.5 * (1 - p.life / 1.3)); ctx.lineWidth = Math.max(3, sz * 0.22); ctx.strokeStyle = '#1d4a2b'; ctx.lineJoin = 'round';
       ctx.strokeText(p.text, p.x, yy); ctx.fillStyle = '#fff3c4'; ctx.fillText(p.text, p.x, yy);
@@ -316,6 +417,8 @@
     if (hintAt >= 0 && !st.gone[hintAt]) { hintT = clock; return; }   // 光っているあいだは、回数をへらさない
     const i = E.hint(st); if (i < 0) return;
     hintAt = i; hintT = clock; snd('hint'); hud(); persist();
+    // 拡大しているときは、光らせたにょろの頭が見えるところへ
+    if (zm > 1.01) { const s = st.snakes[i], [r, c] = s.cells[s.cells.length - 1]; const [x, y] = clampCam(zm, W / 2 - px(c) * zm, H / 2 - py(r) * zm); camTo = { z: zm, x, y }; }
   });
   $('resetBtn').addEventListener('click', () => {
     if (busy || anims.length) return;
@@ -378,7 +481,12 @@
         <li><b>ヒント</b>：いま出られるにょろを1匹光らせます（1レベルに${E.HINTS}回）。</li>
         <li><b>やりなおす</b>：はじめからやりなおします（ハートとヒントも元にもどります）。</li>
       </ul>
-      <p class="sub">問題は自動で作り、必ずぜんぶ出せるものだけを出しています。レベルが進むと、盤が大きく、にょろが長くなり、石も出てきます。</p>
+      <h3>大きい盤</h3>
+      <ul>
+        <li>2本の指で広げると拡大、1本の指でずらせます。右下の <b>＋</b> <b>−</b> でも拡大できます。</li>
+        <li>指を動かさずに離したときだけ、にょろが動きます（ずらしているときは動きません）。</li>
+      </ul>
+      <p class="sub">問題は自動で作り、必ずぜんぶ出せるものだけを出しています。レベルが進むと、盤が大きく（いちばん大きいと 25×25）、にょろが長くなり、石も出てきます。</p>
       <div class="btns"><button type="button" class="main" data-a="back">もどる</button></div>`,
     { back: () => showMenu(menuFirst) });
   }
@@ -484,6 +592,7 @@
     if (quiet) return;
     if (st.level === 1 && !save.told.start) { save.told.start = true; setTimeout(() => toast('にょろをタップしてみよう'), 900); }
     if (st.rocks.length && !save.told.rock) { save.told.rock = true; setTimeout(() => toast('石は動きません'), 900); }
+    else if (maxZoom >= 1.6 && !save.told.zoom) { save.told.zoom = true; setTimeout(() => toast('2本の指で広げると、拡大できます'), 900); }
   }
 
   // ---------- アカウントへの保存（端末やアプリをまたいでも続きから遊べる。使えないときはこの端末だけ） ----------

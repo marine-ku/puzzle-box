@@ -28,13 +28,14 @@
   function hash(s) { let h = 2166136261 >>> 0; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; }
 
   // ---------- レベルの大きさ ----------
-  // 盤はレベル24で 10×13 まで大きくなる。にょろはだんだん長くなり、レベル8からは石も出る
+  // 盤はレベル24で 10×13、そのあとは3レベルごとに1列ずつ大きくなり、レベル69で 25×25 になる。
+  // にょろはだんだん長くなり（最長28マス）、レベル8からは偶数のレベルに石も出る
   function spec(n) {
-    const cols = Math.min(10, 4 + Math.floor(n / 4));
-    const rows = Math.min(13, cols + 1 + Math.floor(n / 9));
-    const maxL = Math.min(12, 3 + Math.floor(n / 3));
+    const cols = n <= 24 ? Math.min(10, 4 + Math.floor(n / 4)) : Math.min(25, 10 + Math.floor((n - 24) / 3));
+    const rows = n <= 24 ? Math.min(13, cols + 1 + Math.floor(n / 9)) : Math.min(25, cols + 3);
+    const maxL = Math.min(28, 3 + Math.floor(n / 3));
     const minL = n < 10 ? 2 : 3;
-    const rocks = n < 8 ? 0 : n % 2 === 0 ? Math.min(7, 1 + Math.floor((n - 8) / 6)) : 0;
+    const rocks = n < 8 || n % 2 ? 0 : Math.min(Math.max(7, Math.round(cols * rows / 45)), 1 + Math.floor((n - 8) / 6));
     const colors = Math.min(NYORO.length, 3 + Math.floor((n - 1) / 3));
     const pats = n < 5 ? 1 : n < 12 ? 2 : 3;
     const push = Math.min(1, 0.2 + n / 25);   // むずかしさをどれだけ求めるか（はじめのうちはやさしく）
@@ -78,14 +79,16 @@
   }
 
   // ---------- 問題づくり ----------
-  // 出ていく順番の逆に、1匹ずつ置いていく。新しく置くにょろは、その時点で前があいている（＝いま置いてあるにょろより先に出られる）。
-  // だから、できあがった盤は必ず解ける
+  // にょろには「出ていく順番」（ord が大きいほど先に出る）をつける。にょろ X が出るとき、X の前の列にいるにょろは、
+  // もう出ていなければならない。つまり、あるマス e にいるにょろ Y は、e を前の列にもつどのにょろよりも ord が大きい。
+  // 新しいにょろは、この決まりを守れる順番の「すきま」に差しこんで置く。だから、できあがった盤は必ず解ける
   function build(sp, R) {
     const { rows, cols } = sp, N = rows * cols;
     const occ = new Array(N).fill(-1);
+    const rayMax = new Array(N).fill(-Infinity);   // そのマスを前の列にもつにょろの、いちばん大きい ord
     const rocks = [];
     // 石：はしを少しあけて、ばらばらに
-    for (let t = 0; rocks.length < sp.rocks && t < 200; t++) {
+    for (let t = 0; rocks.length < sp.rocks && t < 400; t++) {
       const r = 1 + Math.floor(R() * (rows - 2)), c = 1 + Math.floor(R() * (cols - 2));
       if (occ[r * cols + c] !== -1) continue;
       let near = false; for (const [rr, cc] of rocks) if (Math.abs(rr - r) + Math.abs(cc - c) < 3) near = true;
@@ -94,48 +97,54 @@
     }
     const snakes = [];
     const inside = (r, c) => r >= 0 && r < rows && c >= 0 && c < cols;
-    const rayFree = (r, c, d) => { r += DR[d]; c += DC[d]; while (inside(r, c)) { if (occ[r * cols + c] !== -1) return false; r += DR[d]; c += DC[d]; } return true; };
+    const maxFail = 300 + N * 2;
     let fails = 0;
-    while (fails < 260) {
-      // 空いているマスから頭をえらぶ
+    while (fails < maxFail) {
       const empty = []; for (let k = 0; k < N; k++) if (occ[k] === -1) empty.push(k);
       if (!empty.length) break;
       const k = empty[Math.floor(R() * empty.length)], hr = Math.floor(k / cols), hc = k % cols;
-      const dirs = shuffle([0, 1, 2, 3].filter((d) => rayFree(hr, hc, d)), R);
       let made = null;
-      for (const d of dirs) {
-        // 首（頭のうしろ）は頭とまっすぐ。体は、空いているマスをくねくね進む。自分の前の列には入らない
-        const ray = new Set(); { let r = hr + DR[d], c = hc + DC[d]; while (inside(r, c)) { ray.add(r * cols + c); r += DR[d]; c += DC[d]; } }
-        const nr = hr - DR[d], nc = hc - DC[d];
-        if (!inside(nr, nc) || occ[nr * cols + nc] !== -1) continue;
+      for (const d of shuffle([0, 1, 2, 3], R)) {
+        // 前の列：石があればだめ。にょろがいれば、そのにょろより先に出る（hi より小さい ord）
+        const ray = new Set(); let hi = Infinity, rock = false;
+        { let r = hr + DR[d], c = hc + DC[d]; while (inside(r, c)) { const kk = r * cols + c; ray.add(kk); if (occ[kk] === -2) rock = true; else if (occ[kk] >= 0) hi = Math.min(hi, snakes[occ[kk]].ord); r += DR[d]; c += DC[d]; } }
+        if (rock) continue;
+        // 首（頭のうしろ）は頭とまっすぐ
+        const nr = hr - DR[d], nc = hc - DC[d], nk = nr * cols + nc;
+        if (!inside(nr, nc) || occ[nk] !== -1) continue;
+        let lo = Math.max(rayMax[k], rayMax[nk]);
+        if (!(lo < hi)) continue;
         const want = sp.minL + Math.floor(Math.pow(R(), 0.8) * (sp.maxL - sp.minL + 1));
-        const body = [[hr, hc], [nr, nc]], used = new Set([k, nr * cols + nc]);
-        let pd = (d + 2) % 4;   // 体をたどる向き（頭から見てうしろへ）。はじめは頭とまっすぐ
+        const body = [[hr, hc], [nr, nc]], used = new Set([k, nk]);
+        let pd = (d + 2) % 4;   // 体をたどる向き（頭から見てうしろへ）
         while (body.length < want) {
           const [r, c] = body[body.length - 1];
           const opts = [];
           for (let q = 0; q < 4; q++) {
             const r2 = r + DR[q], c2 = c + DC[q], kk = r2 * cols + c2;
-            if (!inside(r2, c2) || occ[kk] !== -1 || used.has(kk) || ray.has(kk)) continue;
+            if (!inside(r2, c2) || occ[kk] !== -1 || used.has(kk) || ray.has(kk) || !(rayMax[kk] < hi)) continue;
             // まっすぐより、少し曲がるほうを多めに（にょろっとした形になる）
-            opts.push({ q, w: q === pd ? 1 : 1.4 });
+            opts.push({ q, kk, w: q === pd ? 1 : 1.4 });
           }
           if (!opts.length) break;
           let x = R() * opts.reduce((a, o) => a + o.w, 0), pick = opts[0];
           for (const o of opts) { x -= o.w; if (x <= 0) { pick = o; break; } }
-          const r2 = r + DR[pick.q], c2 = c + DC[pick.q];
-          body.push([r2, c2]); used.add(r2 * cols + c2); pd = pick.q;
+          body.push([r + DR[pick.q], c + DC[pick.q]]); used.add(pick.kk); pd = pick.q;
+          lo = Math.max(lo, rayMax[pick.kk]);
         }
         if (body.length < sp.minL) continue;
-        made = { cells: body.reverse(), dir: d };   // しっぽ→頭の順
+        const ord = hi === Infinity ? (lo === -Infinity ? 0 : lo + 1) : lo === -Infinity ? hi - 1 : (lo + hi) / 2;
+        if (!(ord > lo && ord < hi)) continue;   // 順番のすきまが小さくなりすぎたとき
+        made = { cells: body.reverse(), dir: d, ord, ray };   // しっぽ→頭の順
         break;
       }
       if (!made) { fails++; continue; }
       const id = snakes.length;
       for (const [r, c] of made.cells) occ[r * cols + c] = id;
+      for (const kk of made.ray) rayMax[kk] = Math.max(rayMax[kk], made.ord);
       snakes.push(made);
     }
-    // 出ていく順は、置いた順の逆。ならびは見た目には関係ないので、そのままでよい
+    for (const s of snakes) { delete s.ord; delete s.ray; }
     return { rocks, snakes, occ };
   }
   // 色と模様：となりあうにょろが同じ色にならないように

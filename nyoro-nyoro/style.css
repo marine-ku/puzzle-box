@@ -79,3 +79,7 @@ button:disabled{opacity:.45;cursor:default}
 .card .zukan div b{font-size:14px}
 .card .zukan div.locked{opacity:.55}
 @keyframes hit{20%{transform:scale(1.25)}60%{transform:scale(.9)}}
+#board{touch-action:none}
+.zoom{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
+.zoom[hidden]{display:none}
+.zoom button{width:44px;height:44px;padding:0;border-radius:14px;background:#f8fcefe6;color:var(--cink);font-size:24px;line-height:1;box-shadow:0 3px 0 #0004}
