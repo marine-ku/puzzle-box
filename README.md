@@ -1,6 +1,6 @@
 # いちごおもちゃ箱
 
-ブラウザですぐ遊べるゲーム8つを置いた公開サイトです（GitHub Pages）。
+ブラウザですぐ遊べるゲーム10こを置いた公開サイトです（GitHub Pages）。
 
 | ゲーム | 遊び方 |
 |---|---|
@@ -12,6 +12,8 @@
 | [いろわけジュース](irowake-juice/) | コップのいちばん上のジュースを注ぎ分けて、1色ずつにそろえる。どこまでも続くレベル・きょうの1杯・メニュー表 |
 | [くっつき星](kuttsuki-hoshi/) | 夜空の箱に星を落とし、同じ星どうしをくっつけて大きくする。エンドレス・きょうの1回・ほしぞら図鑑 |
 | [にょろにょろ](nyoro-nyoro/) | からまったにょろをタップして、頭の向きにまっすぐ外へ逃がす。どこまでも続くレベル・ヒント・にょろ図鑑 |
+| [わらわらぴよ](warawara-piyo/) | ひよこの群れを左右に動かし、ゲートで数を増やしてゴールをめざすランナー。どこまでも続くコース・強化・きせかえ・きょうのコース |
+| [おむかえパーキング](omukae-parking/) | 駐車場から車を出して、列で待つ同じ色のお客さんを乗せる。どこまでも続くレベル・きょうの駐車場・お客さん図鑑 |
 
 ## ホーム画面に追加（アプリのように使う）
 
@@ -44,7 +46,7 @@ Firebase の画面はメニューの名前が変わることがあるので、�
 | ファイル | 内容 |
 |---|---|
 | `index.html`, `*.jpg` | トップページ（アイコンを並べてゲームを選ぶ。下に各ゲームのせつめい）と、表紙の画像・アイコン（`*-icon.jpg`） |
-| `amedama-pop/`, `kasane-tile/`, `tsumitsumi-todofuken/`, `tsumitsumi-sekai/`, `purun-block/`, `irowake-juice/`, `kuttsuki-hoshi/`, `nyoro-nyoro/` | 各ゲーム（元のリポジトリから書き出したもの） |
+| `amedama-pop/`, `kasane-tile/`, `tsumitsumi-todofuken/`, `tsumitsumi-sekai/`, `purun-block/`, `irowake-juice/`, `kuttsuki-hoshi/`, `nyoro-nyoro/`, `warawara-piyo/`, `omukae-parking/` | 各ゲーム（元のリポジトリから書き出したもの） |
 | `cloud.js` | Google でログインして保存する仕組み（設定がなければ何もしない） |
 | `site-nav.js` | ゲームの画面の上に出す、トップページへ戻るバー（ゲームの画面でもホーム画面に追加できるようにする設定も） |
 | `manifest.webmanifest`, `sw.js` | ホーム画面に追加して、アプリのように使うための設定（`sw.js` は電波がなくても遊べるようにする） |
@@ -61,7 +63,7 @@ Firebase の画面はメニューの名前が変わることがあるので、�
 ゲームの元のファイルは別のリポジトリ（`marine-ku/Claude`）にあります。そちらで直したあと、次のコマンドでこのリポジトリに書き出します。
 
 ```sh
-node tools/export-site.js <このリポジトリのフォルダ> amedama-pop kasane-tile tsumitsumi-todofuken tsumitsumi-sekai purun-block irowake-juice kuttsuki-hoshi nyoro-nyoro
+node tools/export-site.js <このリポジトリのフォルダ> amedama-pop kasane-tile tsumitsumi-todofuken tsumitsumi-sekai purun-block irowake-juice kuttsuki-hoshi nyoro-nyoro warawara-piyo omukae-parking
 ```
 
 書き出したら `node tools/check-site.js` で確かめてから、`main` に push します。

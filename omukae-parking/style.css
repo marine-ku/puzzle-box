@@ -1,0 +1,78 @@
+:root{color-scheme:light;--bg:#1f5b96;--ink:#fff;--soft:#cfe6ff;--accent:#ffd23f;--accentd:#cf9a00;--sun:#ffe98a;--card:#fffdf6;--cink:#22364d}
+*{box-sizing:border-box;min-width:0;touch-action:manipulation}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow:hidden;
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 14px;font-weight:800}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+#app{height:100dvh;max-width:600px;margin:0 auto;display:flex;flex-direction:column;
+  padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));gap:8px}
+
+.hud{display:grid;grid-template-columns:auto minmax(0,1.2fr) minmax(0,1fr);gap:6px}
+.stat{background:#00000030;border-radius:14px;padding:4px 12px;display:flex;flex-direction:column;line-height:1.15}
+.stat span{font-size:13px;color:var(--soft);white-space:nowrap}
+.stat b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat.lv{color:#3a2c00;background:var(--accent);box-shadow:inset 0 -4px 0 var(--accentd)}
+.stat.lv span{color:#5c4500}
+
+.table{flex:1;min-height:0;position:relative;border-radius:24px;background:#8fcf78;overflow:hidden}
+#board{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+.bar{display:flex;gap:6px}
+.bar button{flex:1 1 0;background:var(--card);color:var(--cink);box-shadow:inset 0 -4px 0 #d5dfe8;font-size:15px;white-space:nowrap}
+.bar button i{font-style:normal;display:inline-block;min-width:22px;margin-left:4px;padding:0 6px;border-radius:99px;background:var(--accent);color:#3a2c00;font-size:13px}
+.bar.sub{justify-content:flex-end}
+.bar .ghost{background:#ffffff1a;color:var(--ink);box-shadow:none;flex:0 1 auto;min-height:40px}
+.bar .ghost[aria-pressed=false]{color:var(--soft)}
+
+.sheet{position:fixed;inset:0;background:#0a2744cc;display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
+.sheet[hidden]{display:none}
+.card{width:min(410px,100%);max-height:100%;overflow:auto;background:var(--card);color:var(--cink);border-radius:26px;padding:20px 20px 18px;text-align:center;box-shadow:0 10px 0 #0005;animation:rise .25s ease-out}
+.card h2{margin:4px 0 6px;font-size:34px;line-height:1.05;font-weight:800;color:#1c62ad}
+.card h3{margin:14px 0 4px;font-size:17px;color:#1c62ad}
+.card p{margin:8px 0}
+.card .sub{color:#5b7088;font-size:14px}
+.card .art{display:flex;justify-content:center;gap:4px;margin:2px 0 8px}
+.card .btns{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.card .btns button{background:#e4eef7;color:var(--cink)}
+.card .btns button.main{background:var(--accent);color:#3a2c00;box-shadow:inset 0 -5px 0 var(--accentd);font-size:18px;min-height:52px}
+.card .btns button small{display:block;font-size:12px;font-weight:500;opacity:.85;line-height:1.1;margin-top:-2px}
+.card .btns button:has(small){padding:6px 14px}
+.card .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.card .row button{padding:0 6px;font-size:15px}
+.card ul{text-align:left;padding-left:1.2em;margin:8px 0;font-size:15px}
+.card li{margin:5px 0}
+.card .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.card .nums div{background:#e4eef7;border-radius:14px;padding:6px 4px;display:flex;flex-direction:column}
+.card .nums span{font-size:13px;color:#5b7088}
+.card .nums b{font-size:22px;font-variant-numeric:tabular-nums}
+.card .stars{font-size:40px;letter-spacing:4px;color:#d5e0ea;line-height:1}
+.card .stars .on{color:#ffb300;text-shadow:0 2px 0 #c77800}
+.card .new{display:inline-block;background:var(--sun);color:#5a3a00;border-radius:99px;padding:2px 12px;font-weight:800;font-size:14px}
+.card .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-height:46vh;overflow:auto;padding:2px}
+.card .grid button{min-height:52px;padding:2px;border-radius:14px;background:#e4eef7;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.card .grid button b{font-size:17px}
+.card .grid button span{font-size:11px;color:#6f8194;letter-spacing:-1px}
+.card .grid button span i{font-style:normal}
+.card .grid button span .on{color:#f0a000}
+.card .grid button.cur{background:var(--accent);color:#3a2c00}
+.card .grid button.cur span{color:#5c4500}
+.card .filter{display:flex;gap:6px;justify-content:center;margin:6px 0}
+.card .filter button{min-height:36px;font-size:14px;background:#e4eef7}
+.card .filter button[aria-pressed=true]{background:#1c62ad;color:#fff}
+.card .menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.card .menu div{background:#e4eef7;border-radius:16px;padding:6px 2px 4px;display:flex;flex-direction:column;align-items:center;font-size:13px;line-height:1.25}
+.card .menu div b{font-size:14px}
+.card .menu div.locked{opacity:.55}
+.card table{width:100%;border-collapse:collapse;font-size:15px;text-align:left}
+.card td{padding:5px 4px;border-bottom:1px solid #dbe6ef}
+.card td:last-child{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+
+.toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.85);background:var(--card);color:#1c62ad;font-weight:800;font-size:19px;padding:10px 20px;border-radius:18px;width:max-content;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:4;box-shadow:0 6px 0 #0005;text-align:center;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+@keyframes rise{from{transform:translateY(20px);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:380px){.stat b{font-size:18px}.bar button{padding:0 8px;font-size:14px}}
+@media (max-width:360px){.card .row button{font-size:13px;padding:0 2px}}

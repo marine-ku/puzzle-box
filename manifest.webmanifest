@@ -22,6 +22,8 @@
     { "name": "ぷるんブロック", "url": "purun-block/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
     { "name": "いろわけジュース", "url": "irowake-juice/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
     { "name": "くっつき星", "url": "kuttsuki-hoshi/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "にょろにょろ", "url": "nyoro-nyoro/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+    { "name": "にょろにょろ", "url": "nyoro-nyoro/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "わらわらぴよ", "url": "warawara-piyo/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "おむかえパーキング", "url": "omukae-parking/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]
 }

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- BUILD:HEAD-START -->
+<title>わらわらぴよ</title>
+<meta name="claude:search" content="指で左右に動かして、ひよこの群れを走らせるランナーゲーム（人数を増やして進むカウント系）です。＋や×のゲートをえらんで数を増やし、カラスの群れや池・風車をこえて、ゴールの階段やカラスの王さまにいどみます。コースはどこまでも続き、強化・きせかえ・毎日の「きょうのコース」があります。明るい野原の道を、たくさんのひよこがわらわら走ります。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<!-- BUILD:HEAD-END -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- BUILD:BODY-START -->
+<div id="app">
+  <header class="hud">
+    <div class="stat lv"><span id="lvLabel">コース</span><b id="lv">1</b></div>
+    <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+    <div class="stat coin"><span>たね</span><b id="coins">0</b></div>
+  </header>
+  <main class="stage" id="stage">
+    <canvas id="board" aria-label="ひよこの群れが走る道。画面を左右にドラッグすると、群れが左右に動きます"></canvas>
+    <div class="ready" id="ready" hidden>
+      <p class="go">左右にドラッグでスタート</p>
+      <div class="ups" id="ups">
+        <button type="button" id="upStart"></button>
+        <button type="button" id="upIncome"></button>
+      </div>
+    </div>
+  </main>
+  <nav class="bar">
+    <button type="button" id="soundBtn" class="ghost" aria-pressed="true">音 あり</button>
+    <button type="button" id="skinBtn" class="ghost">きせかえ</button>
+    <button type="button" id="menuBtn" class="ghost">メニュー</button>
+  </nav>
+</div>
+<div class="sheet" id="sheet" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- BUILD:BODY-END -->
+<script src="../firebase-config.js"></script>
+<script src="../cloud.js"></script>
+<script src="../site-nav.js"></script>
+<script src="engine.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
