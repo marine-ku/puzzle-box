@@ -22,13 +22,13 @@
   </header>
   <main class="field" id="field">
     <canvas id="board" aria-label="にょろがならんだ野原。にょろをタップすると、頭の向きにまっすぐ進みます。前に何もなければ外へ出ていきます"></canvas>
-    <div class="zoom" id="zoomBox" hidden><button type="button" id="zoomIn" aria-label="拡大">＋</button><button type="button" id="zoomOut" aria-label="縮小">−</button></div>
   </main>
   <footer class="bar">
     <button type="button" id="hintBtn">ヒント <i id="hintN">3</i></button>
     <button type="button" id="resetBtn">やりなおす</button>
   </footer>
   <nav class="bar sub">
+    <div class="zoom" id="zoomBox" hidden><button type="button" id="zoomOut" class="ghost" aria-label="縮小">−</button><button type="button" id="zoomIn" class="ghost" aria-label="拡大">＋</button></div>
     <button type="button" id="soundBtn" class="ghost" aria-pressed="true">音 あり</button>
     <button type="button" id="menuBtn" class="ghost">メニュー</button>
   </nav>
