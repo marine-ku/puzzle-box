@@ -105,12 +105,14 @@
 
   // ---------- 動き（1回分）。できごとの一覧を返す ----------
   const speedOf = (h) => (7.4 + h.r * 1.6) * (1 + 0.03 * h.sp);
+  // 穴の動く速さ（みんな同じだけ変わる）。遅くした分、のこり時間も延ばす。ライバル戦は、相手も同じ速さになるので2分のまま
+  function setPace(g, k) { if (g.limit && g.mode !== 'battle') g.limit = g.t + (g.limit - g.t) * (g.pace || 1) / k; g.pace = k; }
   const depth = (h) => h.r * 1.5 + 2.2;
   function step(g, dt) {
     const ev = [], L = g.w.half, objs = g.w.objs;
     for (let i = 0; i < g.holes.length; i++) {
       const h = g.holes[i]; if (h.dead > 0) { h.dead -= dt; if (h.dead <= 0) { respawn(g, h); ev.push({ t: 'back', h: i }); } continue; }
-      const m = Math.hypot(h.dx, h.dz), k = m > 1 ? 1 / m : 1, v = speedOf(h);
+      const m = Math.hypot(h.dx, h.dz), k = m > 1 ? 1 / m : 1, v = speedOf(h) * (g.pace || 1);
       h.x = Math.max(-L, Math.min(L, h.x + h.dx * k * v * dt)); h.z = Math.max(-L, Math.min(L, h.z + h.dz * k * v * dt));
       const R = h.r, R2 = (R + 6.5) * (R + 6.5), mg = h.mg ? R * (1.05 + h.mg * 0.07) : 0;
       for (const o of objs) {
@@ -176,10 +178,10 @@
   const stars = (g) => { const k = (g.limit - g.t) / g.limit; return k > 0.4 ? 3 : k > 0.2 ? 2 : 1; };
 
   // ---------- 途中の保存：町は番号から作り直せるので、飲んだ物だけを記録する ----------
-  const pack = (g) => ({ mode: g.mode, seed: g.seed, n: g.n, theme: g.theme, level: g.level, day: g.day, t: g.t, limit: g.limit, goals: g.goals, gone: g.w.objs.reduce((a, o, i) => { if (o.s) a.push(i); return a; }, []), holes: g.holes.map((h) => ({ ...h, tg: null })) });
-  function unpack(p) { const g = base(p.mode, p.seed, p.n, p.theme, { level: p.level, day: p.day }); g.t = p.t; g.limit = p.limit; g.goals = p.goals; g.holes = p.holes; for (const i of p.gone) if (g.w.objs[i]) { g.w.objs[i].s = 2; g.w.objs[i].back = g.t + 5 + i % 20; } return g; }
+  const pack = (g) => ({ mode: g.mode, seed: g.seed, n: g.n, theme: g.theme, level: g.level, day: g.day, t: g.t, limit: g.limit, pace: g.pace || 1, goals: g.goals, gone: g.w.objs.reduce((a, o, i) => { if (o.s) a.push(i); return a; }, []), holes: g.holes.map((h) => ({ ...h, tg: null })) });
+  function unpack(p) { const g = base(p.mode, p.seed, p.n, p.theme, { level: p.level, day: p.day }); g.t = p.t; g.limit = p.limit; g.pace = p.pace > 0.2 && p.pace < 3 ? p.pace : 1; g.goals = p.goals; g.holes = p.holes; for (const i of p.gone) if (g.w.objs[i]) { g.w.objs[i].s = 2; g.w.objs[i].back = g.t + 5 + i % 20; } return g; }
   function valid(p) { const f = Number.isFinite; return !!(p && ['level', 'daily', 'free', 'battle'].includes(p.mode) && f(p.seed) && p.n > 1 && p.n < 6 && THEMES[p.theme] && f(p.t) && f(p.limit) && Array.isArray(p.gone) && Array.isArray(p.goals) && p.goals.every((q) => KINDS[q[0]]) && Array.isArray(p.holes) && p.holes.length && p.holes.every((h) => f(h.x) && f(h.z) && f(h.xp) && f(h.r) && h.lv >= 1)); }
 
-  root.Engine = { PITCH, ROAD, MAXLV, KINDS, ID, THEMES, UPS, NEED, upCost, rng, hash, levelOf, radiusOf, depth, town, step, think, choose, rank, spec, newLevel, newDaily, newFree, newBattle, isClear, stars, pack, unpack, valid };
+  root.Engine = { PITCH, ROAD, MAXLV, KINDS, ID, THEMES, UPS, NEED, upCost, rng, hash, levelOf, radiusOf, depth, setPace, town, step, think, choose, rank, spec, newLevel, newDaily, newFree, newBattle, isClear, stars, pack, unpack, valid };
   if (typeof module !== 'undefined') module.exports = root.Engine;
 })(typeof window !== 'undefined' ? window : globalThis);

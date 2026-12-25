@@ -6,7 +6,7 @@
   const $ = (id) => document.getElementById(id);
   const KEY = 'pakupaku-hole-v1', TAU = Math.PI * 2, PER = 6;   // PER：星いくつで、穴のきせかえが1つ増えるか
   const up0 = () => ({ size: 0, speed: 0, magnet: 0, time: 0 });
-  const fresh = () => ({ v: 1, sound: true, mode: 'level', level: 1, stars: {}, told: {}, games: { level: null, daily: null, free: null, battle: null }, coin: 0, ups: up0(), skin: 0, book: {},
+  const fresh = () => ({ v: 1, sound: true, mode: 'level', level: 1, stars: {}, told: {}, games: { level: null, daily: null, free: null, battle: null }, coin: 0, ups: up0(), skin: 0, pace: 1, book: {},
     daily: { stars: 0, streak: 0, last: '', days: 0, total: 0 }, battle: { wins: 0, plays: 0, best: 0 }, stats: { cleared: 0, eaten: 0, whole: 0, big: 1 }, at: 0 });
   let save = fresh(), st = null, busy = false;
 
@@ -23,7 +23,7 @@
   function persist() { syncCur(); if (ready) save.at = Date.now(); localSave(); if (ready) cloudQueue(); }
   function localSave() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* 保存できなくても遊べる */ } }
   function merge(s) {
-    const out = Object.assign(fresh(), s);
+    const out = Object.assign(fresh(), s); if (!PACES[out.pace]) out.pace = 1;
     for (const k of ['daily', 'battle', 'stats', 'games', 'stars', 'told', 'ups', 'book']) out[k] = Object.assign(fresh()[k], s[k] || {});
     for (const k of Object.keys(out.games)) if (!E.valid(out.games[k]) || out.games[k].mode !== k) out.games[k] = null;
     return out;
@@ -168,16 +168,19 @@
   const canPlay = () => st && live(st) && !busy && sheet.hidden;
   const pos = (e) => { const r = fx.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   fx.addEventListener('pointerdown', (e) => { if (!canPlay() || stick) return; const [x, y] = pos(e); stick = { id: e.pointerId, x0: x, y0: y, x, y }; try { fx.setPointerCapture(e.pointerId); } catch (q) { /* なくてもよい */ } });
-  fx.addEventListener('pointermove', (e) => { if (!stick || stick.id !== e.pointerId) return; const [x, y] = pos(e); stick.x = x; stick.y = y; const dx = x - stick.x0, dy = y - stick.y0, d = Math.hypot(dx, dy); if (d > 70) { stick.x0 = x - dx / d * 70; stick.y0 = y - dy / d * 70; } });
+  fx.addEventListener('pointermove', (e) => { if (!stick || stick.id !== e.pointerId) return; const [x, y] = pos(e); stick.x = x; stick.y = y; const dx = x - stick.x0, dy = y - stick.y0, d = Math.hypot(dx, dy); if (d > FULL + 6) { stick.x0 = x - dx / d * (FULL + 6); stick.y0 = y - dy / d * (FULL + 6); } });
   const off = (e) => { if (stick && stick.id === e.pointerId) stick = null; };
   fx.addEventListener('pointerup', off); fx.addEventListener('pointercancel', off);
   const KEYS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
   document.addEventListener('keydown', (e) => { if (!KEYS[e.key] || !canPlay()) return; keys[e.key] = 1; e.preventDefault(); });
   document.addEventListener('keyup', (e) => { delete keys[e.key]; }); window.addEventListener('blur', () => { keys = {}; });
-  function steer() {
+  // 指：はじめに触れた所から遠いほど速い。少しだけ動かせば、ゆっくり動く（FULL まではなすと最高速）
+  const FULL = 64, PACES = [['ゆっくり', 0.52], ['ふつう', 0.72], ['はやい', 1]];
+  function steer(dt) {
     const h = st.holes[0]; let x = 0, y = 0; for (const k in keys) { x += KEYS[k][0]; y += KEYS[k][1]; } const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d; }
-    if (stick) { const dx = stick.x - stick.x0, dy = stick.y - stick.y0, l = Math.hypot(dx, dy); if (l > 6) { const v = Math.min(1, (l - 4) / 34); x = dx / l * v; y = dy / l * v; } }
-    h.dx = x; h.dz = y; if (x || y) went = true;
+    if (stick) { const dx = stick.x - stick.x0, dy = stick.y - stick.y0, l = Math.hypot(dx, dy); if (l > 6) { const v = Math.max(0.05, Math.pow(Math.min(1, (l - 6) / (FULL - 6)), 1.5)); x = dx / l * v; y = dy / l * v; } }
+    // 急に動きださないよう、なめらかに近づける。止まるときは早め
+    const go = x || y, q = 1 - Math.exp(-dt * (go ? 11 : 20)); h.dx += (x - h.dx) * q; h.dz += (y - h.dz) * q; if (!go && Math.hypot(h.dx, h.dz) < 0.02) h.dx = h.dz = 0; if (go) went = true;
   }
   function onEvents(ev) {
     for (const e of ev) {
@@ -200,7 +203,7 @@
     for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t += dt; p.vy += 420 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.t > p.max) parts.splice(i, 1); }
     if (busy && live(st) === false && st.status === 'clear') { st.holes[0].dx = st.holes[0].dz = 0; E.step(st, dt); return; }
     if (!canPlay() || document.hidden) return;
-    steer(); if (!went) return;
+    steer(dt); if (!went) return;
     for (let i = 1; i < st.holes.length; i++) E.think(st, i, dt);
     const n = dt > 0.025 ? 2 : 1; for (let i = 0; i < n; i++) onEvents(E.step(st, dt / n));
     if ((saveT += dt) > 5) { saveT = 0; persist(); }
@@ -218,7 +221,7 @@
     if (st.mode === 'battle') { const top = E.rank(st)[0][0]; st.holes.forEach((z, i) => { if (z.dead > 0) return; const [x, y] = proj(z.x, 0, z.z - z.r - 0.4); if (x < -40 || y < -20 || x > W + 40 || y > H + 20) return; text((i === top ? '★' : '') + z.name, x, y - 8, 14, i ? '#fff' : '#ffe14a', i ? '#33205c' : '#33205c'); }); if (h.dead > 0) text('もうすぐ戻ります', W / 2, H * 0.4, 22); }
     for (const p of pops) { const [x, y] = proj(p.x, 0, p.z - p.r), k = p.t / 0.9; ctx.globalAlpha = Math.min(1, 2 - k * 2); text(p.s, Math.max(60, Math.min(W - 60, x + p.j)), y - 14 - k * 46, 17 * p.k * (calm ? 1 : Math.min(1, 0.6 + p.t * 5)), p.c || '#fff'); } ctx.globalAlpha = 1;
     if (comboT > 0 && combo >= 5) text(combo + 'れんぞく', W / 2, st.mode === 'battle' ? 30 : 78, Math.min(30, 17 + combo * 0.4), '#ffe14a');
-    if (stick) { ctx.beginPath(); ctx.arc(stick.x0, stick.y0, 40, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 3; ctx.stroke(); const dx = stick.x - stick.x0, dy = stick.y - stick.y0, d = Math.hypot(dx, dy) || 1, r = Math.min(34, d); ctx.beginPath(); ctx.arc(stick.x0 + dx / d * r, stick.y0 + dy / d * r, 19, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fill(); }
+    if (stick) { ctx.beginPath(); ctx.arc(stick.x0, stick.y0, FULL, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 3; ctx.stroke(); const dx = stick.x - stick.x0, dy = stick.y - stick.y0, d = Math.hypot(dx, dy) || 1, r = Math.min(FULL - 10, d); ctx.beginPath(); ctx.arc(stick.x0 + dx / d * r, stick.y0 + dy / d * r, 19, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fill(); }
     if (!went && canPlay()) { const y = H * 0.74, x = W / 2 + (calm ? 0 : Math.sin(clock * 2.6) * 42); ctx.beginPath(); ctx.arc(x, y, 17, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fill(); ctx.strokeStyle = '#33205c'; ctx.lineWidth = 3; ctx.stroke(); text('画面をなぞると、穴が動きます', W / 2, y + 42, Math.min(18, W / 20)); if (st.limit) text('動かすと、時間がすすみます', W / 2, y + 68, Math.min(14, W / 26)); }
     if (st.limit && live(st) && went && st.limit - st.t <= 10) text(String(Math.max(0, Math.ceil(st.limit - st.t))), W / 2, H * 0.17, 54, '#ff6b6b', '#fff');
     for (const p of parts) { ctx.globalAlpha = Math.max(0, 1 - p.t / p.max); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r + p.t * 5); rr(ctx, -5, -3, 10, 6, 2, p.c); ctx.restore(); } ctx.globalAlpha = 1;
@@ -307,10 +310,12 @@
         <button type="button" class="${cur === 'daily' ? 'main' : ''}" data-a="daily">きょうの町　${isToday && on ? go : 'あそぶ'}<small>${dOk ? 'きょうはクリア（星' + save.daily.stars + '）' : 'まだクリアしていません'}${streakNow() ? '・' + streakNow() + '日つづけてクリア' : ''}</small></button>
         <button type="button" class="${cur === 'free' ? 'main' : ''}" data-a="free">のんびり　${cur === 'free' && on ? go : save.games.free ? 'つづきから' : 'あそぶ'}<small>時間なし。町をまるごと飲みこむ</small></button>
         <button type="button" data-a="ups">強化する<small>コイン ${fmtN(save.coin)}${canUp ? '・強化できます' : ''}</small></button>
+        <p class="pace" id="paceL">穴の動く速さ</p>
+        <div class="row" role="group" aria-labelledby="paceL">${PACES.map((q, i) => `<button type="button" class="${save.pace === i ? 'main' : ''}" aria-pressed="${save.pace === i}" data-a="pace" data-n="${i}">${q[0]}</button>`).join('')}</div>
         <div class="row" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button type="button" data-a="skins">穴のきせかえ</button><button type="button" data-a="book">飲みこみ図鑑</button><button type="button" data-a="pick">ステージをえらぶ</button><button type="button" data-a="help">あそびかた</button></div>
         ${accountBtn()}
       </div>`,
-    { level: () => switchMode('level'), daily: () => switchMode('daily'), battle: () => switchMode('battle'), free: () => switchMode('free'), ups: () => showUps(() => showMenu(menuFirst)), skins: showSkins, book: showBook, pick: () => showPick(false), help: showHelp, account: () => accountAct() });
+    { level: () => switchMode('level'), daily: () => switchMode('daily'), battle: () => switchMode('battle'), free: () => switchMode('free'), pace: (b) => { save.pace = +b.dataset.n; E.setPace(st, PACES[save.pace][1]); persist(); hud(); const y = card.scrollTop, y2 = sheet.scrollTop; showMenu(menuFirst); card.scrollTop = y; sheet.scrollTop = y2; }, ups: () => showUps(() => showMenu(menuFirst)), skins: showSkins, book: showBook, pick: () => showPick(false), help: showHelp, account: () => accountAct() });
   }
   function switchMode(m) {
     if (st.mode === m && (m !== 'daily' || st.day === today())) { close(); return; }
@@ -321,7 +326,8 @@
     dialog(`
       <h2>あそびかた</h2>
       <ul>
-        <li>画面のどこでも<b>なぞる</b>と、その向きに穴が動きます。パソコンでは矢印キーでも動かせます。</li>
+        <li>画面のどこでも<b>なぞる</b>と、その向きに穴が動きます。<b>少しだけ</b>なぞるとゆっくり、大きくなぞると速く動きます。パソコンでは矢印キーでも動かせます。</li>
+        <li>速すぎる・遅すぎると感じたら、メニューの<b>穴の動く速さ</b>で変えられます。ゆっくりにすると、ステージの時間も長くなります。</li>
         <li>穴より<b>小さい物</b>は落ちます。大きすぎる物は、ふちで少しかたむくだけです。</li>
         <li>飲みこむと穴が育ち、車・家・ビルと、だんだん大きな物が入るようになります。</li>
         <li><b>ステージ</b>は、画面の上のお題を時間内に集めるとクリアです。黄色い矢印が、いま入るお題の場所を教えます。</li>
@@ -401,7 +407,7 @@
 
   // 新しいステージをはじめる
   function begin(game, quiet) {
-    st = game; stick = null; keys = {}; busy = false; pops = []; if (!quiet) parts = []; bump = []; combo = 0; went = false; sec = -1; saveT = 0;
+    st = game; E.setPace(st, PACES[save.pace][1]); stick = null; keys = {}; busy = false; pops = []; if (!quiet) parts = []; bump = []; combo = 0; went = false; sec = -1; saveT = 0;
     if (W && R3) build3(); hud(); $('goals').hidden = false; goalHud(); persist();
   }
 

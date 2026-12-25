@@ -122,3 +122,4 @@ button:disabled{opacity:.45;cursor:default}
 .card .menu small{font-size:12px;opacity:.75}
 .lack{align-items:center;flex-wrap:wrap}
 .lack{gap:10px}.lack div{display:flex;flex-direction:column;align-items:center;font-size:14px}
+.card .pace{margin:4px 0 -2px;font-size:14px;font-weight:800;text-align:center}
