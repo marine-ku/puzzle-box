@@ -23,6 +23,7 @@
 | `nyoro-nyoro/` | `nyoro-nyoro/` | `nyoro` | `nyoro-nyoro-v1` |
 | `warawara-piyo/` | `warawara-piyo/` | `warawara` | `warawara-piyo-v1` |
 | `omukae-parking/` | `omukae-parking/` | `omukae` | `omukae-parking-v1` |
+| `awaawa-suizokukan/` | `awaawa-suizokukan/` | `awaawa` | `awaawa-suizokukan-v1` |
 
 新しいゲームを足したら、この表にも1行足す。保存名とキーは、ほかのゲームとかぶらないものにする。
 
@@ -94,7 +95,7 @@
 | ファイル | 内容 |
 |---|---|
 | `index.html`, `*.jpg` | トップページ（アイコンを並べてゲームを選ぶ。下に各ゲームのせつめい）と、表紙の画像（`<フォルダ名>.jpg`）・アイコン（`<フォルダ名>-icon.jpg`） |
-| `amedama-pop/`, `kasane-tile/`, `tsumitsumi-todofuken/`, `tsumitsumi-sekai/`, `purun-block/`, `irowake-juice/`, `kuttsuki-hoshi/`, `nyoro-nyoro/`, `warawara-piyo/`, `omukae-parking/` | 各ゲーム（`marine-ku/Claude` から書き出したもの。直接直さない） |
+| `amedama-pop/`, `kasane-tile/`, `tsumitsumi-todofuken/`, `tsumitsumi-sekai/`, `purun-block/`, `irowake-juice/`, `kuttsuki-hoshi/`, `nyoro-nyoro/`, `warawara-piyo/`, `omukae-parking/`, `awaawa-suizokukan/` | 各ゲーム（`marine-ku/Claude` から書き出したもの。直接直さない） |
 | `cloud.js` | Google でログインして保存する仕組み（`window.SiteCloud`）。設定がなければ何もしない |
 | `site-nav.js` | ゲームの画面の上に出す、トップページへ戻るバー。ゲームの画面でも、ホーム画面に追加できるようにする設定を足す |
 | `manifest.webmanifest` | ホーム画面に追加したときのアプリの名前・アイコン・色・ショートカット |

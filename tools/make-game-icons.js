@@ -494,6 +494,62 @@ const ICONS = {
     const put = (k, x, y, w, L, a) => { g.save(); g.translate(x + 4, y + 8); g.rotate(a); rr(g, -w / 2, -L / 2, w, L, w * 0.27); g.fillStyle = 'rgba(15,25,40,.35)'; g.fill(); g.restore(); g.save(); g.translate(x, y); g.rotate(a); drawCar(g, { k, len: 2 }, w, L, a, {}); g.restore(); };
     put(1, 38, 78, 68, 140, 0); put(3, 38, 226, 68, 140, 0); put(2, 218, 60, 68, 140, Math.PI); put(4, 218, 208, 68, 140, Math.PI);
     put(0, 128, 128, 88, 190, 0);
+  },
+  'awaawa-suizokukan': function (g, N) {
+    // 玉といきものの描き方は、ゲーム（awaawa-suizokukan の creatures.js・ui.js）と同じ
+    const TAU = Math.PI * 2, INK = '#1f2440';
+    const el = (g, x, y, a, b, c, r) => { g.beginPath(); g.ellipse(x, y, Math.abs(a), Math.abs(b), r || 0, 0, TAU); g.fillStyle = c; g.fill(); };
+    const pa = (g, d, c, w, s) => { const p = new Path2D(d); if (c) { g.fillStyle = c; g.fill(p); } if (w) { g.lineWidth = w; g.strokeStyle = s; g.lineCap = g.lineJoin = 'round'; g.stroke(p); } };
+    const eye = (g, x, y, r, white) => { if (white) el(g, x, y, r * 1.6, r * 1.6, '#fff'); el(g, x, y, r, r * 1.12, INK); el(g, x + r * 0.32, y - r * 0.4, r * 0.38, r * 0.38, '#fff'); };
+    const smile = (g, x, y, w) => { g.beginPath(); g.arc(x, y - w * 0.4, w, 0.2 * Math.PI, 0.8 * Math.PI); g.strokeStyle = INK; g.lineWidth = Math.max(0.05, w * 0.3); g.lineCap = 'round'; g.stroke(); };
+    const cheeks = (g, x, y, d) => { for (const s of [-1, 1]) el(g, x + s * d, y, 0.11, 0.07, 'rgba(255,90,120,.45)'); };
+    const clipBody = (g, d, o) => pa(g, d, o.a);
+    const crab = (g, o, t) => {
+      const k = Math.sin(t * 5) * 0.08;
+      for (const s of [-1, 1]) {
+        for (let i = 0; i < 3; i++) pa(g, `M${s * 0.5} ${0.25 + i * 0.1}Q${s * 0.85} ${0.2 + i * 0.16} ${s * (0.9 - i * 0.12)} ${0.52 + i * 0.13 + (i % 2 ? k : -k)}`, null, 0.1, o.b);
+        pa(g, `M${s * 0.55} 0.05Q${s * 0.85} -0.05 ${s * 0.74} ${-0.35 + k}`, null, 0.14, o.b);
+        g.save(); g.translate(s * 0.72, -0.5 + k); g.rotate(s * 0.25); el(g, 0, 0, 0.27, 0.27, o.a); pa(g, `M0 -0.02L${-0.13} -0.36L0.13 -0.36Z`, o.hole || o.b); g.restore();
+        pa(g, `M${s * 0.2} -0.2L${s * 0.23} -0.5`, null, 0.08, o.b); eye(g, s * 0.24, -0.54, 0.1, true);
+      }
+      clipBody(g, 'M-0.68 0.15C-0.65 -0.45 0.65 -0.45 0.68 0.15C0.6 0.75 -0.6 0.75 -0.68 0.15Z', o);
+      smile(g, 0, 0.2, 0.14); cheeks(g, 0, 0.14, 0.42);
+    };
+    const star = (g, o, t) => {
+      g.save(); g.rotate(Math.sin(t * 1.5) * 0.12); let d = '';
+      for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * TAU / 5, b = a + TAU / 10, c = a - TAU / 10; const P = (q, r) => `${(Math.cos(q) * r).toFixed(3)} ${(Math.sin(q) * r).toFixed(3)}`; d += `${i ? 'L' : 'M'}${P(c, 0.48)}L${P(a - 0.14, 0.9)}Q${P(a, 1.06)} ${P(a + 0.14, 0.9)}L${P(b, 0.48)}`; }
+      d += 'Z'; pa(g, d, o.a, 0.16, o.a); clipBody(g, d, o);
+      for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * TAU / 5; for (const r of [0.56, 0.78]) el(g, Math.cos(a) * r, Math.sin(a) * r, 0.06, 0.06, o.b); }
+      eye(g, -0.18, -0.06, 0.09); eye(g, 0.18, -0.06, 0.09); smile(g, 0, 0.1, 0.1); cheeks(g, 0, 0.1, 0.33); g.restore();
+    };
+    const whale = (g, o, t) => {
+      const k = Math.sin(t * 3) * 0.1;
+      pa(g, `M-0.62 0.1Q-0.85 ${-0.05 + k} -0.82 ${-0.3 + k}Q-1.12 ${-0.5 + k} -1.02 ${-0.72 + k}Q-0.8 ${-0.7 + k} -0.72 ${-0.42 + k}Q-0.6 ${-0.72 + k} -0.4 ${-0.7 + k}Q-0.38 ${-0.42 + k} -0.6 ${-0.28 + k}Q-0.55 -0.1 -0.35 -0.1Z`, o.a);
+      const d = 'M0.98 0.1C0.98 -0.65 -0.1 -0.68 -0.35 -0.15C-0.45 0 -0.6 0 -0.75 0.05C-0.6 0.75 0.1 0.8 0.45 0.7C0.8 0.62 0.98 0.4 0.98 0.1Z';
+      clipBody(g, d, o); g.save(); g.clip(new Path2D(d)); el(g, 0.35, 0.72, 0.85, 0.38, o.l); g.restore();
+      el(g, 0.12, 0.5, 0.24, 0.11, o.b, 0.6 + k); eye(g, 0.55, 0.02, 0.1); smile(g, 0.78, 0.18, 0.1); el(g, 0.5, 0.22, 0.1, 0.06, 'rgba(255,90,120,.45)');
+      pa(g, 'M0.3 -0.6Q0.3 -0.85 0.12 -0.88M0.3 -0.6Q0.32 -0.88 0.52 -0.88', null, 0.07, '#e4f7ff');
+    };
+    const octo = (g, o, t) => {
+      for (let i = 0; i < 5; i++) { const x = -0.5 + i * 0.25, k = Math.sin(t * 3 + i * 1.3) * 0.1; pa(g, `M${x * 0.8} 0.2Q${x * 1.1} 0.6 ${x * 1.55 + k} 0.82`, null, 0.24, i % 2 ? o.b : o.a); }
+      clipBody(g, 'M-0.62 0.2C-0.95 -1.15 0.95 -1.15 0.62 0.2Q0.4 0.5 0 0.5Q-0.4 0.5 -0.62 0.2Z', o);
+      el(g, -0.32, -0.55, 0.15, 0.08, 'rgba(255,255,255,.5)', -0.6);
+      eye(g, -0.24, -0.08, 0.1); eye(g, 0.24, -0.08, 0.1); el(g, 0, 0.17, 0.13, 0.11, o.b); el(g, 0, 0.17, 0.065, 0.055, INK); cheeks(g, 0, 0.12, 0.42);
+    };
+    const bg = g.createLinearGradient(0, 0, 0, N); bg.addColorStop(0, '#5cc9e6'); bg.addColorStop(0.55, '#1d85b8'); bg.addColorStop(1, '#0f5488'); g.fillStyle = bg; g.fillRect(0, 0, N, N);
+    g.fillStyle = 'rgba(255,255,255,.16)'; for (const x of [40, 130, 215]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 26, 0); g.lineTo(x + 6, N); g.lineTo(x - 50, N); g.fill(); }
+    const at = (f, o, x, y, R) => { g.save(); g.translate(x, y); g.scale(R, R); f(g, o, 0); g.restore(); };
+    const ball = (x, y, r, [base, dark, light], f, o, k) => {
+      el(g, x, y + 4, r, r, 'rgba(0,40,80,.3)'); el(g, x, y, r, r, dark);
+      const q = g.createRadialGradient(x - r * 0.35, y - r * 0.42, r * 0.08, x, y, r); q.addColorStop(0, light); q.addColorStop(0.38, base); q.addColorStop(0.82, base); q.addColorStop(1, dark); el(g, x, y, r * 0.95, r * 0.95, q);
+      at(f, o, x, y + r * 0.04, r * k); el(g, x - r * 0.42, y - r * 0.52, r * 0.26, r * 0.14, 'rgba(255,255,255,.85)', -0.65);
+    };
+    const RED = ['#f2435a', '#a3142f', '#ffc3c4'], YEL = ['#ffc928', '#b57400', '#fff2ad'], BLU = ['#2f8df5', '#124a9e', '#bfe0ff'];
+    const red = (x, y) => ball(x, y, 43, RED, crab, { a: '#ffd3cd', b: '#8c1226', l: '#fff', hole: '#8c1226' }, 0.62), yel = (x, y) => ball(x, y, 43, YEL, star, { a: '#fff3b8', b: '#b06f00', l: '#fff' }, 0.6), blu = (x, y) => ball(x, y, 43, BLU, whale, { a: '#cfe8ff', b: '#0f4391', l: '#fff' }, 0.62);
+    red(41, 38); blu(128, 38); yel(215, 38); yel(84, 112); 
+    g.fillStyle = '#fff'; for (const [x, y] of [[143, 150], [153, 131], [163, 112]]) el(g, x, y, 5.5, 5.5, '#fff');
+    at(octo, { a: '#ff7f6b', b: '#c9452f', l: '#ffd9cf' }, 128, 236, 62);
+    ball(128, 172, 36, YEL, star, { a: '#fff3b8', b: '#b06f00', l: '#fff' }, 0.6);
   }
 };
 

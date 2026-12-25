@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>いちごおもちゃ箱</title>
-<meta name="description" content="ブラウザですぐ遊べるゲーム10こ。同じ色をつなげて消す「あめだまポップ」、重なったタイルを3枚そろえる「かさねタイル」、北海道の上に都府県を積む「つみつみ都道府県」、ロシアの上に世界の国を積む「つみつみ世界の国」、ゼリーのブロックで列をそろえて消す「ぷるんブロック」、コップのジュースを1色ずつに分ける「いろわけジュース」、同じ星をくっつけて大きくする「くっつき星」、からまったにょろを外へ逃がす「にょろにょろ」、ひよこの群れを増やして走る「わらわらぴよ」、車を出してお客さんを乗せる「おむかえパーキング」。">
+<meta name="description" content="ブラウザですぐ遊べるゲーム11こ。同じ色をつなげて消す「あめだまポップ」、重なったタイルを3枚そろえる「かさねタイル」、北海道の上に都府県を積む「つみつみ都道府県」、ロシアの上に世界の国を積む「つみつみ世界の国」、ゼリーのブロックで列をそろえて消す「ぷるんブロック」、コップのジュースを1色ずつに分ける「いろわけジュース」、同じ星をくっつけて大きくする「くっつき星」、からまったにょろを外へ逃がす「にょろにょろ」、ひよこの群れを増やして走る「わらわらぴよ」、車を出してお客さんを乗せる「おむかえパーキング」、下から玉を打って同じ色を消す「あわあわ水族館」。">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d1233">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -43,6 +43,7 @@ header p{margin:10px auto 0;max-width:34em;color:#d9c8f2}
 .game:nth-of-type(8){background:#1d4a2b}
 .game:nth-of-type(9){background:#4a3510}
 .game:nth-of-type(10){background:#123a63}
+.game:nth-of-type(11){background:#0c4a50}
 .game img{width:100%;height:auto;max-width:400px;justify-self:center;border-radius:24px;box-shadow:0 12px 0 #0004;display:block}
 .game h2{margin:0 0 8px;font-size:clamp(30px,6vw,44px);line-height:1.05;font-weight:800}
 .game p{margin:0 0 14px;max-width:30em}
@@ -60,6 +61,7 @@ header p{margin:10px auto 0;max-width:34em;color:#d9c8f2}
 .coral{background:#e0553a}
 .piyo{background:#c06a00}
 .park{background:#d13350}
+.awa{background:#c8452f}
 .app{padding:36px 20px;background:#2a1747;text-align:center}
 .app[hidden]{display:none}
 .app h2{margin:0 0 8px;font-size:clamp(24px,5vw,32px);line-height:1.1;font-weight:800}
@@ -92,6 +94,7 @@ footer p{margin:6px auto;max-width:40em}
   <a class="tile" href="nyoro-nyoro/"><img src="nyoro-nyoro-icon.jpg" alt="" width="256" height="256"><span>にょろ<wbr>にょろ</span></a>
   <a class="tile" href="warawara-piyo/"><img src="warawara-piyo-icon.jpg" alt="" width="256" height="256"><span>わらわら<wbr>ぴよ</span></a>
   <a class="tile" href="omukae-parking/"><img src="omukae-parking-icon.jpg" alt="" width="256" height="256"><span>おむかえ<wbr>パーキング</span></a>
+  <a class="tile" href="awaawa-suizokukan/"><img src="awaawa-suizokukan-icon.jpg" alt="" width="256" height="256"><span>あわあわ<wbr>水族館</span></a>
 </nav>
 <p class="more"><a href="#about">ゲームのせつめいを見る</a></p>
 
@@ -236,6 +239,20 @@ footer p{margin:6px auto;max-width:40em}
       <li>毎日おなじ問題の「きょうの駐車場」と、お客さん図鑑</li>
     </ul>
     <a class="play park" href="omukae-parking/">あそぶ</a>
+  </div>
+</section>
+
+<section class="game">
+  <img src="awaawa-suizokukan.jpg" alt="あわあわ水族館の画面。海の中に、いきものの絵がついた色とりどりの玉がならび、下のたこが玉を打とうとしている" width="500" height="1082">
+  <div class="txt">
+    <h2>あわあわ水族館</h2>
+    <p>たこが打つあわ玉を、ねらった角度で飛ばして、同じ色を3つ以上つなげて消すバブルシューター。ささえをなくした玉は、まとめて落ちます。</p>
+    <ul>
+      <li>ステージは自動で作られ、どこまでも続く。まいごのペンギン・でんき玉・うになど8つのしかけ</li>
+      <li>毎日おなじ海の「きょうの海」と、上から玉がふえるエンドレス</li>
+      <li>星を集めると、60種のいきものが水族館にふえる</li>
+    </ul>
+    <a class="play awa" href="awaawa-suizokukan/">あそぶ</a>
   </div>
 </section>
 

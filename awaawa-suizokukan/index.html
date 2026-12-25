@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- BUILD:HEAD-START -->
+<title>あわあわ水族館</title>
+<meta name="claude:search" content="下から色のついたあわ玉を角度をつけて打ち、同じ色を3つ以上つなげて消すパズル（バブルシューター系）です。ささえをなくした玉はまとめて落ちます。ステージは自動で作られ、どこまでも続きます。毎日の「きょうの海」と、上から玉がふえるエンドレスもあります。星を集めると、60種類の海のいきものが水族館に増えます。海の中の画面で、たこが玉を打ち出します。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<!-- BUILD:HEAD-END -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- BUILD:BODY-START -->
+<div id="app">
+  <header class="hud">
+    <div class="stat lv"><span id="lvLabel">レベル</span><b id="lv">1</b></div>
+    <div class="stat"><span id="goalLabel">のこりの玉</span><b id="goal">0</b></div>
+    <div class="stat" id="shotStat"><span id="shotLabel">打てる数</span><b><span id="shots">0</span><i class="st" id="st"></i></b></div>
+  </header>
+  <main class="table" id="table">
+    <canvas id="board" tabindex="0" aria-label="上に、色のついたあわ玉がならんでいます。画面をなぞってねらいを決め、はなすと下から玉を打ちます。キーボードでは、左右の矢印でねらい、スペースで打ち、下の矢印で次の玉と入れかえます"></canvas>
+  </main>
+  <div class="gauge" id="gauge" role="progressbar" aria-label="道具ゲージ" aria-valuemin="0" aria-valuemax="28"><i></i><span>玉を消すとたまって、道具が1つもらえます</span></div>
+  <footer class="bar" id="tools"></footer>
+  <nav class="bar sub">
+    <button type="button" id="soundBtn" class="ghost" aria-pressed="true">音 あり</button>
+    <button type="button" id="resetBtn" class="ghost">やりなおす</button>
+    <button type="button" id="menuBtn" class="ghost">メニュー</button>
+  </nav>
+</div>
+<div class="sheet" id="sheet" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- BUILD:BODY-END -->
+<script src="../firebase-config.js"></script>
+<script src="../cloud.js"></script>
+<script src="../site-nav.js"></script>
+<script src="engine.js"></script>
+<script src="creatures.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
