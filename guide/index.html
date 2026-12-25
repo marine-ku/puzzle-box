@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ゲームのせつめい｜いちごおもちゃ箱</title>
+<meta name="description" content="いちごおもちゃ箱のゲームのせつめい。知りたいゲームを選ぶと、画面の写真と遊び方が見られます。">
+<meta name="theme-color" content="#1d1233">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="いちごおもちゃ箱">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;background:#1d1233;color:#fff4e6}
+.bar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;gap:10px;padding:calc(6px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));background:#1d1233}
+.bar a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:#ffffff1f;color:#fff;font-weight:800;font-size:14px;text-decoration:none;white-space:nowrap}
+h1{margin:14px 20px 6px;text-align:center;font-size:clamp(24px,6vw,36px);line-height:1.2;font-weight:800}
+.lead{margin:0 20px 16px;text-align:center;color:#d9c8f2;font-size:15px}
+.list{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px;max-width:760px;margin:0 auto;padding:0 14px 40px}
+.list a{display:flex;align-items:center;gap:12px;height:100%;padding:8px 12px 8px 8px;border-radius:18px;background:#ffffff12;color:#fff4e6;text-decoration:none;font-size:14px;line-height:1.45}
+.list img{width:56px;height:56px;border-radius:13px;flex:none;display:block}
+.list b{display:block;font-weight:800;font-size:16px}
+a:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:28px;padding:28px max(20px,calc((100vw - 1000px)/2)) 36px}
+.game img{width:100%;height:auto;max-width:400px;max-height:72vh;object-fit:contain;justify-self:center;border-radius:24px;display:block}
+.game h2{margin:0 0 8px;font-size:clamp(28px,6vw,44px);line-height:1.1;font-weight:800}
+.game p{margin:0 0 14px;max-width:30em}
+.game ul{margin:0 0 20px;padding-left:1.2em}
+.game li{margin:4px 0}
+.play{display:inline-flex;align-items:center;min-height:52px;padding:0 30px;border-radius:999px;font-weight:800;font-size:19px;text-decoration:none;color:#fff;box-shadow:inset 0 -5px 0 #0003}
+.pink{background:#ff5d8f}
+.orange{background:#ff7a45}
+.blue{background:#2f7fd6}
+.green{background:#2e8f57}
+.berry{background:#c42e72}
+.juice{background:#d2621a}
+.night{background:#5b4bd8}
+.coral{background:#e0553a}
+.piyo{background:#c06a00}
+.park{background:#d13350}
+.awa{background:#c8452f}
+.golf{background:#1f7a3c}
+.ito{background:#a03e2c}
+.hole{background:#6a3fc4}
+/* 1本ずつ見せる（プログラムが動かないときは、ぜんぶ並ぶ） */
+.js .game{display:none}
+.js.one .game.on{display:grid;min-height:calc(100dvh - 130px)}
+.js.one #all,.js:not(.one) .step,.js:not(.one) .back{display:none}
+html:not(.js) .step,html:not(.js) .back{display:none}
+.step{display:flex;justify-content:space-between;gap:10px;padding:12px 14px calc(16px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+.step a{display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;border-radius:16px;background:#ffffff1a;color:#fff4e6;font-weight:800;font-size:14px;line-height:1.3;text-decoration:none}
+@media(max-width:700px){.game{grid-template-columns:1fr;gap:18px;padding-top:18px;align-content:start}.game .txt{text-align:center;order:-1}.game ul{text-align:left;display:inline-block}.game img{max-width:min(78vw,320px);max-height:none}}
+</style>
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<nav class="bar"><a href="../">トップページ</a><a class="back" href="#">せつめいの一覧</a></nav>
+
+<div id="all">
+<h1>ゲームのせつめい</h1>
+<p class="lead">知りたいゲームを選んでください。</p>
+<ul class="list">
+  <li><a href="#amedama-pop"><img src="../amedama-pop-icon.jpg" alt="" width="256" height="256"><span><b>あめだまポップ</b>同じ色のあめをタップして消す</span></a></li>
+  <li><a href="#kasane-tile"><img src="../kasane-tile-icon.jpg" alt="" width="256" height="256"><span><b>かさねタイル</b>重なったタイルから同じ絵を3枚そろえる</span></a></li>
+  <li><a href="#tsumitsumi-todofuken"><img src="../tsumitsumi-todofuken-icon.jpg" alt="" width="256" height="256"><span><b>つみつみ都道府県</b>北海道の上に都府県を積む</span></a></li>
+  <li><a href="#tsumitsumi-sekai"><img src="../tsumitsumi-sekai-icon.jpg" alt="" width="256" height="256"><span><b>つみつみ世界の国</b>ロシアの上に世界の国を積む</span></a></li>
+  <li><a href="#purun-block"><img src="../purun-block-icon.jpg" alt="" width="256" height="256"><span><b>ぷるんブロック</b>ゼリーのブロックで列をそろえて消す</span></a></li>
+  <li><a href="#irowake-juice"><img src="../irowake-juice-icon.jpg" alt="" width="256" height="256"><span><b>いろわけジュース</b>コップのジュースを1色ずつに分ける</span></a></li>
+  <li><a href="#kuttsuki-hoshi"><img src="../kuttsuki-hoshi-icon.jpg" alt="" width="256" height="256"><span><b>くっつき星</b>同じ星をくっつけて大きくする</span></a></li>
+  <li><a href="#nyoro-nyoro"><img src="../nyoro-nyoro-icon.jpg" alt="" width="256" height="256"><span><b>にょろにょろ</b>からまったにょろを外へ逃がす</span></a></li>
+  <li><a href="#warawara-piyo"><img src="../warawara-piyo-icon.jpg" alt="" width="256" height="256"><span><b>わらわらぴよ</b>ひよこの群れを増やして走る</span></a></li>
+  <li><a href="#omukae-parking"><img src="../omukae-parking-icon.jpg" alt="" width="256" height="256"><span><b>おむかえパーキング</b>車を出してお客さんを乗せる</span></a></li>
+  <li><a href="#awaawa-suizokukan"><img src="../awaawa-suizokukan-icon.jpg" alt="" width="256" height="256"><span><b>あわあわ水族館</b>下から玉を打って同じ色を消す</span></a></li>
+  <li><a href="#hippari-golf"><img src="../hippari-golf-icon.jpg" alt="" width="256" height="256"><span><b>ひっぱりゴルフ</b>玉をひっぱって打つパターゴルフ</span></a></li>
+  <li><a href="#ito-tsunagi"><img src="../ito-tsunagi-icon.jpg" alt="" width="256" height="256"><span><b>いとつなぎ</b>同じ色を糸でむすび、マスを全部うめる</span></a></li>
+  <li><a href="#pakupaku-hole"><img src="../pakupaku-hole-icon.jpg" alt="" width="256" height="256"><span><b>ぱくぱくホール</b>穴で町の物を飲みこんで大きくなる</span></a></li>
+</ul>
+</div>
+
+<section class="game" id="amedama-pop" style="background:#2a1747">
+  <img src="../amedama-pop.jpg" loading="lazy" alt="あめだまポップの盤面。顔のついた色とりどりのあめが並んでいる" width="560" height="627">
+  <div class="txt">
+    <h2>あめだまポップ</h2>
+    <p>同じ色のあめが2つ以上つながったところをタップして消す、タップ消しのパズル。</p>
+    <ul>
+      <li>5つ以上そろえるとロケット、7つでばくだん、9つでにじ玉</li>
+      <li>特別なあめどうしをとなりで使うと合体</li>
+      <li>目標を集めるステージと、手数のないのんびりモード</li>
+    </ul>
+    <a class="play pink" href="../amedama-pop/">あそぶ</a>
+  </div>
+</section>
+
+<section class="game" id="kasane-tile" style="background:#0f3a3f">
+  <img src="../kasane-tile.jpg" loading="lazy" alt="かさねタイルの盤面。りんごやくま、さかななどの絵のタイルが重なっている" width="489" height="700">
+  <div class="txt">
+    <h2>かさねタイル</h2>
+    <p>重なったタイルの山から、上に出ているタイルをタップしてトレーへ。同じ絵を3枚そろえると消えます。</p>
+    <ul>
+      <li>トレーは7マス。いっぱいになったら失敗</li>
+      <li>もどす・3枚だす・まぜるの道具つき</li>
+      <li>レベルはどこまでも続く</li>
+    </ul>
+    <a class="play orange" href="../kasane-tile/">あそぶ</a>
+  </div>
+</section>
+
+<section class="game" id="tsumitsumi-todofuken" style="background:#163152">
+  <img src="../tsumitsumi-todofuken.jpg" loading="lazy" alt="つみつみ都道府県の画面。海に浮かぶ北海道の上に、色分けされた県が積み上がっている" width="499" height="870">
+  <div class="txt">
+    <h2>つみつみ都道府県</h2>
+    <p>海に浮かぶ北海道を台にして、都府県のかたちを上から落として積むバランスゲーム。海に落としたら負け。</p>
+    <ul>
+      <li>大きさは実際の面積の比率どおり</li>
+      <li>ひとりで高さ（km）をきそう。100kmをこえると宇宙</li>
+      <li>1台で交代のふたり対戦と、CPU対戦（3段階）</li>
+    </ul>
+    <a class="play blue" href="../tsumitsumi-todofuken/">あそぶ</a>
+  </div>
+</section>
+
+<section class="game" id="tsumitsumi-sekai" style="background:#173a2b">
+  <img src="../tsumitsumi-sekai.jpg" loading="lazy" alt="つみつみ世界の国の画面。海に浮かぶロシアの上に、色分けされた国が積み上がっている" width="500" height="870">
+  <div class="txt">
+    <h2>つみつみ世界の国</h2>
+    <p>つみつみ都道府県の世界版。海に浮かぶロシアを台にして、世界の国のかたちを上から落として積むバランスゲーム。海に落としたら負け。</p>
+    <ul>
+      <li>大きさは実際の面積の比率どおり（75か国）</li>
+      <li>日本は本州・北海道・九州・四国がひとまとまり</li>
+      <li>ひとりで高さ（km）をきそう。目じるしは静止衛星</li>
+      <li>1台で交代のふたり対戦と、CPU対戦（3段階）</li>
+    </ul>
+    <a class="play green" href="../tsumitsumi-sekai/">あそぶ</a>
+  </div>
+</section>
+
+<section class="game" id="purun-block" style="background:#3a1740">
+  <img src="../purun-block.jpg" loading="lazy" alt="ぷるんブロックの盤面。紫の盤に、つやのある色とりどりのゼリーのブロックと、いちごやぶどうの入ったブロックが並んでいる" width="500" height="900">
+  <div class="txt">
+    <h2>ぷるんブロック</h2>
+    <p>ゼリーのブロックを8×8の盤に置いて、縦か横の1列をうめると消えるブロックパズル。置けなくなったら終わり。</p>
+    <ul>
+      <li>フルーツを集めるステージは、どこまでも続く（星3つをめざす）</li>
+      <li>スコアをのばすエンドレス。続けて消すとコンボ</li>
+      <li>毎日おなじピースの順番で遊ぶ「きょうのチャレンジ」</li>
+    </ul>
+    <a class="play berry" href="../purun-block/">あそぶ</a>
+  </div>
+</section>
+
+<section class="game" id="irowake-juice" style="background:#45271a">
+  <img src="../irowake-juice.jpg" loading="lazy" alt="いろわけジュースの画面。木の棚に、いちご・メロン・ソーダなどの色が層になって入ったコップが並び、1色にそろったコップにはストローが立っている" width="500" height="900">
+  <div class="txt">
+    <h2>いろわけジュース</h2>
+    <p>いちばん上のジュースを別のコップに注いで、どのコップも1色にそろえるパズル。時間制限はないので、ゆっくり考えられる。</p>
+    <ul>
+      <li>レベルはどこまでも続き、色やコップがだんだん増える（目安の手数で星3つ）</li>
+      <li>上をどけるまで色が見えない「？」の層や、空きコップが1つだけの「手ごわいレベル」も</li>
+      <li>毎日おなじ問題の「きょうの1杯」と、作ったジュースのメニュー表</li>
+    </ul>
+    <a class="play juice" href="../irowake-juice/">あそぶ</a>
+  </div>
+</section>
+
+<section class="game" id="kuttsuki-hoshi" style="background:#151a45">
+  <img src="../kuttsuki-hoshi.jpg" loading="lazy" alt="くっつき星の画面。夜空の箱の中に、顔のついたまるい星や月、惑星が積もっている" width="500" height="900">
+  <div class="txt">
+    <h2>くっつき星</h2>
+    <p>夜空の箱に星を落とすと、同じ星どうしがくっついて1つ大きな星になる。ほしくずから月、惑星へと育てていき、箱からあふれたら終わり。</p>
+    <ul>
+      <li>ころころ転がる動きを見ながら、スコアをのばすエンドレス</li>
+      <li>小さい星をまとめて消す「はらう」は、1000点ごとに増える</li>
+      <li>毎日おなじ星の順番で遊ぶ「きょうの1回」と、ほしぞら図鑑</li>
+    </ul>
+    <a class="play night" href="../kuttsuki-hoshi/">あそぶ</a>
+  </div>
+</section>
+
+<section class="game" id="nyoro-nyoro" style="background:#1d4a2b">
+  <img src="../nyoro-nyoro.jpg" loading="lazy" alt="にょろにょろの画面。草の市松もようの野原に、しまもようや水玉のカラフルなにょろがからまってならび、赤いにょろが下へ出ていくところ" width="500" height="900">
+  <div class="txt">
+    <h2>にょろにょろ</h2>
+    <p>からまった細長い「にょろ」をタップすると、頭の向きにまっすぐ進む。前にほかのにょろや石があるとぶつかるので、出せる順番を見きわめて、ぜんぶ外へ逃がすパズル。</p>
+    <ul>
+      <li>レベルはどこまでも続き、盤は最大 25×25 まで大きくなる（指で広げて拡大できる）。ハートがのこるほど星がふえる</li>
+      <li>動かない石が出てくるレベルも。こまったら、出られるにょろを光らせる「ヒント」</li>
+      <li>10色のにょろを集める「にょろ図鑑」</li>
+    </ul>
+    <a class="play coral" href="../nyoro-nyoro/">あそぶ</a>
+  </div>
+</section>
+
+<section class="game" id="warawara-piyo" style="background:#4a3510">
+  <img src="../warawara-piyo.jpg" loading="lazy" alt="わらわらぴよの画面。雪の道で、羽のはえたひよこの大きな群れが、かんむりをかぶったパンダの女王と戦っている。赤く光る場所をよけている" width="500" height="900">
+  <div class="txt">
+    <h2>わらわらぴよ</h2>
+    <p>指で左右に動かして、ひよこの群れを走らせるランナー。＋や×のゲートで数を増やし、20種以上のしかけとボスをこえてゴールをめざす。1コースは20〜50秒ほど。</p>
+    <ul>
+      <li>ジャンプ台・ハンマー・パンダの手・分かれ道など、進むほど新しいしかけが出る</li>
+      <li>コースの途中で、3つのおまもりから1つえらぶ。ゴールは階段・大ジャンプ・つなひき</li>
+      <li>5コースごとに、5種のボス。ほしを集めると会える、なかま7羽</li>
+      <li>図鑑・おだい・12種のきせかえと、毎日の「きょうのコース」</li>
+    </ul>
+    <a class="play piyo" href="../warawara-piyo/">あそぶ</a>
+  </div>
+</section>
+
+<section class="game" id="omukae-parking" style="background:#123a63">
+  <img src="../omukae-parking.jpg" loading="lazy" alt="おむかえパーキングの画面。上にどうぶつのお客さんの列とのりば、下に矢印のついた色とりどりの車とバスがならんだ駐車場" width="500" height="900">
+  <div class="txt">
+    <h2>おむかえパーキング</h2>
+    <p>ぎゅうぎゅうの駐車場から、矢印の向きに車を出して、列で待つどうぶつを同じ色の車に乗せるパズル。のりばは5つなので、出す順番がだいじ。</p>
+    <ul>
+      <li>レベルはどこまでも続き、車は36台ほど、お客さんは10種類まで増える（かならず解ける）</li>
+      <li>色が見えない「？」の車も。こまったら、もどす・のりば+1・ヒント</li>
+      <li>毎日おなじ問題の「きょうの駐車場」と、お客さん図鑑</li>
+    </ul>
+    <a class="play park" href="../omukae-parking/">あそぶ</a>
+  </div>
+</section>
+
+<section class="game" id="awaawa-suizokukan" style="background:#0c4a50">
+  <img src="../awaawa-suizokukan.jpg" loading="lazy" alt="あわあわ水族館の画面。海の中に、いきものの絵がついた色とりどりの玉がならび、下のたこが玉を打とうとしている" width="500" height="1082">
+  <div class="txt">
+    <h2>あわあわ水族館</h2>
+    <p>たこが打つあわ玉を、ねらった角度で飛ばして、同じ色を3つ以上つなげて消すバブルシューター。ささえをなくした玉は、まとめて落ちます。</p>
+    <ul>
+      <li>ステージは自動で作られ、どこまでも続く。まいごのペンギン・でんき玉・うになど8つのしかけ</li>
+      <li>毎日おなじ海の「きょうの海」と、上から玉がふえるエンドレス</li>
+      <li>星を集めると、60種のいきものが水族館にふえる</li>
+    </ul>
+    <a class="play awa" href="../awaawa-suizokukan/">あそぶ</a>
+  </div>
+</section>
+
+<section class="game" id="hippari-golf" style="background:#17472a">
+  <img src="../hippari-golf.jpg" loading="lazy" alt="ひっぱりゴルフの画面。さばくの中に木わくのコースがあり、いちごの玉から、カップへ向けてねらいの点線がのびている" width="500" height="1082">
+  <div class="txt">
+    <h2>ひっぱりゴルフ</h2>
+    <p>玉をひっぱって、はなして打つパターゴルフ。壁ではね返らせながら、少ない打数でカップをねらいます。</p>
+    <ul>
+      <li>コースは自動で作られ、どこまでも続く。砂場・池・ワープ・ふうしゃなど10のしかけ</li>
+      <li>毎日おなじ「きょうの1コース」と、9ホールをまわるラウンド</li>
+      <li>星を集めると、いちごやサッカーボールなど36種の玉がそろう</li>
+    </ul>
+    <a class="play golf" href="../hippari-golf/">あそぶ</a>
+  </div>
+</section>
+
+<section class="game" id="ito-tsunagi" style="background:#56302a">
+  <img src="../ito-tsunagi.jpg" loading="lazy" alt="いとつなぎの画面。布の上のマスに色のついたボタンがならび、同じ色どうしが毛糸でつながっている" width="500" height="1082">
+  <div class="txt">
+    <h2>いとつなぎ</h2>
+    <p>同じ色のボタンを糸でむすび、布のマスを全部うめるパズル。指でなぞるだけで遊べます。</p>
+    <ul>
+      <li>問題は自動で作られ、どこまでも続く。はし・わっか・トンネルなど5つのしかけ</li>
+      <li>毎日おなじ「きょうの1枚」と、3分で何問とけるかのチャレンジ</li>
+      <li>星を集めると、クロスステッチのししゅうが28枚できあがる</li>
+    </ul>
+    <a class="play ito" href="../ito-tsunagi/">あそぶ</a>
+  </div>
+</section>
+
+<section class="game" id="pakupaku-hole" style="background:#33235f">
+  <img src="../pakupaku-hole.jpg" loading="lazy" alt="ぱくぱくホールの画面。3Dの町の道にあいた大きな穴に、車が落ち、お店がかたむいている" width="500" height="1082">
+  <div class="txt">
+    <h2>ぱくぱくホール</h2>
+    <p>動く穴で、りんごや車、家やビルまで飲みこんで大きくなる3Dのゲーム。なぞるだけで動かせます。</p>
+    <ul>
+      <li>町は自動で作られ、どこまでも続く。まちなか・ビーチ・ゆきの村など6つの町</li>
+      <li>5つの穴と大きさをくらべるライバル戦、毎日の「きょうの町」、時間なしの「のんびり」</li>
+      <li>コインで穴を強化。24種のきせかえと、43種の飲みこみ図鑑</li>
+    </ul>
+    <a class="play hole" href="../pakupaku-hole/">あそぶ</a>
+  </div>
+</section>
+
+<nav class="step" aria-label="ほかのゲームのせつめい"><a id="prev" href="#"></a><a id="next" href="#"></a></nav>
+<script>
+  // アドレスの #ゲーム名 に合わせて、そのゲームのせつめいだけを見せる（戻るボタンも使える）
+  const games = [...document.querySelectorAll('.game')];
+  const label = (el, g, f) => { el.href = '#' + g.id; el.textContent = f(g.querySelector('h2').textContent); };
+  function show() {
+    const i = games.findIndex((g) => '#' + g.id === location.hash), n = games.length;
+    games.forEach((g, k) => g.classList.toggle('on', k === i));
+    document.documentElement.classList.toggle('one', i >= 0);
+    document.title = (i >= 0 ? games[i].querySelector('h2').textContent + 'のせつめい' : 'ゲームのせつめい') + '｜いちごおもちゃ箱';
+    if (i >= 0) { label(document.getElementById('prev'), games[(i + n - 1) % n], (t) => '← ' + t); label(document.getElementById('next'), games[(i + 1) % n], (t) => t + ' →'); }
+    scrollTo(0, 0);
+  }
+  addEventListener('hashchange', show);
+  show();
+</script>
+</body>
+</html>

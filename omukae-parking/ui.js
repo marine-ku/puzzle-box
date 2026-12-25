@@ -1,6 +1,17 @@
 // おむかえパーキング：画面（canvas への描画・車とお客さんの動き・音・保存）
 (() => {
   'use strict';
+  let restT = 0;   // 音がしばらく鳴らないときは、音の装置を休ませる
+  // ---------- 描き直す回数（スマホの電池と発熱をおさえる） ----------
+  // 計算（update）は毎回行い、描くのは、動いている間は1秒に約60回、止まっているときは約20回、メニューの間やしばらくさわらないときは約10回にする
+  let touchedAt = 0, drawnAt = 0;
+  for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'keydown', 'wheel', 'resize']) addEventListener(t, () => { touchedAt = performance.now(); }, { capture: true, passive: true });
+  const inMotion = () => evq.length || hops.length || parts.length || qv !== dq || vis.some((v) => v.p === 'drive' || v.p === 'leave' || v.bump || v.shake > 0 || v.pop > 0);
+  function due(now) {
+    const quiet = performance.now() - touchedAt, gap = quiet < 700 || inMotion() ? 10 : !sheet.hidden || quiet > 20000 ? 95 : 45;
+    if (now - drawnAt < gap) return false;
+    drawnAt = now; return true;
+  }
   const E = window.Engine;
   const $ = (id) => document.getElementById(id);
   const KEY = 'omukae-parking-v1';
@@ -113,7 +124,7 @@
   function layout() {
     const r = $('table').getBoundingClientRect();
     dpr = Math.min(window.devicePixelRatio || 1, 3); W = r.width; H = r.height;
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    drawnAt = 0; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     place(); snap();
   }
   function place() {
@@ -168,7 +179,7 @@
   let ac = null;
   function snd(kind, n) {
     if (!save.sound) return;
-    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { return; }
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); clearTimeout(restT); restT = setTimeout(() => { if (ac.state === 'running') ac.suspend(); }, 12000); } catch (e) { return; }
     const t0 = ac.currentTime;
     const tone = (f, f2, dur, at, type, vol) => {
       const o = ac.createOscillator(), g = ac.createGain();
@@ -317,7 +328,7 @@
     for (const h of hops) { const v = vis[h.car], f = h.t, x = h.from[0] + (v.x - h.from[0]) * f, y = h.from[1] + (v.y - h.from[1]) * f; person(h.k, x, y, R * (1 - f * 0.3), Math.sin(f * Math.PI) * pd * 1.3); }
     for (const p of parts) { ctx.globalAlpha = Math.max(0, 1 - p.life / p.max); oval(ctx, p.x, p.y, p.r, p.r, p.c); } ctx.globalAlpha = 1;
   }
-  function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (st) { update(dt); draw(); } requestAnimationFrame(frame); }
+  function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (st) { update(dt); if (due(now)) draw(); } requestAnimationFrame(frame); }
 
   // ---------- 表示 ----------
   function hud() {

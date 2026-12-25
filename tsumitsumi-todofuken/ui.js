@@ -1,6 +1,17 @@
 // つみつみ都道府県：画面（canvas への描画・操作・CPU のうごき・音・保存・ダイアログ）
 (() => {
   'use strict';
+  let restT = 0;   // 音がしばらく鳴らないときは、音の装置を休ませる
+  // ---------- 描き直す回数（スマホの電池と発熱をおさえる） ----------
+  // 計算（update）は毎回行い、描くのは、動いている間は1秒に約60回、止まっているときは約20回、メニューの間やしばらくさわらないときは約10回にする
+  let touchedAt = 0, drawnAt = 0;
+  for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'keydown', 'wheel', 'resize']) addEventListener(t, () => { touchedAt = performance.now(); }, { capture: true, passive: true });
+  const inMotion = () => (game && ((game.phase !== 'aim' && (game.phase !== 'over' || overAt)) || Math.abs(camYT - camY) > 0.01 || Math.abs(St - S) > 0.02 || Math.abs(hang.ta - hang.a) + Math.abs(game.hx - hang.x) + Math.abs(game.hangY() - hang.y) > 0.01 || game.pieces.some((p) => { if (p.gone || !p.b.isAwake()) return false; const v = p.b.getLinearVelocity(); return v.x * v.x + v.y * v.y > 0.0016; }))) || cpu || parts.length;
+  function due(now) {
+    const quiet = performance.now() - touchedAt, gap = quiet < 700 || inMotion() ? 10 : !sheet.hidden || quiet > 20000 ? 95 : 45;
+    if (now - drawnAt < gap) return false;
+    drawnAt = now; return true;
+  }
   const E = window.Engine;
   const $ = (id) => document.getElementById(id);
   const KEY = 'tsumitsumi-todofuken-v1';
@@ -36,7 +47,7 @@
     const r = $('table').getBoundingClientRect();
     dpr = Math.min(window.devicePixelRatio || 1, 3);
     W = r.width; H = r.height;
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    drawnAt = 0; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     S = St = scaleFor(BASE_W);
   }
   // 1単位（40km）を何ピクセルにするか。横に need 単位が入るように（縦は 9 単位以上）
@@ -205,7 +216,7 @@
   }
 
   // ---------- 1こま ----------
-  let last = performance.now(), acc = 0, overAt = 0;
+  let last = performance.now(), acc = 0, overAt = 0, sinceDraw = 0;
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     const t = now / 1000;
@@ -238,7 +249,8 @@
       camY += (camYT - camY) * Math.min(1, dt * 3);
       if (overAt && now > overAt) { overAt = 0; showOver(); }
     }
-    draw(t, dt);
+    sinceDraw += dt;
+    if (due(now)) { draw(t, sinceDraw); sinceDraw = 0; }
     requestAnimationFrame(frame);
   }
 
@@ -409,7 +421,7 @@
   let ac = null, noise = null, lastHit = 0;
   function ensureAudio() {
     if (!save.sound) return null;
-    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { return null; }
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); clearTimeout(restT); restT = setTimeout(() => { if (ac.state === 'running') ac.suspend(); }, 12000); } catch (e) { return null; }
     return ac;
   }
   function snd(kind, vol) {

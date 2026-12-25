@@ -1,6 +1,17 @@
 // にょろにょろ：画面（canvas への描画・にょろの動き・音・保存）
 (() => {
   'use strict';
+  let restT = 0;   // 音がしばらく鳴らないときは、音の装置を休ませる
+  // ---------- 描き直す回数（スマホの電池と発熱をおさえる） ----------
+  // 計算（update）は毎回行い、描くのは、動いている間は1秒に約60回、止まっているときは約20回、メニューの間やしばらくさわらないときは約10回にする
+  let touchedAt = 0, drawnAt = 0;
+  for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'keydown', 'wheel', 'resize']) addEventListener(t, () => { touchedAt = performance.now(); }, { capture: true, passive: true });
+  const inMotion = () => camTo || gest || anims.length || parts.length || pops.length || shake.size || (st && appearing());
+  function due(now) {
+    const quiet = performance.now() - touchedAt, gap = quiet < 700 || inMotion() ? 10 : !sheet.hidden || quiet > 20000 ? 95 : 45;
+    if (now - drawnAt < gap) return false;
+    drawnAt = now; return true;
+  }
   const E = window.Engine;
   const $ = (id) => document.getElementById(id);
   const KEY = 'nyoro-nyoro-v1';
@@ -120,7 +131,7 @@
   function layout() {
     const r = $('field').getBoundingClientRect();
     dpr = Math.min(window.devicePixelRatio || 1, 3); W = r.width; H = r.height;
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    drawnAt = 0; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     place();
   }
   function place() {
@@ -209,7 +220,7 @@
   let ac = null;
   function snd(kind) {
     if (!save.sound) return;
-    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { return; }
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); clearTimeout(restT); restT = setTimeout(() => { if (ac.state === 'running') ac.suspend(); }, 12000); } catch (e) { return; }
     const t0 = ac.currentTime;
     const tone = (f, f2, dur, at, type, vol) => {
       const o = ac.createOscillator(), g = ac.createGain();
@@ -384,7 +395,7 @@
     }
     ctx.globalAlpha = 1;
   }
-  function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); draw(); requestAnimationFrame(frame); }
+  function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); if (due(now)) draw(); requestAnimationFrame(frame); }
 
   // ---------- 表示 ----------
   function hud() {

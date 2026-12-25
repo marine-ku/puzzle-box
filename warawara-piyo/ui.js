@@ -1,6 +1,17 @@
 // わらわらぴよ：画面（canvas への描画・操作・音・保存）
 (() => {
   'use strict';
+  let restT = 0;   // 音がしばらく鳴らないときは、音の装置を休ませる
+  // ---------- 描き直す回数（スマホの電池と発熱をおさえる） ----------
+  // 計算（update）は毎回行い、描くのは、動いている間は1秒に約60回、止まっているときは約20回、メニューの間やしばらくさわらないときは約10回にする
+  let touchedAt = 0, drawnAt = 0;
+  for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'keydown', 'wheel', 'resize']) addEventListener(t, () => { touchedAt = performance.now(); }, { capture: true, passive: true });
+  const inMotion = () => (st && st.status === 'play' && sheet.hidden) || endT > 0 || shakeT > 0 || bigMsg || shotsUI.length || parts.length || pops.length || (st && Math.abs(st.count - dispN) > 0.6);
+  function due(now) {
+    const quiet = performance.now() - touchedAt, gap = quiet < 700 || inMotion() ? 10 : !sheet.hidden || quiet > 20000 ? 95 : 45;
+    if (now - drawnAt < gap) return false;
+    drawnAt = now; return true;
+  }
   const E = window.Engine;
   const $ = (id) => document.getElementById(id);
   const KEY = 'warawara-piyo-v1';
@@ -91,7 +102,7 @@
   function layout() {
     const r = $('stage').getBoundingClientRect();
     dpr = Math.min(window.devicePixelRatio || 1, 2.5); W = r.width; H = r.height;
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    drawnAt = 0; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     F = Math.min(W * 0.98, H * 0.72); HOR = H * 0.13;
     CH = (H * 0.68 - HOR) * CD / F;
   }
@@ -105,7 +116,7 @@
   let ac = null;
   function snd(kind, n) {
     if (!save.sound) return;
-    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { return; }
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); clearTimeout(restT); restT = setTimeout(() => { if (ac.state === 'running') ac.suspend(); }, 12000); } catch (e) { return; }
     const t0 = ac.currentTime;
     const tone = (f, f2, dur, at, type, vol) => {
       const o = ac.createOscillator(), g = ac.createGain();
@@ -499,7 +510,7 @@
     if (bigMsg) { const k = Math.min(1, bigMsg.life * 7), size = Math.min(32, W * 0.9 / bigMsg.text.length), by = st.phase === 'jump' || st.phase === 'tug' ? H * 0.47 : st.phase === 'fly' ? H * 0.34 : H * 0.19; ctx.globalAlpha = Math.min(1, (1.3 - bigMsg.life) * 4); text(bigMsg.text, W / 2, by, size * (1.4 - 0.4 * k), '#fff', bigMsg.c, 9); ctx.globalAlpha = 1; }
     if (st.phase === 'climb') text('×' + st.mult.toFixed(1), W / 2, H * 0.24, 54 + Math.sin(clock * 10) * 3, '#fff', '#c25a00', 12);
   }
-  function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (st) { if (sheet.hidden || st.status !== 'play') update(dt); draw(); } requestAnimationFrame(frame); }
+  function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (st) { if (sheet.hidden || st.status !== 'play') update(dt); if (due(now)) draw(); } requestAnimationFrame(frame); }
 
   // ---------- 表示 ----------
   const fmtN = (n) => (n || 0).toLocaleString('ja-JP');

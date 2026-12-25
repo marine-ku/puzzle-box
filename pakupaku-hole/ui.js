@@ -1,6 +1,7 @@
 // ぱくぱくホール：画面（three.js での3D描画・操作・音・保存）
 (() => {
   'use strict';
+  let restT = 0;   // 音がしばらく鳴らないときは、音の装置を休ませる
   const E = window.Engine, Models = window.Models, T = window.THREE;
   const $ = (id) => document.getElementById(id);
   const KEY = 'pakupaku-hole-v1', TAU = Math.PI * 2, PER = 6;   // PER：星いくつで、穴のきせかえが1つ増えるか
@@ -136,14 +137,14 @@
   }
   function layout() {
     const r = $('table').getBoundingClientRect(); if (!r.width || !r.height) return; W = r.width; H = r.height; dpr = Math.min(window.devicePixelRatio || 1, 3);
-    fx.width = Math.round(W * dpr); fx.height = Math.round(H * dpr); if (!R3) return; R3.setPixelRatio(Math.min(window.devicePixelRatio || 1, [2, 1.5, 1.1, 0.8][quality])); R3.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix();
+    drawnAt = 0; fx.width = Math.round(W * dpr); fx.height = Math.round(H * dpr); if (!R3) return; R3.setPixelRatio(Math.min(window.devicePixelRatio || 1, [2, 1.5, 1.1, 0.8][quality])); R3.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix();
   }
 
   // ---------- 音 ----------
   let ac = null;
   function snd(kind, n) {
     if (!save.sound) return;
-    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { return; }
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); clearTimeout(restT); restT = setTimeout(() => { if (ac.state === 'running') ac.suspend(); }, 12000); } catch (e) { return; }
     const t0 = ac.currentTime;
     const tone = (f, f2, dur, at, type, vol) => {
       const o = ac.createOscillator(), g = ac.createGain();
@@ -225,11 +226,12 @@
   function burst(n) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = 80 + Math.random() * 260; parts.push({ x: W / 2 + (Math.random() - 0.5) * W * 0.4, y: H * 0.42, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 180, t: 0, max: 1 + Math.random() * 0.6, c: Models.TINT[i % 6], r: Math.random() * 6 }); } }
   // 重いときは、画質を少しずつ下げる
   function pace(raw) { if (document.hidden || raw > 0.5 || !sheet.hidden) return; seen++; slow += raw; if (seen < 70) return; const a = slow / seen; seen = 0; slow = 0; if (a > 0.027 && quality < 3) { quality++; if (quality === 2) { sun.shadow.mapSize.set(512, 512); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } if (quality === 3) sun.castShadow = false; layout(); } }
-  let still = 0;
+  // 描き直す回数：動いている間は1秒に約60回、穴も物も止まっているときは約20回、メニューの間は約10回（スマホの電池と発熱をおさえる）
+  let rest = 0, drawnAt = 0, sinceDraw = 0;
+  const inMotion = () => stick || busy || st.mode === 'battle' || st.fall.size || parts.length || pops.length || comboT > 0 || st.holes[0].dx || st.holes[0].dz;
   function frame(now) {
     const raw = Math.max(0, (now - last) / 1000), dt = Math.min(0.05, raw); last = now;
-    // メニューを開いている間は、ときどきだけ描く
-    if (st && R3) { pace(raw); update(dt); still++; if (sheet.hidden || busy || still % 6 === 0) { render(sheet.hidden || busy ? dt : dt * 6); overlay(); } }
+    if (st && R3) { pace(raw); update(dt); rest = inMotion() ? 0 : rest + dt; sinceDraw += dt; const gap = !sheet.hidden && !busy ? 95 : rest > 2 ? 45 : 10; if (now - drawnAt >= gap) { render(sinceDraw); overlay(); drawnAt = now; sinceDraw = 0; } }
     requestAnimationFrame(frame);
   }
 

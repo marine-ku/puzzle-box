@@ -49,7 +49,8 @@ Firebase の画面はメニューの名前が変わることがあるので、�
 
 | ファイル | 内容 |
 |---|---|
-| `index.html`, `*.jpg` | トップページ（アイコンを並べてゲームを選ぶ。下に各ゲームのせつめい）と、表紙の画像・アイコン（`*-icon.jpg`） |
+| `index.html`, `*.jpg` | トップページ（アイコンを並べてゲームを選ぶ）と、表紙の画像・アイコン（`*-icon.jpg`） |
+| `guide/index.html` | ゲームのせつめい（一覧から選ぶと、1本ずつ見られる） |
 | `amedama-pop/`, `kasane-tile/`, `tsumitsumi-todofuken/`, `tsumitsumi-sekai/`, `purun-block/`, `irowake-juice/`, `kuttsuki-hoshi/`, `nyoro-nyoro/`, `warawara-piyo/`, `omukae-parking/`, `awaawa-suizokukan/`, `hippari-golf/`, `ito-tsunagi/`, `pakupaku-hole/` | 各ゲーム（元のリポジトリから書き出したもの） |
 | `cloud.js` | Google でログインして保存する仕組み（設定がなければ何もしない） |
 | `site-nav.js` | ゲームの画面の上に出す、トップページへ戻るバー（ゲームの画面でもホーム画面に追加できるようにする設定も） |

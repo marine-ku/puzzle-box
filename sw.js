@@ -44,13 +44,13 @@ async function store(set) {
   await Promise.all(set.map(([u, res]) => c.put(u, res.clone())));
 }
 
-// トップページにあるもの（ゲーム・画像・文字）を先にとっておく。まだ開いていないゲームも、電波がないところで遊べるように。
+// トップページにあるもの（ゲーム・せつめいのページ・画像・文字）を先にとっておく。せつめいの写真は大きいので、見たときにとっておく。まだ開いていないゲームも、電波がないところで遊べるように。
 // ゲームを足しても、ここを直す必要はない。all が false のときは、まだとっていないものだけ
 async function prepare(html, all) {
   const c = await caches.open(CACHE);
   const need = async (u) => all || !(await c.match(u, { ignoreVary: true }));
   const quiet = (p) => p.catch(() => {});   // とれなかった分は、次の機会に
-  const games = [...html.matchAll(/<a class="play[^"]*" href="([^"/]+)\/">/g)].map((m) => abs(m[1] + '/'));
+  const games = [...new Set([...html.matchAll(/<a (?:class="tile" )?href="([a-z0-9-]+)\/">/g)].map((m) => abs(m[1] + '/')))];   // アイコンの行き先と、せつめいのページ
   const images = [...html.matchAll(/<img src="([^":?#]+)"/g)].map((m) => abs(m[1]));
   const fonts = [...html.matchAll(/href="(https:\/\/fonts\.googleapis\.com\/css2[^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, '&'));
   await Promise.all([

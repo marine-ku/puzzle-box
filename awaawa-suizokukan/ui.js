@@ -1,6 +1,17 @@
 // あわあわ水族館：画面（canvas への描画・玉の動き・音・保存）
 (() => {
   'use strict';
+  let restT = 0;   // 音がしばらく鳴らないときは、音の装置を休ませる
+  // ---------- 描き直す回数（スマホの電池と発熱をおさえる） ----------
+  // 計算（update）は毎回行い、描くのは、動いている間は1秒に約60回、止まっているときは約20回、メニューの間やしばらくさわらないときは約10回にする
+  let touchedAt = 0, drawnAt = 0;
+  for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'keydown', 'wheel', 'resize']) addEventListener(t, () => { touchedAt = performance.now(); }, { capture: true, passive: true });
+  const inMotion = () => fly || pops.length || falls.length || swims.length || parts.length || rings.length || texts.length || zaps.length || jolt || pushOff < 0 || swapT > 0 || kick > 0 || wait > 0 || (st && cam !== camTo());
+  function due(now) {
+    const quiet = performance.now() - touchedAt, gap = quiet < 700 || inMotion() ? 10 : tank ? 30 : !sheet.hidden || quiet > 20000 ? 95 : 45;
+    if (now - drawnAt < gap) return false;
+    drawnAt = now; return true;
+  }
   const E = window.Engine, Sea = window.Sea, T = E.T;
   const $ = (id) => document.getElementById(id);
   const KEY = 'awaawa-suizokukan-v1';
@@ -133,7 +144,7 @@
     const r = $('table').getBoundingClientRect();
     if (!r.width || !r.height) return;
     dpr = Math.min(window.devicePixelRatio || 1, 3); W = r.width; H = r.height;
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    drawnAt = 0; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     const c = Math.min(W / E.COLS, H / E.MINV); if (Math.abs(c - cell) > 0.01) { cell = c; cache.clear(); }
     V = H / cell; bx = (W - cell * E.COLS) / 2;
     if (st) { cam = camTo(); backdrop(); }
@@ -146,7 +157,7 @@
   let ac = null;
   function snd(kind, n, wait) {
     if (!save.sound) return;
-    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { return; }
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); clearTimeout(restT); restT = setTimeout(() => { if (ac.state === 'running') ac.suspend(); }, 12000); } catch (e) { return; }
     const t0 = ac.currentTime + (wait || 0);
     const tone = (f, f2, dur, at, type, vol) => {
       const o = ac.createOscillator(), g = ac.createGain();
@@ -268,7 +279,7 @@
   // ---------- 毎フレーム ----------
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const drift = Array.from({ length: 14 }, (_, i) => ({ x: (i * 0.618) % 1, y: (i * 0.37) % 1, r: 3 + (i * 7) % 9, v: 0.02 + (i % 5) * 0.008 }));
-  let last = performance.now();
+  let last = performance.now(), sinceDraw = 0;
   function update(dt) {
     clock += dt; if (wait > 0) wait -= dt; if (swapT > 0) swapT -= dt; kick = Math.max(0, kick - dt * 5);
     if (fly) { fly.trail.push(flyPos(fly)); if (fly.trail.length > 8) fly.trail.shift(); fly.s += dt * (fly.tool === 'beam' ? 46 : 30); if (fly.s >= fly.L) land(); }
@@ -347,7 +358,7 @@
     ctx.restore();
   }
   const OCTO = { type: 'octo', a: '#ff7f6b', b: '#c9452f', l: '#ffd9cf' };
-  function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (st) { update(dt); draw(); } if (tank) drawTank(dt); requestAnimationFrame(frame); }
+  function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; sinceDraw += dt; if (st) update(dt); if (due(now)) { if (st) draw(); if (tank) drawTank(sinceDraw); sinceDraw = 0; } requestAnimationFrame(frame); }
 
   // ---------- 表示 ----------
   const fmtN = (n) => (n || 0).toLocaleString('ja-JP');

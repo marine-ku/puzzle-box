@@ -3,8 +3,9 @@
 // 必要なもの: Node.js と Playwright（require('playwright') が使えること）
 //
 // 確かめること
-//   - トップページの「あそぶ」のリンク先に、ゲームのフォルダ（index.html）があるか
-//   - トップページのアイコンの並びに、どのゲームもあるか
+//   - トップページのアイコンの行き先に、ゲームのフォルダ（index.html）があるか
+//   - せつめいのページ（guide/）に、どのゲームもあるか。写真が読めるか
+//   - メニューを開いている間に、画面を描きすぎていないか（スマホの電池と発熱）
 //   - 各ゲームの index.html が ../firebase-config.js・../cloud.js・../site-nav.js を読み込んでいるか
 //   - 画面の上に、トップページへ戻るバーが出ているか
 //   - ページを開いたときにエラーが出ないか
@@ -41,8 +42,8 @@ const server = http.createServer((req, res) => {
   const base = `http://127.0.0.1:${server.address().port}/`;
   const problems = [];
   const top = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const games = [...top.matchAll(/<a class="play[^"]*" href="([^"/]+)\/">/g)].map((m) => m[1]);
-  if (!games.length) problems.push('トップページに「あそぶ」のリンクが見つかりません');
+  const games = [...top.matchAll(/<a class="tile" href="([^"/]+)\/">/g)].map((m) => m[1]);
+  if (!games.length) problems.push('トップページにゲームのアイコン（.tile）が見つかりません');
 
   // ホーム画面に追加するための設定（manifest とアイコン）
   try {
@@ -61,10 +62,30 @@ const server = http.createServer((req, res) => {
   await page.goto(base);
   await page.waitForTimeout(300);
   if (errs.length) problems.push('トップページでエラー: ' + errs.join(' / '));
-  // トップページのアイコンの並び（.tile）に、どのゲームもあるか
-  const tiles = await page.$$eval('a.tile', (xs) => xs.map((x) => x.getAttribute('href').replace(/\/$/, '')));
-  for (const g of games) if (!tiles.includes(g)) problems.push(`${g} のアイコンが、トップページの並び（<nav class="picker">）にありません`);
   for (const img of await page.$$eval('img', (xs) => xs.filter((x) => !x.naturalWidth).map((x) => x.getAttribute('src')))) problems.push('トップページの画像が読めません: ' + img);
+
+  // せつめいのページ（guide/）に、どのゲームもあるか。開いて、写真が読めるか
+  errs.length = 0;
+  await page.goto(base + 'guide/');
+  const told = await page.$$eval('.game', (xs) => xs.map((x) => [x.id, x.querySelector('a.play').getAttribute('href')]));
+  const listed = await page.$$eval('.list a', (xs) => xs.map((x) => x.getAttribute('href').slice(1)));
+  for (const g of games) {
+    if (!told.some(([id, to]) => id === g && to === `../${g}/`)) { problems.push(`${g} のせつめいが、guide/index.html にありません`); continue; }
+    if (!listed.includes(g)) problems.push(`${g} が、せつめいの一覧（guide/index.html の .list）にありません`);
+    await page.goto(base + 'guide/#' + g);
+    const ok = await page.waitForFunction((id) => { const s = document.getElementById(id), i = s.querySelector('img'); return s.offsetHeight > 0 && i.complete && i.naturalWidth > 0 && [...document.querySelectorAll('.game')].filter((x) => x.offsetHeight).length === 1; }, g, { timeout: 5000 }).catch(() => null);
+    if (!ok) problems.push(`${g} のせつめいが、正しく出ません`);
+  }
+  if (errs.length) problems.push('せつめいのページでエラー: ' + errs.join(' / '));
+
+  // 画面を1秒に何回描いているかを数える（メニューの間も描き続けると、スマホの電池が減って熱くなる）
+  await page.addInitScript(() => {
+    let d = 0; window.__draws = 0;
+    const count = (P, ks) => { for (const k of ks) { const o = P[k]; P[k] = function (...a) { d++; return o.apply(this, a); }; } };
+    count(CanvasRenderingContext2D.prototype, ['fill', 'stroke', 'fillRect', 'clearRect', 'drawImage']);
+    const raf = window.requestAnimationFrame;
+    window.requestAnimationFrame = (f) => raf((t) => { const b = d; f(t); if (d > b) window.__draws++; });
+  });
 
   const names = {};
   for (const g of games) {
@@ -74,7 +95,11 @@ const server = http.createServer((req, res) => {
     if (!['../firebase-config.js', '../cloud.js', '../site-nav.js'].every((f) => text.includes(f))) problems.push(`${g}/index.html がサイト共通のファイルを読み込んでいません（tools/export-site.js で書き出し直してください）`);
     errs.length = 0;
     await page.goto(base + g + '/');
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(1200);
+    const n0 = await page.evaluate(() => window.__draws);
+    await page.waitForTimeout(1000);
+    const rate = await page.evaluate((n) => window.__draws - n, n0);
+    if (rate > 25) problems.push(`${g} が、メニューの間も1秒に ${rate} 回描いています（CLAUDE.md の「描く回数」を見てください）`);
     const opens = await page.evaluate(() => window.__opens || []);
     if (errs.length) problems.push(`${g} でエラー: ` + errs.join(' / '));
     const nav = await page.evaluate(() => { const a = document.querySelector('.site-nav a'), app = document.getElementById('app'); return { home: a && a.getAttribute('href'), fits: !app || Math.round(app.getBoundingClientRect().bottom) <= innerHeight }; });

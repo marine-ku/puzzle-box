@@ -40,13 +40,13 @@
    `index.html`・`style.css`・`*.js` だけがコピーされ、`index.html` の最初の `<script src=...>` の前に、共通の `../firebase-config.js`・`../cloud.js`・`../site-nav.js` を読む行が入る。
 3. **表紙の画像とアイコン**：ゲームの画面のスクリーンショットを `<フォルダ名>.jpg` としてルートに置く（縦長、幅 500px 前後、JPEG の画質 80 くらい）。Playwright で撮って、Pillow などで JPEG にすればよい。
    トップページのアイコン `<フォルダ名>-icon.jpg`（256×256）は、表紙の切り抜きではなく、`tools/make-game-icons.js` の `ICONS` にそのゲームの絵柄（色・キャラクター・形）をまねた描き方を1つ足して、`node tools/make-game-icons.js <フォルダ名>` で作る。文字は入れない（下に名前が出る）。作ったら、ほかのアイコンと並べて見て、角を丸めて小さく出しても何のゲームか分かるかを確かめる。
-4. **トップページ（`index.html`）に1つ足す**：
-   - 上のアイコンの並び（`<nav class="picker">`）に `<a class="tile" href="<フォルダ名>/"><img src="<フォルダ名>-icon.jpg" …><span>名前</span></a>` を1つ足す。名前が長いときは、折り返したい所に `<wbr>` を入れる
-   - 既存の `<section class="game">…</section>` を1つコピーして、画像・`alt`・名前・説明・箇条書き・リンク（`href="<フォルダ名>/"`）を書きかえる
-   - 帯の背景色は `.game:nth-of-type(n)` で決めている。3本目なら `.game:nth-of-type(3){background:#…}` を足す（ほかの帯と見分けやすい暗めの色）
+4. **トップページ（`index.html`）と、せつめいのページ（`guide/index.html`）に1つずつ足す**（トップページは短くしておきたいという希望なので、トップページにはアイコンだけを置き、説明は書かない）：
+   - トップページのアイコンの並び（`<nav class="picker">`）に `<a class="tile" href="<フォルダ名>/"><img src="<フォルダ名>-icon.jpg" …><span>名前</span></a>` を1つ足す。名前が長いときは、折り返したい所に `<wbr>` を入れる
+   - `guide/index.html` の一覧（`<ul class="list">`）に、アイコン・名前・ひとことの1行を足す
+   - `guide/index.html` の既存の `<section class="game" id="<フォルダ名>" style="background:#…">…</section>` を1つコピーして、`id`・背景色（暗めの色）・画像・`alt`・名前・説明・箇条書き・リンク（`href="../<フォルダ名>/"`）を書きかえる。1本ずつ `guide/#<フォルダ名>` で開く。「前へ・次へ」は自動で付く
    - 「あそぶ」ボタンの色は `.pink` `.orange` のようなクラス。新しい色ならクラスを足す（白い文字が読める濃さにする）
    - `<meta name="description">` の「ゲーム3つ」などの数と、紹介文を合わせる
-5. **ホーム画面のアプリ（`manifest.webmanifest`）**：`shortcuts` に `{ "name": "<ゲーム名>", "url": "<フォルダ名>/", ... }` を1つ足す（アイコンを長押ししたときの一覧）。`sw.js` は、トップページの「あそぶ」のリンクから自動でゲームを見つけるので、直さなくてよい
+5. **ホーム画面のアプリ（`manifest.webmanifest`）**：`shortcuts` に `{ "name": "<ゲーム名>", "url": "<フォルダ名>/", ... }` を1つ足す（アイコンを長押ししたときの一覧）。`sw.js` は、トップページのアイコン（`class="tile"`）のリンクから自動でゲームを見つけるので、直さなくてよい
 6. **README.md**：ゲームの表と「ファイル構成」に1行ずつ足す。「ゲームを更新するとき」のコマンドにもフォルダ名を足す。
 7. **確かめる**：このリポジトリのルートで `node tools/check-site.js`（Node.js と Playwright が要る）。「OK」と出ればよい。
 8. **公開**：コミットして `main` に push する。ユーザーの希望で、push の前に確認はしない（ゲームの修正・`marine-ku/Claude` へのプルリクエスト・ここへの反映・Claude のアーティファクトの更新まで、まとめて行う）。数分後、ユーザーに公開ページを開いて遊べるか見てもらう。
@@ -57,6 +57,7 @@
 
 - **フォルダの中だけで動く**：`index.html` から `<script src="…">` で JS を読み、ファイルは `index.html`・`style.css`・`*.js` だけ。画像や音のファイルは書き出しでコピーされないので、絵は canvas や SVG で描き、音は WebAudio で鳴らす（どうしても要るなら `tools/export-site.js` を直す）。
 - **画面全体を `<div id="app">` に入れ、高さは `100dvh` にする**：`site-nav.js` が画面の上に「トップページへ戻るバー」（高さ 42px＋ノッチの分）を出し、`#app` をその分だけ低くする。ダイアログの背景を `.sheet`（`position:fixed; inset:0`）にしていれば、バーの下から始まるように直される。ほかの作りのときは `site-nav.js` の CSS をそのゲームに合わせて足す
+- **描く回数をおさえる**（スマホの電池と発熱のため）：`requestAnimationFrame` のたびに描かない。計算（`update`）は毎回でよいが、描くのは、動いている間は1秒に約60回、止まっているときは約20回、メニューの間や20秒さわらないときは約10回にする。見本は各ゲームの `ui.js` の先頭の `inMotion()` と `due()`（動いているかどうかの条件 `inMotion()` は、ゲームごとに書く。書きもらすと、動きがカクカクする）。音の装置（AudioContext）も、12秒鳴らなければ休ませる（`restT`）。`tools/check-site.js` が、メニューの間の描く回数（1秒に25回まで）を確かめる
 - **ブラウザ保存のキーはゲームごとに別にする**：同じドメイン（`marine-ku.github.io`）のゲームは localStorage を共有する。`<フォルダ名>-v1` のようにする。
 - **ログインして保存（任意だが、付けるのがおすすめ）**：公開ページでは `window.SiteCloud` がある（`cloud.js`）。ゲームのスクリプトより先に読まれるので、起動時にあるかどうかで分かる。
   - `await SiteCloud.open('<保存名>')` → ログインしていれば保存場所 `{ get(), set(d) }`、していなければ `null`
@@ -97,8 +98,9 @@
 
 | ファイル | 内容 |
 |---|---|
-| `index.html`, `*.jpg` | トップページ（アイコンを並べてゲームを選ぶ。下に各ゲームのせつめい）と、表紙の画像（`<フォルダ名>.jpg`）・アイコン（`<フォルダ名>-icon.jpg`） |
+| `index.html`, `*.jpg` | トップページ（アイコンを並べてゲームを選ぶ）と、表紙の画像（`<フォルダ名>.jpg`）・アイコン（`<フォルダ名>-icon.jpg`） |
 | `amedama-pop/`, `kasane-tile/`, `tsumitsumi-todofuken/`, `tsumitsumi-sekai/`, `purun-block/`, `irowake-juice/`, `kuttsuki-hoshi/`, `nyoro-nyoro/`, `warawara-piyo/`, `omukae-parking/`, `awaawa-suizokukan/`, `hippari-golf/`, `ito-tsunagi/`, `pakupaku-hole/` | 各ゲーム（`marine-ku/Claude` から書き出したもの。直接直さない） |
+| `guide/index.html` | ゲームのせつめい。一覧から選ぶと、1本ずつ見せる（`guide/#<フォルダ名>`） |
 | `cloud.js` | Google でログインして保存する仕組み（`window.SiteCloud`）。設定がなければ何もしない |
 | `site-nav.js` | ゲームの画面の上に出す、トップページへ戻るバー。ゲームの画面でも、ホーム画面に追加できるようにする設定を足す |
 | `manifest.webmanifest` | ホーム画面に追加したときのアプリの名前・アイコン・色・ショートカット |

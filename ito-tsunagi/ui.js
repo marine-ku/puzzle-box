@@ -1,6 +1,17 @@
 // いとつなぎ：画面（canvas への描画・操作・音・保存）
 (() => {
   'use strict';
+  let restT = 0;   // 音がしばらく鳴らないときは、音の装置を休ませる
+  // ---------- 描き直す回数（スマホの電池と発熱をおさえる） ----------
+  // 計算（update）は毎回行い、描くのは、動いている間は1秒に約60回、止まっているときは約20回、メニューの間やしばらくさわらないときは約10回にする
+  let touchedAt = 0, drawnAt = 0;
+  for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'keydown', 'wheel', 'resize']) addEventListener(t, () => { touchedAt = performance.now(); }, { capture: true, passive: true });
+  const inMotion = () => stroke || parts.length || (winT >= 0 && winT < 2.5) || Object.keys(flash).length;
+  function due(now) {
+    const quiet = performance.now() - touchedAt, gap = quiet < 700 || inMotion() ? 10 : !sheet.hidden || quiet > 20000 ? 95 : 45;
+    if (now - drawnAt < gap) return false;
+    drawnAt = now; return true;
+  }
   const E = window.Engine, Motifs = window.Motifs;
   const $ = (id) => document.getElementById(id);
   const KEY = 'ito-tsunagi-v1', TAU = Math.PI * 2, PER = 12, HINTS = 3, TIME = 180;   // PER：星いくつで、ししゅうが1枚できるか
@@ -53,7 +64,7 @@
   const cx = (n) => ox + (n % G.N % st.b.cols + 0.5) * U, cy = (n) => oy + (Math.floor(n % G.N / st.b.cols) + 0.5) * U;
   function layout() {
     const r = $('table').getBoundingClientRect(); if (!r.width || !r.height) return;
-    dpr = Math.min(window.devicePixelRatio || 1, 3); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    dpr = Math.min(window.devicePixelRatio || 1, 3); W = r.width; H = r.height; drawnAt = 0; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     if (st) paint();
   }
   function paint() {
@@ -77,7 +88,7 @@
   let ac = null;
   function snd(kind, n) {
     if (!save.sound) return;
-    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { return; }
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); clearTimeout(restT); restT = setTimeout(() => { if (ac.state === 'running') ac.suspend(); }, 12000); } catch (e) { return; }
     const t0 = ac.currentTime;
     const tone = (f, f2, dur, at, type, vol) => {
       const o = ac.createOscillator(), g = ac.createGain();
@@ -192,7 +203,7 @@
     for (const p of parts) { ctx.globalAlpha = Math.max(0, 1 - p.t / p.max); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r + p.t * 5); rr(ctx, -5, -3, 10, 6, 2, p.c); ctx.restore(); } ctx.globalAlpha = 1;
   }
   function say(m, y) { const z = Math.min(16, W / 23); ctx.font = `800 ${z}px "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#4a2f22'; ctx.lineWidth = z * 0.35; ctx.strokeText(m, W / 2, y); ctx.fillStyle = '#fff'; ctx.fillText(m, W / 2, y); }
-  function frame(now) { const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; if (st) { update(dt); draw(); } requestAnimationFrame(frame); }
+  function frame(now) { const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; if (st) { update(dt); if (due(now)) draw(); } requestAnimationFrame(frame); }
 
   // ---------- 表示 ----------
   const fmtN = (n) => (n || 0).toLocaleString('ja-JP');
