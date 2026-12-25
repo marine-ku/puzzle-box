@@ -97,15 +97,14 @@ window.Art = (() => {
       for (let i = -2; i <= 2; i++) tri(g, [i * R * 0.2 - R * 0.12, y - R * 0.78, i * R * 0.2 + R * 0.12, y - R * 0.78, i * R * 0.24, y - R * 1.18], '#4a2f20');
       eyes(g, R, y - R * 0.25, 0.46, '#2a1a10', true);
       oval(g, 0, y + R * 0.28, R * 0.52, R * 0.38, '#f0b79a'); for (const s of [-1, 1]) { oval(g, s * R * 0.18, y + R * 0.26, R * 0.09, R * 0.14, '#a8583f'); g.beginPath(); g.moveTo(s * R * 0.5, y + R * 0.45); g.quadraticCurveTo(s * R * 0.95, y + R * 0.4, s * R * 0.86, y - R * 0.05); g.quadraticCurveTo(s * R * 0.72, y + R * 0.2, s * R * 0.44, y + R * 0.22); g.closePath(); g.fillStyle = '#fffbe8'; g.fill(); }
-    } else if (kind === 'cat') {
-      g.strokeStyle = '#d97a2a'; g.lineWidth = R * 0.24; g.beginPath(); g.moveTo(R * 0.8, y + R * 0.6); g.quadraticCurveTo(R * 1.5, y + R * 0.3, R * (1.15 + 0.1 * f), y - R * 0.5); g.stroke();
-      for (const s of [-1, 1]) { oval(g, s * R * 0.42, -R * 0.12, R * 0.28, R * 0.18, '#fff'); tri(g, [s * R * 0.95, y - R * 0.35, s * R * 0.86, y - R * 1.2, s * R * 0.2, y - R * 0.8], '#d97a2a'); tri(g, [s * R * 0.8, y - R * 0.5, s * R * 0.77, y - R * 1.0, s * R * 0.38, y - R * 0.78], '#ffb9b0'); }
-      oval(g, 0, y, R * 1.05, R * 0.98, '#d97a2a'); oval(g, 0, y - R * 0.03, R * 0.97, R * 0.9, '#ffa64f');
-      g.strokeStyle = '#d97a2a'; g.lineWidth = R * 0.11; for (const i of [-1, 0, 1]) { g.beginPath(); g.moveTo(i * R * 0.24, y - R * 0.86); g.lineTo(i * R * 0.2, y - R * 0.55); g.stroke(); }
-      oval(g, 0, y + R * 0.32, R * 0.5, R * 0.36, '#fff'); eyes(g, R, y - R * 0.16, 0.42, '#2e6b2a', true);
-      tri(g, [-R * 0.1, y + R * 0.1, R * 0.1, y + R * 0.1, 0, y + R * 0.22], '#ff7f8f'); g.strokeStyle = '#7a4a2a'; g.lineWidth = R * 0.05;
-      for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0, y + R * 0.22); g.quadraticCurveTo(s * R * 0.12, y + R * 0.42, s * R * 0.26, y + R * 0.3); g.stroke(); for (const q of [0.2, 0.34]) { g.beginPath(); g.moveTo(s * R * 0.55, y + R * q); g.lineTo(s * R * 1.12, y + R * (q * 1.5 - 0.12)); g.stroke(); } }
-      crown(g, 0, y - R * 0.78, R * 0.34);
+    } else if (kind === 'panda') {
+      for (const q of [-1, 1]) { oval(g, q * R * 0.45, -R * 0.12 - (f * q > 0 ? R * 0.1 : 0), R * 0.3, R * 0.2, '#2f2d3a'); oval(g, q * R * 1.0, y + R * 0.2, R * 0.27, R * 0.52, '#2f2d3a', -q * (0.35 + 0.2 * f)); oval(g, q * R * 0.74, y - R * 0.74, R * 0.33, R * 0.33, '#2f2d3a'); }
+      oval(g, 0, y, R * 1.05, R * 0.98, '#b9bccb'); oval(g, 0, y - R * 0.03, R * 0.97, R * 0.9, '#fff');
+      for (const q of [-1, 1]) { oval(g, q * R * 0.43, y - R * 0.1, R * 0.28, R * 0.35, '#2f2d3a', q * 0.45); oval(g, q * R * 0.68, y + R * 0.3, R * 0.16, R * 0.1, '#ffb3c0'); }
+      eyes(g, R, y - R * 0.14, 0.4, '#1a1620', false); oval(g, 0, y + R * 0.2, R * 0.15, R * 0.1, '#2f2d3a');
+      g.strokeStyle = '#2f2d3a'; g.lineWidth = R * 0.06; for (const q of [-1, 1]) { g.beginPath(); g.moveTo(0, y + R * 0.28); g.quadraticCurveTo(q * R * 0.12, y + R * 0.46, q * R * 0.24, y + R * 0.34); g.stroke(); }
+      g.lineWidth = R * 0.09; for (const q of [-1, 1]) { g.beginPath(); g.moveTo(q * R * 0.66, y - R * 0.56); g.lineTo(q * R * 0.24, y - R * 0.42); g.stroke(); }
+      crown(g, 0, y - R * 0.76, R * 0.38);
     } else {
       g.fillStyle = '#e8742c'; for (const s of [-1, 1]) { oval(g, s * R * 1.0, y + R * 0.1, R * 0.34, R * 0.75, '#c95a1c', s * (0.5 + 0.15 * f)); oval(g, s * R * 1.24, y - R * 0.42, R * 0.2, R * 0.26, '#fff', s * 0.5); }
       for (const s of [-1, 1]) { oval(g, s * R * 0.36, -R * 0.1, R * 0.24, R * 0.16, '#3a2a30'); tri(g, [s * R * 0.92, y - R * 0.3, s * R * 0.78, y - R * 1.28, s * R * 0.2, y - R * 0.8], '#c95a1c'); tri(g, [s * R * 0.82, y - R * 0.72, s * R * 0.78, y - R * 1.28, s * R * 0.52, y - R * 0.98], '#3a2a30'); }
@@ -150,7 +149,7 @@ window.Art = (() => {
     bub: (g) => { oval(g, 50, 50, 44, 44, 'rgba(150,215,255,.55)'); g.strokeStyle = '#fff'; g.lineWidth = 5; g.beginPath(); g.arc(50, 50, 42, 0, TAU); g.stroke(); oval(g, 34, 32, 12, 7, '#fff', -0.7); oval(g, 68, 68, 5, 4, '#fff', -0.7); },
     mag: (g) => { g.lineCap = 'butt'; for (const [c, w] of [['#8f1430', 32], ['#f04a5e', 23]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(24, 88); g.lineTo(24, 46); g.arc(50, 46, 26, Math.PI, 0); g.lineTo(76, 88); g.stroke(); } g.fillStyle = '#eef3f8'; g.fillRect(13, 72, 23, 17); g.fillRect(65, 72, 23, 17); },
     acorn: (g) => { oval(g, 50, 58, 32, 36, '#7a4a1c'); oval(g, 48, 56, 27, 31, '#b97a35'); oval(g, 50, 34, 37, 21, '#5b3a18'); g.fillStyle = '#5b3a18'; g.fillRect(46, 4, 8, 14); oval(g, 38, 60, 6, 10, '#e2ac66'); },
-    paw: (g) => { rr(g, 26, -30, 48, 90, 20); g.fillStyle = '#d97a2a'; g.fill(); rr(g, 31, -30, 38, 90, 17); g.fillStyle = '#ffa64f'; g.fill(); oval(g, 50, 66, 40, 31, '#d97a2a'); oval(g, 50, 65, 36, 27, '#fff'); oval(g, 50, 74, 15, 11, '#ff9aa5'); for (const [x, y] of [[24, 60], [40, 50], [60, 50], [76, 60]]) oval(g, x, y, 7, 8, '#ff9aa5'); },
+    paw: (g) => { rr(g, 20, -30, 60, 95, 24); g.fillStyle = '#1f1d28'; g.fill(); rr(g, 25, -30, 50, 95, 21); g.fillStyle = '#3d3a4c'; g.fill(); oval(g, 50, 66, 42, 31, '#1f1d28'); oval(g, 50, 65, 38, 27, '#3d3a4c'); oval(g, 50, 73, 20, 13, '#ff9fb0'); for (const [x, y] of [[22, 60], [36, 49], [50, 45], [64, 49], [78, 60]]) oval(g, x, y, 5.5, 6, '#ff9fb0'); },
     nest: (g) => { oval(g, 50, 72, 47, 24, '#7a4f22'); oval(g, 50, 64, 40, 15, '#4f3214'); for (const [x, c] of [[30, '#ffe9b0'], [50, '#ffd0dc'], [70, '#c8ecff']]) oval(g, x, 54, 13, 18, c); g.strokeStyle = '#b98445'; g.lineWidth = 5; for (let i = 0; i < 8; i++) { g.beginPath(); g.moveTo(6 + i * 11, 70 + (i % 2) * 8); g.lineTo(26 + i * 9, 84 - (i % 3) * 6); g.stroke(); } },
     cloud: (g) => { for (const [x, y, r] of [[30, 56, 22], [54, 46, 28], [74, 60, 18]]) oval(g, x, y, r, r * 0.85, '#8fb3cc'); for (const [x, y, r] of [[30, 54, 19], [54, 44, 25], [74, 58, 15]]) oval(g, x, y, r, r * 0.85, '#fff'); oval(g, 44, 44, 3, 5, '#345'); oval(g, 62, 44, 3, 5, '#345'); oval(g, 53, 59, 6, 7, '#6a93b0'); oval(g, 37, 54, 5, 3, '#ffb3bd'); oval(g, 69, 54, 5, 3, '#ffb3bd'); }
   };

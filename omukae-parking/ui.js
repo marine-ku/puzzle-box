@@ -39,13 +39,13 @@
   // どうぶつの顔（まん中が原点、R は顔の半径）。色が見分けにくくても、かたちで分かるようにする
   function face(g, k, R) {
     const [, col, dark] = E.KINDS[k], ink = '#2b2230', S = [-1, 1];
-    if (k === 0) for (const s of S) { tri(g, s * R * 0.95, -R * 1.2, s * R * 0.98, -R * 0.1, s * R * 0.2, -R * 0.85, dark); tri(g, s * R * 0.84, -R * 0.95, s * R * 0.85, -R * 0.3, s * R * 0.38, -R * 0.75, '#ffb9c2'); }
+    if (k === 0) for (const s of S) { for (const [x, y] of [[1.02, 0.5], [0.66, 0.84], [0.24, 0.98]]) { oval(g, s * R * x, R * y, R * 0.29, R * 0.25, dark); oval(g, s * R * x, R * (y - 0.03), R * 0.2, R * 0.16, col); } }
     if (k === 4) for (const s of S) { oval(g, s * R * 0.42, -R * 1.2, R * 0.27, R * 0.68, dark, s * 0.15); oval(g, s * R * 0.42, -R * 1.18, R * 0.14, R * 0.5, '#f3d5ff', s * 0.15); }
     if (k === 5) for (const s of S) { tri(g, s * R * 1.12, -R * 1.3, s * R * 0.98, R * 0.05, s * R * 0.12, -R * 0.82, dark); tri(g, s * R * 0.95, -R * 1.02, s * R * 0.86, -R * 0.25, s * R * 0.38, -R * 0.75, '#fff'); }
     if (k === 8) for (const s of S) { oval(g, s * R * 0.75, -R * 0.72, R * 0.38, R * 0.38, dark); oval(g, s * R * 0.75, -R * 0.72, R * 0.2, R * 0.2, '#e8bd94'); }
     if (k === 7) for (const s of S) { oval(g, s * R * 1.08, -R * 0.1, R * 0.52, R * 0.68, dark); oval(g, s * R * 1.08, -R * 0.08, R * 0.36, R * 0.5, '#b5efec'); }
     if (k === 3) for (const s of S) oval(g, s * R * 0.52, -R * 0.82, R * 0.38, R * 0.38, dark);
-    if (k === 6) for (const s of S) tri(g, s * R * 1.02, -R * 1.05, s * R * 0.98, -R * 0.2, s * R * 0.25, -R * 0.88, dark);
+    if (k === 6) for (const s of S) oval(g, s * R * 0.8, -R * 0.66, R * 0.27, R * 0.42, dark, -s * 0.75);
     if (k === 9) for (let i = 0; i < 9; i++) oval(g, Math.cos(i * TAU / 9) * R * 0.8, Math.sin(i * TAU / 9) * R * 0.8, R * 0.42, R * 0.42, dark);
     if (k === 9) for (let i = 0; i < 9; i++) oval(g, Math.cos(i * TAU / 9) * R * 0.78, Math.sin(i * TAU / 9) * R * 0.78, R * 0.35, R * 0.35, col);
     if (k === 2) for (const a of [-0.45, 0, 0.45]) oval(g, a * R * 0.6, -R * 1.02, R * 0.11, R * 0.3, dark, a);
@@ -57,6 +57,7 @@
     if (k === 3) { for (const s of S) { oval(g, s * R * 0.52, -R * 0.82, R * 0.27, R * 0.27, '#fff'); oval(g, s * R * 0.5, -R * 0.8, R * 0.14, R * 0.17, ink); } } else for (const s of S) { oval(g, s * R * 0.36, -R * 0.08, R * 0.13, R * 0.17, k === 9 ? '#fff' : ink); if (k !== 9) oval(g, s * R * 0.36 + R * 0.04, -R * 0.14, R * 0.05, R * 0.06, '#fff'); }
     g.strokeStyle = ink; g.lineWidth = R * 0.09; g.lineCap = 'round';
     if (k === 1 || k === 2) tri(g, -R * 0.2, R * 0.14, R * 0.2, R * 0.14, 0, R * 0.44, k === 2 ? '#ff7f1c' : '#ffa21c');
+    else if (k === 0) { oval(g, 0, R * 0.34, R * 0.21, R * 0.19, dark); oval(g, 0, R * 0.34, R * 0.1, R * 0.09, '#fff'); }
     else if (k === 3) { g.beginPath(); g.arc(0, -R * 0.12, R * 0.58, 0.18 * Math.PI, 0.82 * Math.PI); g.stroke(); }
     else if (k === 6) { oval(g, 0, R * 0.24, R * 0.34, R * 0.25, '#ff6fa3'); oval(g, -R * 0.12, R * 0.24, R * 0.06, R * 0.1, '#a83867'); oval(g, R * 0.12, R * 0.24, R * 0.06, R * 0.1, '#a83867'); }
     else if (k === 7) { g.lineWidth = R * 0.36; g.strokeStyle = dark; g.beginPath(); g.moveTo(0, R * 0.12); g.quadraticCurveTo(0, R * 0.85, R * 0.4, R * 0.86); g.stroke(); g.lineWidth = R * 0.24; g.strokeStyle = '#7fe0dc'; g.stroke(); }

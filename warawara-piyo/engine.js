@@ -13,7 +13,7 @@
   const TUG = 5;           // つなひきの長さ（秒）
   // しかけが出はじめるコース
   const FROM = { enemy: 2, stray: 2, pond: 3, ball: 3, pad: 4, grow: 4, nest: 4, spin: 6, item: 6, job: 7, side: 7, hammer: 8, cage: 8, spike: 9, quiz: 9, fork: 11, dash: 12, slide: 12, paw: 13, rush: 14, log: 16, cannon: 17, wind: 18, walk: 19 };
-  const BOSSES = ['king', 'owl', 'boar', 'cat', 'fox'];
+  const BOSSES = ['king', 'owl', 'boar', 'panda', 'fox'];
   const CARDS = ['atk', 'guard', 'egg', 'gate', 'coin', 'mag', 'calm', 'revive'];
   const JOBS = ['big', 'seed', 'wing'];
 
@@ -460,7 +460,7 @@
         st.atk.hit = st.t; st.ev.push({ t: 'slam', x: st.atk.zones[0][0], z: st.z, boss: o.boss });
         const a = st.atk; sweep(st, { t: 'boss' }, (x) => inZone(a, x), 0.6);
       }
-      if (st.atk.t < -0.35) { st.atkN = (st.atkN || 0) + 1; st.atk = null; st.atkT = (rage ? 0.45 : 0.9) * (o.boss === 'cat' && st.atkN % 3 ? 0.35 : 1); }
+      if (st.atk.t < -0.35) { st.atkN = (st.atkN || 0) + 1; st.atk = null; st.atkT = (rage ? 0.45 : 0.9) * (o.boss === 'panda' && st.atkN % 3 ? 0.35 : 1); }
       return;
     }
     st.atkT -= dt;
@@ -469,7 +469,7 @@
     if (o.boss === 'king') zones = [[s * 2, 4]];
     else if (o.boss === 'owl') { const f = Math.floor(st.R() * 3); zones = [0, 1, 2].filter((i) => i !== f).map((i) => [(i - 1) * W3, W3]); }
     else if (o.boss === 'boar') zones = [[at, 3.6]];
-    else if (o.boss === 'cat') zones = [[at, 2.7]];
+    else if (o.boss === 'panda') zones = [[at, 2.7]];
     else zones = st.R() < 0.5 ? [[0, 3.8]] : [[-3, 2.2], [3, 2.2]];
     st.atk = { t: (rage ? 0.8 : 1) * (o.per / 2.5), T: (rage ? 0.8 : 1) * (o.per / 2.5), zones, k: o.boss }; st.ev.push({ t: 'warn' });
   }
