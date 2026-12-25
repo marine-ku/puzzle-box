@@ -1,6 +1,6 @@
 # いちごおもちゃ箱
 
-ブラウザですぐ遊べるゲーム11こを置いた公開サイトです（GitHub Pages）。
+ブラウザですぐ遊べるゲーム14こを置いた公開サイトです（GitHub Pages）。
 
 | ゲーム | 遊び方 |
 |---|---|
@@ -15,6 +15,9 @@
 | [わらわらぴよ](warawara-piyo/) | ひよこの群れを左右に動かし、ゲートで数を増やしてゴールをめざすランナー。20種以上のしかけ・5種のボス・おまもり・なかま・図鑑・きょうのコース |
 | [おむかえパーキング](omukae-parking/) | 駐車場から車を出して、列で待つ同じ色のお客さんを乗せる。どこまでも続くレベル・きょうの駐車場・お客さん図鑑 |
 | [あわあわ水族館](awaawa-suizokukan/) | 下から玉を打って、同じ色を3つ以上つなげて消す。どこまでも続くレベル・きょうの海・エンドレス・60種のいきもの図鑑 |
+| [ひっぱりゴルフ](hippari-golf/) | 玉をひっぱって打ち、少ない打数でカップをねらうパターゴルフ。どこまでも続くコース・きょうの1コース・9ホールのラウンド・36種の玉 |
+| [いとつなぎ](ito-tsunagi/) | 同じ色のボタンを糸でむすび、布のマスを全部うめるパズル。どこまでも続くステージ・きょうの1枚・3分チャレンジ・28枚のししゅう |
+| [ぱくぱくホール](pakupaku-hole/) | 動く穴で町の物を飲みこんで大きくなる3Dゲーム。どこまでも続く町・ライバル戦・きょうの町・のんびり・強化ときせかえ |
 
 ## ホーム画面に追加（アプリのように使う）
 
@@ -47,7 +50,7 @@ Firebase の画面はメニューの名前が変わることがあるので、�
 | ファイル | 内容 |
 |---|---|
 | `index.html`, `*.jpg` | トップページ（アイコンを並べてゲームを選ぶ。下に各ゲームのせつめい）と、表紙の画像・アイコン（`*-icon.jpg`） |
-| `amedama-pop/`, `kasane-tile/`, `tsumitsumi-todofuken/`, `tsumitsumi-sekai/`, `purun-block/`, `irowake-juice/`, `kuttsuki-hoshi/`, `nyoro-nyoro/`, `warawara-piyo/`, `omukae-parking/`, `awaawa-suizokukan/` | 各ゲーム（元のリポジトリから書き出したもの） |
+| `amedama-pop/`, `kasane-tile/`, `tsumitsumi-todofuken/`, `tsumitsumi-sekai/`, `purun-block/`, `irowake-juice/`, `kuttsuki-hoshi/`, `nyoro-nyoro/`, `warawara-piyo/`, `omukae-parking/`, `awaawa-suizokukan/`, `hippari-golf/`, `ito-tsunagi/`, `pakupaku-hole/` | 各ゲーム（元のリポジトリから書き出したもの） |
 | `cloud.js` | Google でログインして保存する仕組み（設定がなければ何もしない） |
 | `site-nav.js` | ゲームの画面の上に出す、トップページへ戻るバー（ゲームの画面でもホーム画面に追加できるようにする設定も） |
 | `manifest.webmanifest`, `sw.js` | ホーム画面に追加して、アプリのように使うための設定（`sw.js` は電波がなくても遊べるようにする） |
@@ -64,7 +67,7 @@ Firebase の画面はメニューの名前が変わることがあるので、�
 ゲームの元のファイルは別のリポジトリ（`marine-ku/Claude`）にあります。そちらで直したあと、次のコマンドでこのリポジトリに書き出します。
 
 ```sh
-node tools/export-site.js <このリポジトリのフォルダ> amedama-pop kasane-tile tsumitsumi-todofuken tsumitsumi-sekai purun-block irowake-juice kuttsuki-hoshi nyoro-nyoro warawara-piyo omukae-parking awaawa-suizokukan
+node tools/export-site.js <このリポジトリのフォルダ> amedama-pop kasane-tile tsumitsumi-todofuken tsumitsumi-sekai purun-block irowake-juice kuttsuki-hoshi nyoro-nyoro warawara-piyo omukae-parking awaawa-suizokukan hippari-golf ito-tsunagi pakupaku-hole
 ```
 
 書き出したら `node tools/check-site.js` で確かめてから、`main` に push します。

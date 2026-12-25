@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- BUILD:HEAD-START -->
+<title>ぱくぱくホール</title>
+<meta name="claude:search" content="町の中を動く穴をあやつり、りんごや車、家やビルまで飲みこんで大きくなっていく3Dのゲームです。町は自動で作られ、どこまでも続きます。お題を時間内に集めるステージ、5つの穴と大きさをくらべるライバル戦、毎日の「きょうの町」、時間を気にしない「のんびり」があります。コインで穴を強化し、星できせかえを集めます。明るくてかわいい立体の町です。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<!-- BUILD:HEAD-END -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- BUILD:BODY-START -->
+<div id="app">
+  <header class="hud">
+    <div class="stat lv"><span id="lvLabel">ステージ</span><b id="lv">1</b></div>
+    <div class="stat"><span>のこり時間</span><b id="time"></b></div>
+    <div class="stat"><span>穴の大きさ</span><b id="size">1</b></div>
+  </header>
+  <div class="fillbar"><i id="bar"></i></div>
+  <main class="table" id="table">
+    <canvas id="board" aria-hidden="true"></canvas>
+    <canvas id="fx" aria-label="上から見た3Dの町。画面をなぞると、その向きに穴が動きます。キーボードでは矢印キーで動かします"></canvas>
+    <div class="goals" id="goals"></div>
+  </main>
+  <nav class="bar sub">
+    <button type="button" id="soundBtn" class="ghost" aria-pressed="true">音 あり</button>
+    <button type="button" id="menuBtn" class="ghost">メニュー</button>
+  </nav>
+</div>
+<div class="sheet" id="sheet" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- BUILD:BODY-END -->
+<script src="../firebase-config.js"></script>
+<script src="../cloud.js"></script>
+<script src="../site-nav.js"></script>
+<script src="three.min.js"></script>
+<script src="engine.js"></script>
+<script src="models.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

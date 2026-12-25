@@ -25,6 +25,9 @@
     { "name": "にょろにょろ", "url": "nyoro-nyoro/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
     { "name": "わらわらぴよ", "url": "warawara-piyo/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
     { "name": "おむかえパーキング", "url": "omukae-parking/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "あわあわ水族館", "url": "awaawa-suizokukan/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+    { "name": "あわあわ水族館", "url": "awaawa-suizokukan/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "ひっぱりゴルフ", "url": "hippari-golf/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "いとつなぎ", "url": "ito-tsunagi/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "ぱくぱくホール", "url": "pakupaku-hole/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]
 }

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- BUILD:HEAD-START -->
+<title>いとつなぎ</title>
+<meta name="claude:search" content="同じ色のボタンどうしを糸でむすび、布のマスを全部うめるパズルゲームです。指でなぞるだけで遊べます。問題は自動で作られ、どこまでも続きます。あな・しきり・はし・わっか・トンネルの5つのしかけ、毎日の「きょうの1枚」、「3分チャレンジ」もあります。星を集めると、クロスステッチのししゅうが1枚ずつ完成します。布と毛糸とボタンの、あたたかい見た目です。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<!-- BUILD:HEAD-END -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- BUILD:BODY-START -->
+<div id="app">
+  <header class="hud">
+    <div class="stat lv"><span id="lvLabel">ステージ</span><b id="lv">1</b></div>
+    <div class="stat"><span>つないだ色</span><b id="pairs"></b></div>
+    <div class="stat"><span id="fillLabel">うめたマス</span><b id="fill"></b></div>
+  </header>
+  <div class="fillbar"><i id="bar"></i></div>
+  <main class="table" id="table">
+    <canvas id="board" tabindex="0" aria-label="布の上に、色のついたボタンが2つずつならんでいます。指でなぞって同じ色をつなぎます。キーボードでは、矢印でマスを選び、スペースで糸をつかんで矢印でのばし、もう一度スペースではなします"></canvas>
+  </main>
+  <footer class="bar">
+    <button type="button" id="hintBtn">ヒント <i id="hintN">3</i></button>
+    <button type="button" id="undoBtn">1つもどす</button>
+    <button type="button" id="resetBtn">ぜんぶほどく</button>
+  </footer>
+  <nav class="bar sub">
+    <button type="button" id="soundBtn" class="ghost" aria-pressed="true">音 あり</button>
+    <button type="button" id="menuBtn" class="ghost">メニュー</button>
+  </nav>
+</div>
+<div class="sheet" id="sheet" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- BUILD:BODY-END -->
+<script src="../firebase-config.js"></script>
+<script src="../cloud.js"></script>
+<script src="../site-nav.js"></script>
+<script src="engine.js"></script>
+<script src="motifs.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
