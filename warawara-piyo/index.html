@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- BUILD:HEAD-START -->
 <title>わらわらぴよ</title>
-<meta name="claude:search" content="指で左右に動かして、ひよこの群れを走らせるランナーゲーム（人数を増やして進むカウント系）です。＋や×のゲートをえらんで数を増やし、カラスの群れや池・風車をこえて、ゴールの階段やカラスの王さまにいどみます。コースはどこまでも続き、強化・きせかえ・毎日の「きょうのコース」があります。明るい野原の道を、たくさんのひよこがわらわら走ります。">
+<meta name="claude:search" content="指で左右に動かして、ひよこの群れを走らせるランナーゲーム（人数を増やして進むカウント系）です。＋や×のゲート、正面に立つと数字が育つゲート、変身するゲートで群れを強くし、ジャンプ台・ハンマー・トゲ・ねこの手・丸太・分かれ道など20種以上のしかけをこえます。途中で3つのおまもりから1つをえらび、5コースごとに5種のボスと戦います。ゴールは階段・大ジャンプ・つなひき。ほしを集めて会うなかま7羽、図鑑、おだい、きせかえ、毎日の「きょうのコース」があります。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
@@ -22,7 +22,9 @@
   </header>
   <main class="stage" id="stage">
     <canvas id="board" aria-label="ひよこの群れが走る道。画面を左右にドラッグすると、群れが左右に動きます"></canvas>
+    <div class="chips" id="chips"></div>
     <div class="ready" id="ready" hidden>
+      <div class="info"><p id="goalTip"></p><div class="tips" id="tips"></div></div>
       <p class="go">左右にドラッグでスタート</p>
       <div class="ups" id="ups">
         <button type="button" id="upStart"></button>
@@ -43,6 +45,7 @@
 <script src="../cloud.js"></script>
 <script src="../site-nav.js"></script>
 <script src="engine.js"></script>
+<script src="art.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>

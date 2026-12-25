@@ -26,6 +26,17 @@ button:disabled{opacity:.5;cursor:default}
 .ups button b{display:block;font-size:18px;color:var(--head)}
 .ups button small{display:inline-block;margin-top:3px;font-size:14px;padding:0 10px;border-radius:99px;background:var(--accent);color:#3d2200}
 .ups button.no small{background:#ddd3b8;color:#6b5c3a}
+.info{text-align:left;margin:0 0 14px}
+.info>p{margin:0 auto 8px;width:max-content;max-width:100%;background:#2b2147cc;color:#fff;border-radius:99px;padding:3px 16px;font-weight:800;font-size:15px}
+.tips{display:grid;gap:6px}
+.tips div{display:flex;gap:10px;align-items:center;background:var(--card);color:var(--cink);border-radius:16px;padding:6px 10px 6px 6px;font-size:14px;line-height:1.35}
+.tips p{margin:0}
+.tips b,.book b,.leads b{display:block;color:var(--head);font-size:15px}
+.th{width:78px;height:66px;border-radius:12px;flex:none}
+.chips{position:absolute;left:8px;top:8px;right:8px;display:flex;flex-wrap:wrap;gap:5px;pointer-events:none}
+.chips span{border-radius:99px;padding:2px 10px;font-size:13px;font-weight:800;background:#fffbeae6;color:#5a3a00}
+.chips .fx{background:#ff5d9ee6;color:#fff}
+.chips .job{background:#7a3fd0e6;color:#fff}
 .bar{display:flex;gap:6px;justify-content:flex-end}
 .bar .ghost{background:#ffffff2b;min-height:40px;font-size:15px}
 .bar .ghost[aria-pressed=false]{color:var(--soft)}
@@ -35,7 +46,7 @@ button:disabled{opacity:.5;cursor:default}
 .card{width:min(410px,100%);max-height:100%;overflow:auto;background:var(--card);color:var(--cink);border-radius:26px;padding:20px 20px 18px;text-align:center;box-shadow:0 10px 0 #0004;animation:rise .25s ease-out}
 .card h2{margin:4px 0 6px;font-size:34px;line-height:1.05;font-weight:800;color:var(--head)}
 .card h3{margin:14px 0 4px;font-size:17px;color:var(--head)}
-.card p{margin:8px 0}
+.card p{margin:8px 0;text-wrap:pretty}
 .card .sub{color:#7d6538;font-size:14px}
 .card .art{display:flex;justify-content:center;align-items:flex-end;margin:2px 0 8px}
 .card .art canvas+canvas{margin-left:-14px}
@@ -60,9 +71,50 @@ button:disabled{opacity:.5;cursor:default}
 .card table{width:100%;border-collapse:collapse;font-size:15px;text-align:left}
 .card td{padding:5px 4px;border-bottom:1px solid #ecdfb8}
 .card td:last-child{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.card .row button small{line-height:1.1;margin-top:0}
+.card .row.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card .btns h3{margin:4px 0 -4px;display:flex;justify-content:space-between;align-items:baseline}
+.card h3 small{font-size:13px;color:#7d6538;font-weight:500}
+.ms{display:grid;gap:5px}
+.ms div{position:relative;overflow:hidden;display:flex;justify-content:space-between;gap:8px;background:#f3e8c4;border-radius:12px;padding:4px 12px;font-size:14px;text-align:left}
+.ms div>*{position:relative;z-index:1}
+.ms div i{position:absolute;z-index:0;left:0;top:0;bottom:0;background:#ffdf8a}
+.cards{display:grid;gap:10px;margin-top:12px}
+.cards button{border-radius:20px;padding:12px 16px;text-align:left;font-weight:500;line-height:1.35;color:#3d2200}
+.cards button b{display:block;font-size:19px}
+.cards .c0{background:#ffe9b0}.cards .c1{background:#ffd3e0}.cards .c2{background:#cfeaff}
+.stars i{font-style:normal;color:#d9cba0}
+.stars i.on{color:#ff9d00}
+.got .stars{font-size:44px;line-height:1.1;letter-spacing:4px}
+.got .stars i{display:inline-block}
+.got .stars i.fresh{animation:pop .5s ease-out both}
+.got small{display:block;font-size:14px;color:#7d6538}
+.met{display:flex;align-items:center;gap:10px;background:#dff3d0;border-radius:16px;padding:6px 12px;text-align:left;margin-top:8px;font-size:15px}
+.map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0}
+.map button{border-radius:14px;background:#f3e8c4;padding:4px 0;min-height:52px;line-height:1.15}
+.map button b{display:block;font-size:18px}
+.map button .stars{font-size:13px;letter-spacing:0}
+.map button small{font-size:12px;font-weight:500}
+.map .boss{background:#e3d6f7}
+.map .cur{background:var(--accent)}
+.pager{display:flex;justify-content:space-between;align-items:center}
+.pager button{background:#f3e8c4}
+.leads,.book{display:grid;gap:8px;text-align:left}
+.leads>div,.book>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center;background:#f3e8c4;border-radius:16px;padding:8px 10px;font-size:14px;line-height:1.35}
+.leads .cur{background:#ffdf8a}
+.leads p,.book p{margin:0}
+.leads b small{margin-left:8px;font-size:13px;color:#7d6538}
+.leads .off canvas{filter:brightness(0);opacity:.35}
+.leads span{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.leads span button{background:var(--accent);color:#3d2200;line-height:1.15}
+.leads span button small{display:block;font-size:12px}
+.leads span button.no{background:#ddd3b8;color:#6b5c3a}
+.book .off{opacity:.6}
+.book .q{width:78px;height:66px;border-radius:12px;background:#e0d3aa;display:grid;place-items:center;font-style:normal;font-size:26px;font-weight:800}
 .toast{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%) scale(.85);background:var(--card);color:var(--head);font-weight:800;font-size:20px;padding:10px 22px;border-radius:18px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:6;box-shadow:0 6px 0 #0004;text-align:center;width:max-content;max-width:90vw}
 .toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 @keyframes rise{from{transform:translateY(20px);opacity:0}}
+@keyframes pop{0%{transform:scale(0) rotate(-60deg)}70%{transform:scale(1.35)}}
 @keyframes sway{50%{transform:translateX(12px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:360px){.card .row button{font-size:13px;padding:0 2px}}
