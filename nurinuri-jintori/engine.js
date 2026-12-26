@@ -42,14 +42,16 @@
 
   // ---------- ステージの内容 ----------
   function spec(n) {
-    const w = Math.floor((n - 1) / 10), k = (n - 1) % 10 + 1, world = w % WORLDS.length, lap = Math.floor(w / WORLDS.length), rnd = rng(n * 6151 + 5), W = WORLDS[world], kind = PLAN[k - 1], d = Math.min(1, (n - 1) / 95);
+    const w = Math.floor((n - 1) / 10), k = (n - 1) % 10 + 1, world = w % WORLDS.length, lap = Math.floor(w / WORLDS.length), rnd = rng(n * 6151 + 5), W = WORLDS[world], kind = PLAN[k - 1];
+    // 2しゅうめからは、むずかしさに上限をつける（形としかけの組み合わせだけが変わりつづける）
+    const d = lap ? 0.42 + world * 0.03 : Math.min(1, (n - 1) / 95);
     const own = k >= 6 ? W[1].concat(W[2]) : W[1].slice(), past = [];
     for (let i = 0; i < (lap ? WORLDS.length : world); i++) if (i !== world) for (const g of WORLDS[i][1].concat(WORLDS[i][2])) if (g !== 'dark' && !own.includes(g) && !past.includes(g)) past.push(g);
-    const mix = [], many = Math.min(past.length, (k > 2 && world ? 1 : 0) + (k > 7 && world > 1 ? 1 : 0) + lap); while (mix.length < many) { const g = past[Math.floor(rnd() * past.length)]; if (!mix.includes(g)) mix.push(g); }
+    const mix = [], many = Math.min(past.length, lap ? (k > 5 ? 3 : 2) : (k > 2 && world ? 1 : 0) + (k > 7 && world > 1 ? 1 : 0)); while (mix.length < many) { const g = past[Math.floor(rnd() * past.length)]; if (!mix.includes(g)) mix.push(g); }
     let shape = n < 3 ? n - 1 : kind === 'boss' ? [1, 0, 11, 6, 1, 0, 6, 1][world] : world === 7 && k % 3 === 1 ? 7 : Math.floor(rnd() * SHAPES.length);
-    const foes = n === 1 ? 1 : kind === 'boss' ? (lap ? 1 : 0) : Math.min(6, 2 + Math.floor(d * 3.4 + rnd() * 1.2) + (kind === 'time' ? 1 : 0));
+    const foes = n === 1 ? 1 : kind === 'boss' ? 0 : Math.min(lap ? 4 : 6, 2 + Math.floor(d * 3.4 + rnd() * 1.2) + (kind === 'time' ? 1 : 0));
     const sp = { n, world, lap, k, kind, d, gims: (n === 1 ? [] : own.concat(mix)).filter((g) => g !== 'dark' && !(g === 'saw' && kind === 'boss')), own, mix, dark: own.includes('dark') && k % 2 === 0, shape, foes, size: Math.round(50 + d * 14 + foes * 4), seed: n * 104729 + 11, name: W[0] };
-    sp.goal = kind === 'area' ? Math.round((n < 4 ? 30 : lerp(30, 36, d)) - Math.max(0, foes - 3) * 2) : kind === 'treasure' ? Math.min(7, 3 + Math.floor(d * 4)) : kind === 'hunt' ? Math.min(6, 2 + Math.floor(d * 4)) : kind === 'time' ? 80 : Math.min(6, 3 + Math.floor(w / 3)); return sp;
+    sp.goal = kind === 'area' ? Math.round((n < 4 ? 30 : lerp(30, 36, d)) - Math.max(0, foes - 3) * 2) : kind === 'treasure' ? Math.min(7, 3 + Math.floor(d * 4)) : kind === 'hunt' ? Math.min(6, 2 + Math.floor(d * 4)) : kind === 'time' ? 80 : lap ? 4 : Math.min(6, 3 + Math.floor(w / 3)); return sp;
   }
   // かちぬき島めぐり：1つの島をぬるごとに、次の島へ
   function specRound(seed, r) {

@@ -344,7 +344,7 @@
       <h2>ぬりぬりじんとり</h2>
       <p class="sub">ぐるっと囲んで、陣地を広げよう</p>
       <div class="btns">
-        <button type="button" class="${cur === 'level' ? 'main' : ''}" data-a="level">ステージ ${lvN}　${cur === 'level' && on ? go : 'あそぶ'}<small>${wName(sp)}・${E.KINDS[sp.kind]}</small></button>
+        <button type="button" class="${cur === 'level' ? 'main' : ''}" data-a="level">ステージ ${lvN}　${cur === 'level' && on ? go : 'あそぶ'}<small>${wName(sp)}・${E.KINDS[sp.kind]}<br>ステージはどこまでも続きます</small></button>
         <button type="button" class="${cur === 'endless' ? 'main' : ''}" data-a="endless">かちぬき島めぐり　${cur === 'endless' && on ? (first ? 'つづき' : go) : save.games.endless ? 'つづき' : 'あそぶ'}<small>${save.endless.plays ? 'さいこう ' + save.endless.best + 'こ' : 'ハート3つで、いくつの島をぬれるか'}</small></button>
         <div class="row two"><button type="button" data-a="worlds">ワールドをえらぶ<small>星 ${fmtN(totalStars())}</small></button><button type="button" data-a="ups">パワーアップ<small>コイン ${fmtN(save.coin)}${canUp ? '・買えます' : ''}</small></button><button type="button" data-a="skins">きせかえ<small>${Object.keys(save.have).length} / ${SKINS.length}${can ? '・買えます' : ''}</small></button><button type="button" data-a="gims">しかけ図鑑</button></div>
         <button type="button" data-a="help">あそびかた</button>
@@ -389,8 +389,8 @@
     { back: () => showMenu(menuFirst), use: (b) => { save.skin = +b.dataset.i; snd('tool'); redo(); }, buy: (b) => { const i = +b.dataset.i; if (save.have[i] || save.coin < SKINS[i][1]) return; save.coin -= SKINS[i][1]; save.have[i] = 1; save.skin = i; snd('star'); redo(); } });
   }
   function showWorlds() {
-    const max = Math.floor((save.level - 1) / 10), n = Math.max(8, max + 2);
-    dialog(`<h2>ワールド</h2><p class="sub">星 ${fmtN(totalStars())}</p><div class="worlds">${Array.from({ length: n }, (_, w) => { const sp = E.spec(w * 10 + 1), lock = w > max, s = sum(Array.from({ length: 10 }, (_2, i) => cnt(save.stars[w * 10 + i + 1] || 0))); return `<button type="button" data-a="go" data-w="${w}" ${lock ? 'disabled' : ''}><span data-world="${sp.world}:112:72:${lock ? 1 : 0}"></span><b>${w + 1}　${wName(sp)}</b><small>${lock ? 'まだ行けません' : '★ ' + s + ' / 30'}</small></button>`; }).join('')}</div><div class="btns"><button type="button" class="main" data-a="back">もどる</button></div>`,
+    const max = Math.floor((save.level - 1) / 10), n = Math.max(12, max + 4);
+    dialog(`<h2>ワールド</h2><p class="sub">ステージはどこまでも続きます。81からは2しゅうめ。景色はもどっても、形は新しくなります。<br>星 ${fmtN(totalStars())}</p><div class="worlds">${Array.from({ length: n }, (_, w) => { const sp = E.spec(w * 10 + 1), lock = w > max, s = sum(Array.from({ length: 10 }, (_2, i) => cnt(save.stars[w * 10 + i + 1] || 0))); return `<button type="button" data-a="go" data-w="${w}" ${lock ? 'disabled' : ''}><span data-world="${sp.world}:112:72:${lock ? 1 : 0}"></span><b>${w + 1}　${sp.name}${sp.lap ? `<br>${sp.lap + 1}しゅうめ` : ''}</b><small>${lock ? 'まだ行けません' : '★ ' + s + ' / 30'}</small></button>`; }).join('')}</div><p class="sub">このあとも、ずっと続きます</p><div class="btns"><button type="button" class="main" data-a="back">もどる</button></div>`,
       { back: () => showMenu(menuFirst), go: (b) => showPick(+b.dataset.w) });
   }
   function showPick(w) {

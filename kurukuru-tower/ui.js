@@ -16,7 +16,7 @@
   function merge(s) {
     const out = Object.assign(fresh(), s); if (!PACES[out.pace]) out.pace = 1;
     for (const k of ['endless', 'stats', 'games', 'stars', 'told', 'have']) out[k] = Object.assign(fresh()[k], s[k] || {});
-    if (!out.have[out.skin] || !SKINS[out.skin]) out.skin = 0;
+    if (!SKINS[out.skin] || (!out.have[out.skin] && SKINS[out.skin][1])) out.skin = 0;
     for (const k of Object.keys(out.games)) if (!E.valid(out.games[k]) || out.games[k].mode !== k) out.games[k] = null;
     return out;
   }
@@ -25,11 +25,33 @@
   const SKINS = [['いちご', 0, 'berry', '#f8435c', '#ffe08a', '#4fb14a'], ['みかん', 40, 'fruit', '#ff9a2e', '#ffc06a', '#3f9a44'], ['レモン', 40, 'fruit', '#ffe045', '#fff3a0', '#58b04c'], ['あおりんご', 60, 'fruit', '#8fd64f', '#c0ee8a', '#6b4a2c'], ['ぶどう', 60, 'dot', '#8a55d8', '#b48af0'], ['すいか', 80, 'melon', '#4fb457', '#1f7034'],
     ['もも', 80, 'fruit', '#ffa9b9', '#ffd3da', '#5cb35a'], ['ドーナツ', 100, 'donut', '#ff9ac4', '#c98548', '#fff'], ['クッキー', 100, 'dot', '#d99a55', '#6a3d1e'], ['プリン', 120, 'half', '#ffd873', '#8a4a1c'], ['ソーダ', 120, 'dot', '#6fd3f2', '#d8f7ff'], ['ビーチボール', 150, 'beach', '#ff5d6e', '#ffffff', '#3f9bf0'],
     ['サッカーボール', 150, 'soccer', '#ffffff', '#2a2d35'], ['バスケット', 180, 'basket', '#f0803a', '#5a2a12'], ['てんとう虫', 180, 'dot', '#f0412f', '#2a2024'], ['ひよこ', 220, 'chick', '#ffd83a', '#ff9427'], ['ぺんぎん', 220, 'penguin', '#33466f', '#ffffff', '#ffa62e'], ['かえる', 260, 'half', '#e9f7c8', '#67bd4a'],
-    ['こぶた', 260, 'pig', '#ffb3c4', '#f2839c'], ['ゆきだま', 300, 'dot', '#eaf5ff', '#ffffff'], ['マグマ', 400, 'magma', '#4a2220', '#ff7a1f', '#ffd23f'], ['よぞら', 500, 'star', '#26306e', '#ffe05a'], ['ちきゅう', 600, 'earth', '#2f8fe0', '#4fb457', '#ffffff'], ['きんのたま', 900, 'star', '#f5bd2a', '#fff3b0'], ['にじ', 1200, 'rainbow', '#ffffff', '#ffffff']];
+    ['こぶた', 260, 'pig', '#ffb3c4', '#f2839c'], ['ゆきだま', 300, 'dot', '#eaf5ff', '#ffffff'], ['マグマ', 400, 'magma', '#4a2220', '#ff7a1f', '#ffd23f'], ['よぞら', 500, 'star', '#26306e', '#ffe05a'], ['ちきゅう', 600, 'earth', '#2f8fe0', '#4fb457', '#ffffff'], ['きんのたま', 900, 'star', '#f5bd2a', '#fff3b0'], ['にじ', 1200, 'rainbow', '#ffffff', '#ffffff'],
+    // ここから下は顔のない玉。保存は番号なので、足すときは最後に
+    ['あか', 0, 'plain', '#f0374a'], ['オレンジ', 0, 'plain', '#ff8a26'], ['きいろ', 0, 'plain', '#ffd21f'], ['きみどり', 0, 'plain', '#a3dd3a'],
+    ['みどり', 0, 'plain', '#2fae5a'], ['みずいろ', 0, 'plain', '#5ccdf2'], ['あお', 0, 'plain', '#2f78e8'], ['むらさき', 0, 'plain', '#8a4fdc'],
+    ['ピンク', 0, 'plain', '#ff7eb3'], ['しろ', 0, 'plain', '#f7f7fb'], ['グレー', 0, 'plain', '#8d95a6'], ['くろ', 0, 'plain', '#2b2b36'],
+    ['ゆうやけ', 60, 'grad', '#ff4f6d', '#ff9a3d', '#ffe06a'], ['うみ', 60, 'grad', '#1f5fd0', '#27b3e0', '#a5f5e2'], ['オーロラ', 60, 'grad', '#3be08f', '#3fa7f0', '#a04fe8'], ['わかば', 60, 'grad', '#fff06a', '#8fdc4a', '#1f9a5a'],
+    ['いちごミルク', 60, 'grad', '#fff4f2', '#ffb0c4', '#f0476a'], ['よあけ', 60, 'grad', '#2b2f7a', '#c0569a', '#ffb56a'], ['ぶどうソーダ', 60, 'grad', '#7a35c8', '#a77af0', '#8fe6ff'], ['トロピカル', 60, 'grad', '#ff5fa8', '#ff9a4a', '#3fd6c0'],
+    ['あかしろ', 80, 'stripe', '#f0374a', '#ffffff'], ['あおしろ', 80, 'stripe', '#2f78e8', '#ffffff'], ['みつばち', 80, 'stripe', '#ffd21f', '#2f2a2a'], ['ミントチョコ', 80, 'twist', '#8fe6c8', '#6a3d2a'],
+    ['キャンディ', 80, 'twist', '#ff6fa5', '#ffffff'], ['レモンライム', 80, 'twist', '#ffe83f', '#5fc23a'], ['パステル', 80, 'stripe', '#ffb3cf', '#fff0a8', '#aee9d1', '#b9d0ff'], ['にじしま', 80, 'twist', '#ff4f5e', '#ff9a2e', '#ffe03f', '#4fc95f', '#3f9bf0', '#9a5fe0'],
+    ['みずたま', 100, 'dots', '#ff6f8f', '#ffffff'], ['よるのみずたま', 100, 'dots', '#2f3a86', '#ffe05a'], ['チェック', 100, 'check', '#3fa7f0', '#ffffff'], ['マーブル', 100, 'marble', '#ff8fc0', '#8fd8ff', '#fff3a8']];
+  const SKIN_GROUPS = [['ふつうの色', ['plain']], ['グラデーション', ['grad']], ['しましま', ['stripe', 'twist']], ['もよう', ['dots', 'check', 'marble']], ['かおつき', null]], NOFACE = ['plain', 'grad', 'stripe', 'twist', 'dots', 'check', 'marble'];
+  const owned = (i) => !!save.have[i] || !SKINS[i][1];
+  const inksOf = (i) => { const [, , p, ...c] = SKINS[i]; return p === 'rainbow' ? ['#ff4f5e', '#ff9a2e', '#ffd21f', '#4fc95f', '#3f9bf0', '#9a5fe0'] : NOFACE.includes(p) && p !== 'dots' ? c : [c[0]]; };
   // 横長の絵（球にはる）。正面は左から4分の1の所。正面だけ使えば、丸いアイコンにもなる
   function paintSkin(g, W2, i) {
     const [, , p, a, b, c] = SKINS[i], H2 = W2 / 2, u = W2 / 256, r = E.rng(i * 31 + 5), o = (x, y, rx, ry, col) => { g.fillStyle = col; for (const q of [0, 256, -256]) { g.beginPath(); g.ellipse((x + q) * u, y * u, rx * u, (ry || rx) * u, 0, 0, TAU); g.fill(); } };
     g.fillStyle = a; g.fillRect(0, 0, W2, H2);
+    if (NOFACE.includes(p)) {
+      const cs = SKINS[i].slice(3), n = cs.length;
+      if (p === 'grad') { const q = g.createLinearGradient(0, 14 * u, 0, 114 * u); cs.forEach((k, z) => q.addColorStop(z / (n - 1), k)); g.fillStyle = q; g.fillRect(0, 0, W2, H2); }
+      else if (p === 'stripe') { const m = n === 2 ? 9 : 8; for (let z = 0; z < m; z++) { g.fillStyle = cs[z % n]; g.fillRect(0, z * H2 / m, W2, H2 / m + 1); } }
+      else if (p === 'twist') { const m = n === 6 ? 12 : 10, w = W2 / m; for (let z = -m; z < m; z++) { g.fillStyle = cs[(z + m * n) % n]; g.beginPath(); g.moveTo(z * w, 0); g.lineTo((z + 1) * w + 1, 0); g.lineTo((z + 1) * w + 1 + W2 / 2, H2); g.lineTo(z * w + W2 / 2, H2); g.fill(); } }
+      else if (p === 'dots') for (const [y, m, s] of [[24, 8, 0], [48, 10, 0.5], [74, 10, 0], [100, 8, 0.5]]) for (let z = 0; z < m; z++) o((z + s) * 256 / m + 4, y, 7 / Math.sin(y / 128 * Math.PI), 7, b);
+      else if (p === 'check') { g.fillStyle = b; for (let y = 0; y < 8; y++) for (let x = 0; x < 16; x++) if ((x + y) % 2) g.fillRect(x * W2 / 16, y * H2 / 8, W2 / 16 + 0.5, H2 / 8 + 0.5); }
+      else if (p === 'marble') for (let z = 0; z < 11; z++) { g.strokeStyle = cs[1 + z % 2]; g.lineWidth = (5 + r() * 8) * u; const y = z * 12, f = r() * TAU, h = 5 + r() * 8; g.beginPath(); for (let x = 0; x <= 256; x += 4) g.lineTo(x * u, (y + Math.sin(x / 256 * TAU * 2 + f) * h + Math.sin(x / 256 * TAU * 5 + f * 2) * 4) * u); g.stroke(); }
+      return;
+    }
     const wave = (y, amp, n, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, 0); for (let x = 0; x <= 256; x += 4) g.lineTo(x * u, (y + Math.sin(x / 256 * TAU * n) * amp) * u); g.lineTo(W2, 0); g.fill(); };
     if (p === 'berry') { for (let y = 36; y < 118; y += 16) for (let x = (y / 16 & 1) * 11; x < 256; x += 22) o(x, y, 2, 3.4, b); wave(19, 7, 8, c); }
     else if (p === 'fruit') { for (let q = 0; q < 26; q++) o(r() * 256, 20 + r() * 90, 2.4, 2.4, b); wave(11, 4, 6, c); }
@@ -128,11 +150,11 @@
     const g = new T.Group(), b = new T.Mesh(geos.bub || (geos.bub = new T.SphereGeometry(0.32, 18, 14)), matOf('#ffffff', { transparent: true, opacity: 0.4, depthWrite: false })); g.add(b);
     const s = new T.Mesh(t === 'shield' ? geos.shi || (geos.shi = new T.OctahedronGeometry(0.2)) : geos.fir || (geos.fir = new T.ConeGeometry(0.15, 0.36, 10)), t === 'shield' ? matOf('#3fb8ff', { emissive: '#0a4a80' }) : matOf('#ff6a1f', { emissive: '#a02a00' })); g.add(s); return g;
   }
-  function dropView(i) { const v = views.get(i); if (!v) return; tower.remove(v.g); v.g.traverse((m) => { if (m.userData && m.userData.gate && m.children[0]) m.children[0].geometry.dispose(); }); views.delete(i); stains = stains.filter((q) => q.i !== i); }
+  function dropView(i) { const v = views.get(i); if (!v) return; tower.remove(v.g); v.g.traverse((m) => { if (m.userData && m.userData.gate && m.children[0]) m.children[0].geometry.dispose(); }); views.delete(i); wipe(i); }
   function shatter(f) {
     const v = views.get(f.i); if (!v) return;
     if (!calm) for (const m of v.parts) { const a = (m.userData.a || 0) * SLOT + (m.userData.w || 1) * SLOT / 2 + v.g.rotation.y; const h = new T.Group(); h.position.copy(v.g.position); h.rotation.y = v.g.rotation.y; h.add(m); tower.add(h); debris.push({ h, m, t: 0, vx: Math.sin(a) * 5, vz: Math.cos(a) * 5, vy: 3 + Math.random() * 3, r: (Math.random() - 0.5) * 7 }); }
-    tower.remove(v.g); views.delete(f.i); stains = stains.filter((q) => q.i !== f.i);
+    tower.remove(v.g); views.delete(f.i); wipe(f.i);
   }
   function boot3() {
     R3 = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'low-power' });
@@ -248,8 +270,30 @@
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const say = (s, y, k, c) => { pops.push({ s, y, k: k || 1, c, t: 0, j: (Math.random() - 0.5) * 60 }); if (pops.length > 10) pops.shift(); };
   function chips(n, col) { const [x, y] = proj(0, st.y, ORB); for (let i = 0; i < (calm ? 4 : n); i++) { const a = Math.random() * TAU, v = 60 + Math.random() * 200; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, t: 0, max: 0.4 + Math.random() * 0.3, c: Array.isArray(col) ? col[i % col.length] : col, r: Math.random() * 6 }); } if (parts.length > 140) parts.splice(0, parts.length - 140); }
+  // 玉がはねた所に、べちゃっとついたインク。毎回ちがう形を作り、床のはしからはみ出さないように切る
+  function splat(f, th) {
+    let lo = -Math.PI, hi = Math.PI; const S = f.slots, at = E.mod(th, TAU), i0 = Math.floor(at / SLOT) % N, gap = (i) => S[E.mod(i, N)] === E.GAPS, R = Math.random; if (gap(i0)) return null;
+    for (let k = 1; k < N / 2; k++) if (gap(i0 + k)) { hi = (i0 + k) * SLOT - at - 0.012; break; } for (let k = 1; k < N / 2; k++) if (gap(i0 - k)) { lo = (i0 - k + 1) * SLOT - at + 0.012; break; }
+    const inks = inksOf(save.skin), c = new T.Color(inks[Math.floor(R() * inks.length)]), fl = new T.Color(floorColor(f.i)), d = Math.abs(c.r - fl.r) + Math.abs(c.g - fl.g) + Math.abs(c.b - fl.b); if (d < 0.45) c.multiplyScalar(0.62);
+    const lit = c.clone().lerp(new T.Color('#ffffff'), 0.4), pos = [], nor = [], col = [], cx = Math.sin(at) * ORB, cz = Math.cos(at) * ORB;
+    // 点を床の中におさめる（角度と、内がわ・外がわの半径）
+    const fit = (x, z) => { const X = cx + x, Z = cz + z, a = Math.max(lo, Math.min(hi, E.adiff(Math.atan2(X, Z), at))), r = Math.max(R0 + 0.03, Math.min(R1 - 0.02, Math.hypot(X, Z))); return [Math.sin(at + a) * r - cx, Math.cos(at + a) * r - cz]; };
+    const fan = (x, z, rs, turn, y, k) => { const n = rs.length, m = fit(x, z), pt = rs.map((r, i) => fit(x + Math.sin(turn + i / n * TAU) * r, z + Math.cos(turn + i / n * TAU) * r)); for (let i = 0; i < n; i++) for (const q of [m, pt[i], pt[(i + 1) % n]]) { pos.push(q[0], y, q[1]); nor.push(0, 1, 0); col.push(k.r, k.g, k.b); } };
+    // まん中のかたまり：なみうつふちに、とびちった細い足をはやす
+    const n = 72, z0 = 0.3 + R() * 0.07, p1 = R() * TAU, p2 = R() * TAU, legs = Array.from({ length: 7 + Math.floor(R() * 4) }, (_, i, q) => [(i + R() * 0.7) / 9 * TAU, 0.1 + R() * R() * 0.42, 0.075 + R() * 0.06]), turn = R() * TAU;
+    fan(0, 0, Array.from({ length: n }, (_, i) => { const a = i / n * TAU; let r = z0 * (1 + 0.1 * Math.sin(a * 3 + p1) + 0.07 * Math.sin(a * 5 + p2)); for (const [b, l, w] of legs) { const x = E.adiff(a, b) / w; r += l * Math.exp(-x * x); } return r; }), turn, 0, c);
+    // 足の先のしずくと、はなれてとんだ小さなしずく
+    const drop = (a, r, s) => fan(Math.sin(a) * r, Math.cos(a) * r, Array.from({ length: 10 }, (_, i) => s * (1 + 0.45 * Math.max(0, Math.cos(i / 10 * TAU)) ** 2)), a, 0, c);
+    for (const [b, l] of legs) if (l > 0.16) drop(turn + b, z0 + l * 0.86, 0.05 + R() * 0.035); for (let i = 0; i < 6; i++) drop(R() * TAU, 0.52 + R() * 0.36, 0.022 + R() * 0.045);
+    fan(-0.1, -0.1, Array.from({ length: 12 }, (_, i) => 0.05 + 0.045 * Math.abs(Math.cos(i / 12 * TAU))), 0.8, 0.002, lit);
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); return { g, x: cx, z: cz, c: '#' + c.getHexString() };
+  }
+  let stainN = 0;
+  function wipe(i) { stains = stains.filter((q) => { if (q.i !== i) return true; q.m.geometry.dispose(); return false; }); }
   function stain(e) {
-    const f = st.floors[e.i]; if (!f || f.broken || f.boss) return; const v = views.get(e.i); if (!v) return; const m = new T.Mesh(geos.stain || (geos.stain = new T.CircleGeometry(0.3, 16).rotateX(-Math.PI / 2)), matOf(SKINS[save.skin][3], { transparent: true, opacity: 0.55, depthWrite: false })); m.position.set(...P(e.th - f.off, ORB + (Math.random() - 0.5) * 0.1, 0.012 + stains.length * 0.0004)); m.scale.setScalar(0.8 + Math.random() * 0.5); v.g.add(m); stains.push({ i: e.i, m }); if (stains.length > 18) { const o = stains.shift(); if (o.m.parent) o.m.parent.remove(o.m); }
+    const f = st.floors[e.i]; if (!f || f.broken || f.boss) return; const v = views.get(e.i), s = v && splat(f, e.th - f.off); if (!s) return;
+    const m = new T.Mesh(s.g, matOf('#ffffff', { vertexColors: true, side: T.DoubleSide, transparent: true, opacity: 0.94, depthWrite: false })); m.position.set(s.x, 0.012 + (stainN = (stainN + 1) % 24) * 0.0006, s.z); m.renderOrder = stainN; if (!calm) m.scale.setScalar(0.35); v.g.add(m); stains.push({ i: e.i, m, t: 0 });
+    if (stains.length > 20) { const o = stains.shift(); if (o.m.parent) o.m.parent.remove(o.m); o.m.geometry.dispose(); } chips(5, s.c);
   }
   const WHY = { spike: 'とげにあたりました', zap: 'ビリビリしました', roll: 'うににさわりました', chase: 'おばけにつかまりました' };
   function onEvents(ev) {
@@ -273,7 +317,7 @@
   // ---------- 毎フレーム ----------
   let last = performance.now(), slow = 0, seen = 0, saveT = 0;
   function update(dt) {
-    clock += dt; shake = Math.max(0, shake - dt * 1.6); squash = Math.max(0, squash - dt * 6.5);
+    clock += dt; shake = Math.max(0, shake - dt * 1.6); squash = Math.max(0, squash - dt * 6.5); for (const q of stains) if (q.t < 1 && !calm) { q.t = Math.min(1, q.t + dt * 9); q.m.scale.setScalar(0.35 + 0.65 * (1 - (1 - q.t) ** 2)); }
     for (let i = pops.length - 1; i >= 0; i--) if ((pops[i].t += dt) > 0.9) pops.splice(i, 1);
     for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t += dt; p.vy += 520 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.t > p.max) parts.splice(i, 1); }
     if (st.status === 'clear') { if (st.vy > -30) { st.vy -= 27 * dt; st.y += st.vy * dt; const f = st.floors[st.floors.length - 1], y = f.broken ? f.y - 4 : f.y + BR; if (st.y < y) { st.y = y; st.vy = f.broken ? 0 : 5.5; } } return; }
@@ -367,13 +411,13 @@
 
   let menuFirst = true;
   function showMenu(first) {
-    menuFirst = first; const cur = st.mode, lg = cur === 'level' ? st : save.games.level, lvN = lg ? lg.level : save.level, sp = E.spec(lvN), on = st.i > 0, go = first ? 'つづきをあそぶ' : 'もどる', can = SKINS.some((s, i) => !save.have[i] && s[1] <= save.coin);
+    menuFirst = first; const cur = st.mode, lg = cur === 'level' ? st : save.games.level, lvN = lg ? lg.level : save.level, sp = E.spec(lvN), on = st.i > 0, go = first ? 'つづきをあそぶ' : 'もどる', can = SKINS.some((s, i) => !owned(i) && s[1] <= save.coin);
     dialog(`
       ${art()}
       <h2>くるくるタワー</h2>
       <p class="sub">塔を回して、玉をいちばん下まで落とそう</p>
       <div class="btns">
-        <button type="button" class="${cur === 'level' ? 'main' : ''}" data-a="level">ステージ ${lvN}　${cur === 'level' && on ? go : 'あそぶ'}<small>${wName(sp)}・${E.KINDS[sp.kind]}</small></button>
+        <button type="button" class="${cur === 'level' ? 'main' : ''}" data-a="level">ステージ ${lvN}　${cur === 'level' && on ? go : 'あそぶ'}<small>${wName(sp)}・${E.KINDS[sp.kind]}<br>ステージはどこまでも続きます</small></button>
         <button type="button" class="${cur === 'endless' ? 'main' : ''}" data-a="endless">どこまでも　${cur === 'endless' && on ? go : save.games.endless ? 'つづきから' : 'あそぶ'}<small>${save.endless.plays ? 'さいこう ' + save.endless.best + '階' : '終わりのない塔。25階ごとに景色が変わる'}</small></button>
         <div class="row two"><button type="button" data-a="worlds">ワールドをえらぶ<small>星 ${fmtN(totalStars())}</small></button><button type="button" data-a="skins">玉のきせかえ<small>コイン ${fmtN(save.coin)}${can ? '・買えます' : ''}</small></button><button type="button" data-a="gims">しかけ図鑑</button><button type="button" data-a="help">あそびかた</button></div>
         <p class="pace" id="paceL">塔の回る速さ</p>
@@ -396,7 +440,7 @@
       </ul>
       <h3>塔のしゅるい</h3>
       <table><tr><td>5番</td><td>おばけが上から来る</td></tr><tr><td>7番</td><td>とげのない、コインの塔</td></tr><tr><td>8番</td><td>ほのおの玉で、床をこわして進む</td></tr><tr><td>10番</td><td>金色の床でボスをこうげき</td></tr></table>
-      <p class="sub">ワールドは8つ。クリアすると、しかけがまざった2しゅうめに進みます。</p>
+      <p class="sub">景色は8つ。ステージはどこまでも続き、81からは、しかけがまざった2しゅうめになります。</p>
       <div class="btns"><button type="button" class="main" data-a="back">もどる</button></div>`, { back: () => showMenu(menuFirst) });
   }
   function showGims() { dialog(`<h2>しかけ図鑑</h2><div class="gims">${E.GIMMICKS.map(([k, n, d]) => (save.told[k] ? `<div><span data-gim="${k}:64"></span><p><b>${n}</b>${d}</p></div>` : `<div class="locked"><span class="q">？</span><p><b>？</b>先のワールドで出てきます</p></div>`)).join('')}</div>
@@ -404,13 +448,13 @@
       <div class="btns"><button type="button" class="main" data-a="back">もどる</button></div>`, { back: () => showMenu(menuFirst) }); }
   function showSkins() {
     dialog(`<h2>玉のきせかえ</h2>${coinHtml()}
-      <div class="menu">${SKINS.map((k, i) => (save.have[i] ? `<button type="button" data-a="use" data-i="${i}" class="pickb ${save.skin === i ? 'cur' : ''}" aria-pressed="${save.skin === i}"><span data-ball="${i}:56"></span><b>${k[0]}</b><small>${save.skin === i ? '使っています' : 'もっています'}</small></button>` : `<button type="button" data-a="buy" data-i="${i}" class="pickb" ${save.coin < k[1] ? 'disabled' : ''}><span data-ball="${i}:56"></span><b>${k[0]}</b><small>${fmtN(k[1])}コイン</small></button>`)).join('')}</div>
+      ${SKIN_GROUPS.map(([t, ps]) => `<h3>${t}</h3><div class="menu">${SKINS.map((k, i) => (ps ? !ps.includes(k[2]) : NOFACE.includes(k[2])) ? '' : (owned(i) ? `<button type="button" data-a="use" data-i="${i}" class="pickb ${save.skin === i ? 'cur' : ''}" aria-pressed="${save.skin === i}"><span data-ball="${i}:56"></span><b>${k[0]}</b><small>${save.skin === i ? '使っています' : 'もっています'}</small></button>` : `<button type="button" data-a="buy" data-i="${i}" class="pickb" ${save.coin < k[1] ? 'disabled' : ''}><span data-ball="${i}:56"></span><b>${k[0]}</b><small>${fmtN(k[1])}コイン</small></button>`)).join('')}</div>`).join('')}
       <div class="btns"><button type="button" class="main" data-a="back">もどる</button></div>`,
-    { back: () => showMenu(menuFirst), use: (b) => { save.skin = +b.dataset.i; if (R3) skinBall(); snd('tool'); persist(); const y = card.scrollTop; showSkins(); card.scrollTop = y; }, buy: (b) => { const i = +b.dataset.i; if (save.have[i] || save.coin < SKINS[i][1]) return; save.coin -= SKINS[i][1]; save.have[i] = 1; save.skin = i; if (R3) skinBall(); snd('star'); persist(); const y = card.scrollTop; showSkins(); card.scrollTop = y; } });
+    { back: () => showMenu(menuFirst), use: (b) => { save.skin = +b.dataset.i; if (R3) skinBall(); snd('tool'); persist(); const y = card.scrollTop; showSkins(); card.scrollTop = y; }, buy: (b) => { const i = +b.dataset.i; if (owned(i) || save.coin < SKINS[i][1]) return; save.coin -= SKINS[i][1]; save.have[i] = 1; save.skin = i; if (R3) skinBall(); snd('star'); persist(); const y = card.scrollTop; showSkins(); card.scrollTop = y; } });
   }
   function showWorlds() {
-    const max = Math.floor((save.level - 1) / 10), n = Math.max(8, max + 2);
-    dialog(`<h2>ワールド</h2><p class="sub">星 ${fmtN(totalStars())}</p><div class="worlds">${Array.from({ length: n }, (_, w) => { const sp = E.spec(w * 10 + 1), lock = w > max, s = sum(Array.from({ length: 10 }, (_2, i) => save.stars[w * 10 + i + 1] || 0)); return `<button type="button" data-a="go" data-w="${w}" ${lock ? 'disabled' : ''}><span data-world="${sp.world}:104:70:${lock ? 1 : 0}"></span><b>${w + 1}　${wName(sp)}</b><small>${lock ? 'まだ行けません' : '★ ' + s + ' / 27'}</small></button>`; }).join('')}</div><div class="btns"><button type="button" class="main" data-a="back">もどる</button></div>`,
+    const max = Math.floor((save.level - 1) / 10), n = Math.max(12, max + 4);
+    dialog(`<h2>ワールド</h2><p class="sub">ステージはどこまでも続きます。81からは2しゅうめ。景色はもどっても、形は新しくなります。<br>星 ${fmtN(totalStars())}</p><div class="worlds">${Array.from({ length: n }, (_, w) => { const sp = E.spec(w * 10 + 1), lock = w > max, s = sum(Array.from({ length: 10 }, (_2, i) => save.stars[w * 10 + i + 1] || 0)); return `<button type="button" data-a="go" data-w="${w}" ${lock ? 'disabled' : ''}><span data-world="${sp.world}:104:70:${lock ? 1 : 0}"></span><b>${w + 1}　${sp.name}${sp.lap ? `<br>${sp.lap + 1}しゅうめ` : ''}</b><small>${lock ? 'まだ行けません' : '★ ' + s + ' / 27'}</small></button>`; }).join('')}</div><p class="sub">このあとも、ずっと続きます</p><div class="btns"><button type="button" class="main" data-a="back">もどる</button></div>`,
       { back: () => showMenu(menuFirst), go: (b) => showPick(+b.dataset.w) });
   }
   function showPick(w) {
