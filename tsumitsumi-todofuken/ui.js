@@ -45,7 +45,7 @@
   let W = 0, H = 0, dpr = 1, S = 40, camX = 0, camY = E.SEA - 1, camYT = camY, shooting = false;
   function layout() {
     const r = $('table').getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 3);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);   // 細かさは2倍まで（それ以上は見分けがつかず、発熱のもとになる）
     W = r.width; H = r.height;
     drawnAt = 0; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     S = St = scaleFor(BASE_W);

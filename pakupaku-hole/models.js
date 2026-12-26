@@ -17,7 +17,7 @@
   // 三角の屋根（棟は x の向き）
   function roof(w, h, d, c, y, z) { const s = new T.Shape(); s.moveTo(-d / 2, 0); s.lineTo(0, h); s.lineTo(d / 2, 0); s.lineTo(-d / 2, 0); add(new T.ExtrudeGeometry(s, { depth: w, bevelEnabled: false }), c, [-w / 2, y, z || 0], [0, Math.PI / 2, 0]); }
   const wheels = (x, z, r, w, n) => { for (const sx of [-1, 1]) for (let i = 0; i < (n || 2); i++) { const q = -z + i * (2 * z) / ((n || 2) - 1); add(new T.CylinderGeometry(r, r, w, 12), '#2a2d35', [sx * x, r, q], [0, 0, Math.PI / 2]); add(new T.CylinderGeometry(r * 0.5, r * 0.5, w + 0.03, 8), '#cfd5de', [sx * x, r, q], [0, 0, Math.PI / 2]); } };
-  const GL = '#8fd6f5', WD = '#a56f42', WT = '#fff8ec', GR = '#4caf55';
+  const GL = '#8fd6f5', WD = '#a56f42', WT = '#fff8ec';
   const M = {
     cone() { box(0.62, 0.08, 0.62, '#e2571f'); cone(0.24, 0.8, '#ff7a33', 0, 0.06); cyl(0.125, 0.17, 0.16, '#fff', 0, 0.34); },
     flower() { cyl(0.035, 0.035, 0.45, '#3f9a48', 0, 0, 0, 6); for (let i = 0; i < 5; i++) ball(0.13, '*', Math.cos(i * TAU / 5) * 0.17, 0.52, Math.sin(i * TAU / 5) * 0.17, [1, 0.6, 1], 8); ball(0.11, '#ffd84a', 0, 0.56, 0, null, 8); ball(0.13, '#5cc063', 0.14, 0.13, 0, [1.3, 0.3, 0.7], 8); },

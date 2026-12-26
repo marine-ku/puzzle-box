@@ -16,7 +16,7 @@
   const $ = (id) => document.getElementById(id);
   const KEY = 'warawara-piyo-v1';
   const TAU = Math.PI * 2;
-  const { SKINS, THEMES, DECO, rr, oval, tri, chick, crow, boss, friend, sprite, chickSp, crowSp, bossSp, friendSp, thing } = window.Art;
+  const { SKINS, THEMES, DECO, rr, oval, tri, chick, boss, friend, sprite, chickSp, crowSp, bossSp, friendSp, thing } = window.Art;
   const UP = { start: { max: 40, cost: (n) => 40 + 30 * n + 2 * n * n }, income: { max: 30, cost: (n) => 50 + 40 * n + 3 * n * n } };
   // なかま：ほしを集めると会える。1羽だけ、いっしょに走れる
   const LEADS = [
@@ -101,7 +101,8 @@
   const SZ = 1.15, SH = 0.6;        // 階段の1段の奥ゆきと高さ
   function layout() {
     const r = $('stage').getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 2.5); W = r.width; H = r.height;
+    // 細かさは2倍まで（それ以上は見分けがつかず、発熱のもとになる）
+    dpr = Math.min(window.devicePixelRatio || 1, 2); W = r.width; H = r.height;
     drawnAt = 0; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     F = Math.min(W * 0.98, H * 0.72); HOR = H * 0.13;
     CH = (H * 0.68 - HOR) * CD / F;

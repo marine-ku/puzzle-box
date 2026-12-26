@@ -5,7 +5,7 @@
 // 確かめること
 //   - トップページのアイコンの行き先に、ゲームのフォルダ（index.html）があるか
 //   - せつめいのページ（guide/）に、どのゲームもあるか。写真が読めるか
-//   - メニューを開いている間に、画面を描きすぎていないか（スマホの電池と発熱）
+//   - メニューを開いている間に、画面を描きすぎていないか。画面の細かさが2倍までか（スマホの電池と発熱。3倍のスマホのつもりで開く）
 //   - 各ゲームの index.html が ../firebase-config.js・../cloud.js・../site-nav.js を読み込んでいるか
 //   - 画面の上に、トップページへ戻るバーが出ているか
 //   - ページを開いたときにエラーが出ないか
@@ -55,7 +55,7 @@ const server = http.createServer((req, res) => {
   } catch (e) { problems.push('manifest.webmanifest が読めません: ' + e.message); }
 
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 });
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
   // 外のサイト（フォントなど）には取りに行かない
   await page.route((url) => !url.href.startsWith(base), (r) => r.abort());
@@ -100,6 +100,8 @@ const server = http.createServer((req, res) => {
     await page.waitForTimeout(1000);
     const rate = await page.evaluate((n) => window.__draws - n, n0);
     if (rate > 25) problems.push(`${g} が、メニューの間も1秒に ${rate} 回描いています（CLAUDE.md の「描く回数」を見てください）`);
+    const fine = await page.evaluate(() => Math.max(0, ...[...document.querySelectorAll('canvas')].filter((c) => c.clientWidth > 250).map((c) => c.width / c.clientWidth)));
+    if (fine > 2.1) problems.push(`${g} の画面の細かさが ${fine.toFixed(1)} 倍です。2倍までにしてください（CLAUDE.md の「細かさ」を見てください）`);
     const opens = await page.evaluate(() => window.__opens || []);
     if (errs.length) problems.push(`${g} でエラー: ` + errs.join(' / '));
     const nav = await page.evaluate(() => { const a = document.querySelector('.site-nav a'), app = document.getElementById('app'); return { home: a && a.getAttribute('href'), fits: !app || Math.round(app.getBoundingClientRect().bottom) <= innerHeight }; });

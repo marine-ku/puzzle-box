@@ -3,12 +3,14 @@
   'use strict';
   let restT = 0;   // 音がしばらく鳴らないときは、音の装置を休ませる
   // ---------- 描き直す回数（スマホの電池と発熱をおさえる） ----------
-  // 計算（update）は毎回行い、描くのは、動いている間は1秒に約60回、待っているときは約20回、メニューの間は約10回にする
-  let touchedAt = 0, drawnAt = 0;
+  // 計算（update）は毎回行い、描くのは、動いている間は1秒に約60回、待っているときは約20回、メニューの間は約1回にする
+  let touchedAt = 0, movedAt = 0, drawnAt = 0;
   for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'keydown', 'wheel', 'resize']) addEventListener(t, () => { touchedAt = performance.now(); }, { capture: true, passive: true });
   const inMotion = () => press.size || fx.length || parts.length || ghosts.length;
   function due(now) {
-    const quiet = performance.now() - touchedAt, gap = !sheet.hidden ? 95 : quiet < 500 || inMotion() ? 10 : 45;
+    const t = performance.now(), quiet = t - touchedAt, moving = inMotion(); if (moving) movedAt = t;
+    // メニューの間はお店が止まっていて絵が変わらないので、念のための1秒に1回だけにする
+    const gap = !sheet.hidden ? (quiet > 1500 && t - movedAt > 1500 ? 1000 : 95) : quiet < 500 || moving ? 10 : 45;
     if (now - drawnAt < gap) return false;
     drawnAt = now; return true;
   }
@@ -54,7 +56,8 @@
   let W = 0, H = 0, dpr = 1, under = null, zones = [], G = {};
   function layout() {
     const r = $('table').getBoundingClientRect(); if (!r.width || !r.height) return;
-    dpr = Math.min(window.devicePixelRatio || 1, 3); W = r.width; H = r.height; drawnAt = 0; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    // 細かさは2倍まで（それ以上は見分けがつかず、発熱のもとになる）
+    dpr = Math.min(window.devicePixelRatio || 1, 2); W = r.width; H = r.height; drawnAt = 0; kept.clear(); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     if (st) paintRoom();
   }
   const shelf = () => E.ITEMS.filter((q) => q[2] <= st.level).map((q) => q[0]);
@@ -71,6 +74,17 @@
   const zone = (k, i) => zones.find((z) => z.k === k && (k === 'raw' ? z.v === i : z.i === i));
   const mid = (z) => [z.x + z.w / 2, z.y + z.h * (z.k === 'seat' ? 0.6 : z.k === 'raw' ? 0.5 : 0.52)];
 
+  // ---------- とっておく絵（材料とケーキは部品が多いので、1回描いたら使い回す） ----------
+  const kept = new Map();
+  function stamp(g, key, x, y, up, down, side, paint) {
+    let c = kept.get(key);
+    if (c) kept.delete(key); else { c = document.createElement('canvas'); c.width = Math.ceil(side * 2 * dpr); c.height = Math.ceil((up + down) * dpr); const q = c.getContext('2d'); q.scale(dpr, dpr); paint(q, side, up); }
+    kept.set(key, c); if (kept.size > 120) kept.delete(kept.keys().next().value);   // 長く使っていないものから捨てる
+    g.drawImage(c, Math.round((x - side) * dpr) / dpr, Math.round((y - up) * dpr) / dpr, c.width / dpr, c.height / dpr);
+  }
+  const picS = (g, k, x, y, s, done) => stamp(g, k + '/' + s.toFixed(1) + (done ? '/1' : ''), x, y, s * 0.8, s * 0.8, s * 0.8, (q, a, b) => pic(q, k, a, b, s, done));
+  const cakeS = (g, c, x, y, w, plate) => stamp(g, [c.b, c.c, c.t, w.toFixed(1), plate].join('/'), x, y, w * 1.35, w * 0.45, w * 0.85, (q, a, b) => A.cake(q, c, a, b, w, plate));
+
   // ---------- 動かない絵（お店の中。1回だけ描いておく） ----------
   const SCENE = {
     town: (g, R, y) => { for (let i = 0; i < 7; i++) { const w = W / 6, x = i * w - w * 0.4, h = y * (0.3 + R() * 0.22), c = ['#ffd9b0', '#ffc3b8', '#cfe3f5', '#fbe6a8'][i % 4]; rr(g, x, y - h, w * 0.92, h + 4, 3, c); poly(g, [[x - 3, y - h], [x + w * 0.46, y - h - y * 0.14], [x + w * 0.95, y - h]], ['#d9735e', '#6f9cc9', '#b98a5c'][i % 3]); for (const q of [0.24, 0.62]) rr(g, x + w * q * 0.92, y - h * 0.7, w * 0.16, h * 0.26, 2, '#fff8'); } },
@@ -84,7 +98,7 @@
   };
   function paintRoom() {
     place(); const T = THEMES[themeNo()], k = document.createElement('canvas'); k.width = cv.width; k.height = cv.height; const g = k.getContext('2d'); g.scale(dpr, dpr); under = k; const R = E.rng(themeNo() * 77 + 5);
-    const { y1, y2, y3, y4 } = G; g.fillStyle = T[1]; g.fillRect(0, 0, W, y1); const sk = g.createLinearGradient(0, 0, 0, y1); sk.addColorStop(0, T[1]); sk.addColorStop(1, T[2]); g.fillStyle = sk; g.fillRect(0, 0, W, y1); SCENE[T[3]](g, R, y1); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, 0, W, y1);
+    const { y1, y2, y3 } = G; g.fillStyle = T[1]; g.fillRect(0, 0, W, y1); const sk = g.createLinearGradient(0, 0, 0, y1); sk.addColorStop(0, T[1]); sk.addColorStop(1, T[2]); g.fillStyle = sk; g.fillRect(0, 0, W, y1); SCENE[T[3]](g, R, y1); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, 0, W, y1);
     // ひさし
     const n = Math.round(W / 26), aw = W / n, ah = Math.max(9, y1 * 0.075); for (let i = 0; i < n; i++) { const c = i % 2 ? T[5] : T[4]; g.fillStyle = c; g.fillRect(i * aw, 0, aw + 0.5, ah); g.beginPath(); g.arc((i + 0.5) * aw, ah, aw / 2, 0, Math.PI); g.fill(); } g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(0, ah - 2, W, 2);
     // キッチン
@@ -139,7 +153,7 @@
   const srcOf = (z) => (z.k === 'raw' ? { k: 'raw', v: z.v } : ['bowl', 'board', 'oven'].includes(z.k) && E.hold(st, z) ? { k: z.k, i: z.i } : null);
   const full = (z) => (z.k === 'bowl' ? st.bowls[z.i].in.length > 0 : z.k === 'board' ? st.boards[z.i] : z.k === 'oven' ? st.ovens[z.i] : z.k === 'stand' ? st.stands[z.i] : null);
   // 手に持っているものの絵
-  function drawHeld(g, h, x, y, s) { if (h.t === 'raw' || h.t === 'top') pic(g, h.v, x, y, s, h.t === 'top'); else if (h.t === 'base' && h.baked) A.sponge(g, h.v, x, y + s * 0.2, s * 1.1); else { const c = h.t === 'cream' ? A.CREAM[h.v] : A.BASE[h.v]; oval(g, x, y, s * 0.42, s * 0.34, c[1]); oval(g, x, y - s * 0.05, s * 0.38, s * 0.28, c[0]); } }
+  function drawHeld(g, h, x, y, s) { if (h.t === 'raw' || h.t === 'top') picS(g, h.v, x, y, s, h.t === 'top'); else if (h.t === 'base' && h.baked) A.sponge(g, h.v, x, y + s * 0.2, s * 1.1); else { const c = h.t === 'cream' ? A.CREAM[h.v] : A.BASE[h.v]; oval(g, x, y, s * 0.42, s * 0.34, c[1]); oval(g, x, y - s * 0.05, s * 0.38, s * 0.28, c[0]); } }
   function doMove(src, dst) {
     const h = E.hold(st, src), a = mid(zone(src.k, src.k === 'raw' ? src.v : src.i)), z = zone(dst.k, dst.i), b = mid(z); if (!E.move(st, src, dst)) return false;
     fx.push({ t: 0, max: 0.17, a, b, h: { ...h } }); snd('put'); bump(z); pend = null; persist(); return true;
@@ -246,7 +260,7 @@
     A.guest(g, s.o.who, cx, faceY(z), r, free ? 1 : k, false);
     const y0 = z.y + z.h * 0.42, h = by - y0, w = Math.min(z.w - 6, h * 1.15), x0 = cx - w / 2, on = s.o.id === sel;
     rr(g, x0 - (on ? 3 : 0), y0 - (on ? 3 : 0), w + (on ? 6 : 0), h + (on ? 6 : 3), 13, on ? '#ff6f8e' : 'rgba(90,50,30,.2)'); rr(g, x0, y0, w, h, 11, s.o.kind === 'vip' ? '#fff3c4' : s.o.kind === 'hurry' ? '#ffe4dd' : '#fff'); poly(g, [[cx - 7, y0 + 1], [cx, y0 - 7], [cx + 7, y0 + 1]], on ? '#ff6f8e' : '#fff');
-    const cw = Math.min(w * 0.66, h * 0.72); zoomed(g, cx, y0 + h * 0.5, grow(z), () => A.cake(g, { b: s.o.base, c: s.o.cream, t: s.o.tops }, cx, y0 + h * 0.71, cw, 0));
+    const cw = Math.min(w * 0.66, h * 0.72); zoomed(g, cx, y0 + h * 0.5, grow(z), () => cakeS(g, { b: s.o.base, c: s.o.cream, t: s.o.tops }, cx, y0 + h * 0.71, cw, 0));
     if (s.o.kind !== 'n') pill(g, s.o.kind === 'vip' ? 'おとくい' : 'いそぎ', cx, y0 + 5, Math.min(11, w / 7), s.o.kind === 'vip' ? '#e09a00' : '#e0453a', '#fff');
     if (!free) { const bw = w - 14; rr(g, x0 + 7, by - 11, bw, 6, 3, '#eadad2'); rr(g, x0 + 7, by - 11, Math.max(6, bw * k), 6, 3, k > 0.5 ? '#5cbf6a' : k > 0.25 ? '#f5a623' : '#e8413c'); }
     g.restore();
@@ -254,7 +268,7 @@
   function drawStand(g, z) {
     const c = st.stands[z.i], [cx] = mid(z), two = c && c.b.length > 1, w = Math.min(z.w * 0.62, z.h * (two ? 0.72 : 0.82)), y = z.y + z.h * 0.76, ok = c && E.wanted(st, z.i) >= 0;
     if (ok) { const q = calm ? 0.5 : 0.5 + Math.sin(clock * 6) * 0.2; oval(g, cx, y - w * 0.2, w * 0.85, w * 0.6, `rgba(255,226,100,${q})`); }
-    zoomed(g, cx, y, grow(z), () => { if (c) A.cake(g, c, cx, y, w, save.plate); else { A.plate(g, cx, y, w, save.plate); text(g, '飾り台', cx, y - 1, Math.min(12, w * 0.15), save.plate === 8 ? '#c9d2ff' : '#b99a8c'); } });
+    zoomed(g, cx, y, grow(z), () => { if (c) cakeS(g, c, cx, y, w, save.plate); else { A.plate(g, cx, y, w, save.plate); text(g, '飾り台', cx, y - 1, Math.min(12, w * 0.15), save.plate === 8 ? '#c9d2ff' : '#b99a8c'); } });
     if (ok) pill(g, 'わたす', cx, z.y + z.h - 11, 13, '#ff4f78', '#fff');
   }
   function drawOven(g, z) {
@@ -275,7 +289,7 @@
       oval(g, cx, bot, a * 0.55, e * 0.5, 'rgba(90,50,30,.16)'); g.beginPath(); g.moveTo(cx - a, y); g.bezierCurveTo(cx - a * 0.95, bot - 4, cx - a * 0.5, bot, cx, bot); g.bezierCurveTo(cx + a * 0.5, bot, cx + a * 0.95, bot - 4, cx + a, y); g.closePath(); g.fillStyle = z.i ? '#8fd0b0' : '#8cc4ee'; g.fill(); g.save(); g.clip(); g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(cx - a * 0.78, y, a * 0.16, bot - y); g.restore(); oval(g, cx, y, a, e, z.i ? '#c3ecd6' : '#c4e4fb'); oval(g, cx, y + e * 0.06, a * 0.9, e * 0.82, z.i ? '#6fb594' : '#6fa9d8');
       const mixed = b.p > 0 || b.r;
       if (mixed) { const f = b.in.find((q) => A.BASE[q]) || 'plain', c = b.in.includes('milk') ? A.CREAM[f] : A.BASE[f]; oval(g, cx, y + e * 0.14, a * 0.84, e * 0.72, c[1]); oval(g, cx, y + e * 0.06, a * 0.82, e * 0.66, c[0]); g.save(); g.translate(cx, y + e * 0.06); g.scale(1, e * 0.66 / (a * 0.82)); g.rotate(b.a || 0); g.strokeStyle = c[1]; g.lineWidth = a * 0.07; g.lineCap = 'round'; g.beginPath(); for (let i = 0; i <= 22; i++) { const t = i * 0.42, q = a * 0.66 * i / 22; g.lineTo(Math.cos(t) * q, Math.sin(t) * q); } g.stroke(); g.restore(); }
-      if (!mixed) { const n = b.in.length, s = Math.min(w * 0.44, 38); b.in.forEach((k, i) => pic(g, k, cx + (i - (n - 1) / 2) * s * 0.78, y - s * 0.12 + (n > 2 && i === 1 ? -s * 0.2 : 0), s)); }
+      if (!mixed) { const n = b.in.length, s = Math.min(w * 0.44, 38); b.in.forEach((k, i) => picS(g, k, cx + (i - (n - 1) / 2) * s * 0.78, y - s * 0.12 + (n > 2 && i === 1 ? -s * 0.2 : 0), s)); }
       if (b.r) { if (b.r.t === 'cream') { const c = A.CREAM[b.r.v]; for (const [dx, dy, q] of [[-0.3, 0, 0.26], [0.3, 0, 0.26], [0, -0.05, 0.34], [0, -0.32, 0.2]]) oval(g, cx + dx * a, y + dy * a * 0.8, q * a, q * a * 0.62, dy < -0.1 ? c[0] : c[1]); oval(g, cx, y - a * 0.1, a * 0.28, a * 0.15, c[0]); } }
       else if (mixed) { const t = b.a || 0, px = cx + Math.cos(t) * a * 0.45, py = y + Math.sin(t) * e * 0.4; line(g, [[px, py], [px + a * 0.36, py - a * 0.95]], '#c08a55', w * 0.07); for (const q of [-0.1, 0, 0.1]) line(g, [[px + a * 0.1, py - a * 0.26], [px + q * a, py]], '#e8edf2', w * 0.025); }
     });
@@ -286,8 +300,8 @@
     const b = st.boards[z.i], [cx] = mid(z), w = Math.min(z.w - 10, z.h * 1.25), h = w * 0.5, y = z.y + z.h * 0.6, s = Math.min(w * 0.52, 46);
     zoomed(g, cx, y, grow(z), () => {
       rr(g, cx - w / 2, y - h / 2 + 5, w, h, 9, '#b67c45'); rr(g, cx - w / 2, y - h / 2, w, h, 9, '#e8bd85'); for (const q of [0.3, 0.55, 0.78]) line(g, [[cx - w * 0.4, y - h / 2 + h * q], [cx + w * 0.34, y - h / 2 + h * q]], 'rgba(160,100,50,.2)', 1.5); oval(g, cx + w * 0.42, y - h * 0.3, 3.2, 3.2, '#b67c45');
-      if (b && b.p >= 1) for (const [dx, dy] of [[-0.26, 0.06], [0.24, 0.1], [0, -0.12]]) pic(g, b.k, cx + dx * w, y + dy * h - 2, s * 0.72, true);
-      else if (b) { pic(g, b.k, cx, y - 4, s); for (let i = 1; i <= 3; i++) if (b.p > i * 0.24) line(g, [[cx - s * 0.5 + s * i * 0.25, y - s * 0.46], [cx - s * 0.5 + s * i * 0.25, y + s * 0.3]], '#fffc', 2.4); }
+      if (b && b.p >= 1) for (const [dx, dy] of [[-0.26, 0.06], [0.24, 0.1], [0, -0.12]]) picS(g, b.k, cx + dx * w, y + dy * h - 2, s * 0.72, true);
+      else if (b) { picS(g, b.k, cx, y - 4, s); for (let i = 1; i <= 3; i++) if (b.p > i * 0.24) line(g, [[cx - s * 0.5 + s * i * 0.25, y - s * 0.46], [cx - s * 0.5 + s * i * 0.25, y + s * 0.3]], '#fffc', 2.4); }
       const kn = pop.get('knife' + z.i) || 0; if (!b || b.p < 1) { const kx = b ? cx - s * 0.5 + s * Math.min(0.9, b.p + 0.18) : cx + w * 0.16, ky = b ? y - s * (kn ? 0.2 : 0.62) : y - h * 0.1; g.save(); g.translate(kx, ky); if (!b) g.rotate(1.2); g.beginPath(); g.moveTo(-2, 0); g.lineTo(-2, -s * 0.62); g.lineTo(s * 0.2, -s * 0.62); g.quadraticCurveTo(s * 0.24, -s * 0.1, -2, 0); g.fillStyle = '#e6ecf2'; g.fill(); rr(g, -3, -s, s * 0.17, s * 0.42, 3, '#7a4a34'); g.restore(); }
     });
     if (b) pill(g, b.p >= 1 ? 'のせる' : '切る', cx, y + h / 2 + 3, Math.min(12.5, w * 0.15), '#fff', '#b2365e');
@@ -297,9 +311,9 @@
   function drawStrip(g) {
     const [y, h] = G.strip, i = curSeat(), s = Math.min(h * 0.76, 27), cy = y + h / 2; rr(g, 6, y + 1, W - 12, h - 3, 10, '#ffffffee'); if (i < 0) { text(g, st.next < 1 ? 'もうすぐお客さんが来ます' : 'つぎのお客さんを待っています', W / 2, cy, 13, '#a07468'); return; }
     const o = st.seats[i].o, gs = [...o.base.map((b) => ['#ffe7bd', ['flour', 'egg'].concat(b === 'plain' ? [] : b), 0]), ['#ffdfe8', ['milk'].concat(o.cream === 'plain' ? [] : o.cream), 0], ['#dff2d6', o.tops, 1]], n = gs.reduce((a, q) => a + q[1].length, 0), gap = 13, k = Math.min(s, (W - 34 - gap * gs.length) / n), tot = n * k + gap * (gs.length - 1) + 6 * gs.length; let x = (W - tot) / 2;
-    gs.forEach(([c, list, done], q) => { const w = list.length * k + 6; rr(g, x, cy - h * 0.38, w, h * 0.74, 8, c); list.forEach((v, j) => pic(g, v, x + 3 + (j + 0.5) * k, cy, k * 0.98, done && v !== 'choco')); x += w; if (q < gs.length - 1) poly(g, [[x + 4, cy - 5], [x + 10, cy], [x + 4, cy + 5]], '#d98a9c'); x += gap; });
+    gs.forEach(([c, list, done], q) => { const w = list.length * k + 6; rr(g, x, cy - h * 0.38, w, h * 0.74, 8, c); list.forEach((v, j) => picS(g, v, x + 3 + (j + 0.5) * k, cy, k * 0.98, done && v !== 'choco')); x += w; if (q < gs.length - 1) poly(g, [[x + 4, cy - 5], [x + 10, cy], [x + 4, cy + 5]], '#d98a9c'); x += gap; });
   }
-  function drawShelf(g) { const used = new Set(), i = curSeat(); if (i >= 0) { const o = st.seats[i].o; ['flour', 'egg', 'milk', ...o.base, o.cream, ...o.tops].forEach((k) => used.add(k)); } for (const z of zones) if (z.k === 'raw') { const [cx, cy] = mid(z), s = Math.min(z.w * 0.78, z.h * 0.8, 44); zoomed(g, cx, cy, grow(z), () => pic(g, z.v, cx, cy - 1, s)); } }
+  function drawShelf(g) { for (const z of zones) if (z.k === 'raw') { const [cx, cy] = mid(z), s = Math.min(z.w * 0.78, z.h * 0.8, 44); zoomed(g, cx, cy, grow(z), () => picS(g, z.v, cx, cy - 1, s)); } }
   const ring = (g, z, c, w) => { rr(g, z.x + 3, z.y + 3, z.w - 6, z.h - 6, 14); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
   // 手伝い：つぎに押す所
   const helping = () => save.help && (st.mode === 'level' ? st.level <= 3 : false);
@@ -314,9 +328,9 @@
     if (pend) ring(g, zone(pend.src.k, pend.src.k === 'raw' ? pend.src.v : pend.src.i), '#ffb02e', 4);
     if (binOn) for (const z of zones) if (['bowl', 'board', 'oven', 'stand'].includes(z.k) && full(z)) ring(g, z, `rgba(230,60,60,${blink})`, 4);
     if (kb) ring(g, kb, '#1f6fd0', 3.5);
-    if (helping() && playing() && !pend && !binOn && !carry.length) { const i = curSeat(), h = i >= 0 && E.guide(st, st.seats[i].o); if (h) { if (h.z) { const z = zone(h.z.k, h.z.k === 'raw' ? h.z.v : h.z.i), [x, y] = mid(z), d = calm ? 0 : Math.abs(Math.sin(clock * 4)) * 6; ring(g, z, `rgba(255,150,0,${blink})`, 4); poly(g, [[x - 9, z.y - 12 - d], [x + 9, z.y - 12 - d], [x, z.y + 1 - d]], '#ff8a00'); } const y = G.y2 - 4; g.font = font(14); const w = g.measureText(h.m).width + 26; rr(g, W / 2 - w / 2, y - 15, w, 30, 15, 'rgba(74,43,38,.9)'); text(g, h.m, W / 2, y + 0.5, 14, '#fff'); } }
-    for (const q of fx) { const k = q.t / q.max; if (q.m) { g.globalAlpha = Math.min(1, (1 - k) * 2.4); text(g, q.m, Math.max(62, Math.min(W - 62, q.x)), q.y - k * 34, 18, q.c, '#7a2f45'); g.globalAlpha = 1; } else { const x = q.a[0] + (q.b[0] - q.a[0]) * k, y = q.a[1] + (q.b[1] - q.a[1]) * k - Math.sin(k * Math.PI) * 26; if (q.cake) A.cake(g, q.cake, x, y, 58, save.plate); else drawHeld(g, q.h, x, y, 34); } }
-    for (const p of carry) { if (p.src.k === 'stand') { const c = st.stands[p.src.i]; if (c) A.cake(g, c, p.x, p.y - 10, 62, save.plate); } else drawHeld(g, p.carry, p.x, p.y - 22, 46); }
+    if (helping() && playing() && !pend && !binOn && !carry.length) { const i = curSeat(), h = i >= 0 && E.guide(st, st.seats[i].o); if (h) { if (h.z) { const z = zone(h.z.k, h.z.k === 'raw' ? h.z.v : h.z.i), [x] = mid(z), d = calm ? 0 : Math.abs(Math.sin(clock * 4)) * 6; ring(g, z, `rgba(255,150,0,${blink})`, 4); poly(g, [[x - 9, z.y - 12 - d], [x + 9, z.y - 12 - d], [x, z.y + 1 - d]], '#ff8a00'); } const y = G.y2 - 4; g.font = font(14); const w = g.measureText(h.m).width + 26; rr(g, W / 2 - w / 2, y - 15, w, 30, 15, 'rgba(74,43,38,.9)'); text(g, h.m, W / 2, y + 0.5, 14, '#fff'); } }
+    for (const q of fx) { const k = q.t / q.max; if (q.m) { g.globalAlpha = Math.min(1, (1 - k) * 2.4); text(g, q.m, Math.max(62, Math.min(W - 62, q.x)), q.y - k * 34, 18, q.c, '#7a2f45'); g.globalAlpha = 1; } else { const x = q.a[0] + (q.b[0] - q.a[0]) * k, y = q.a[1] + (q.b[1] - q.a[1]) * k - Math.sin(k * Math.PI) * 26; if (q.cake) cakeS(g, q.cake, x, y, 58, save.plate); else drawHeld(g, q.h, x, y, 34); } }
+    for (const p of carry) { if (p.src.k === 'stand') { const c = st.stands[p.src.i]; if (c) cakeS(g, c, p.x, p.y - 10, 62, save.plate); } else drawHeld(g, p.carry, p.x, p.y - 22, 46); }
     for (const p of parts) { g.globalAlpha = 1 - p.t / p.max; oval(g, p.x, p.y, 3.4, 3.4, p.c); } g.globalAlpha = 1;
   }
   function frame(now) { const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; if (st) { update(dt); if (due(now)) draw(); } requestAnimationFrame(frame); }

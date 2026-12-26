@@ -69,7 +69,8 @@
   const X = (x) => ox + x * U, Y = (y) => oy + y * U;
   function layout() {
     const r = $('table').getBoundingClientRect(); if (!r.width || !r.height) return;
-    dpr = Math.min(window.devicePixelRatio || 1, 3); W = r.width; H = r.height; drawnAt = 0; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    // 細かさは2倍まで（それ以上は見分けがつかず、発熱のもとになる）
+    dpr = Math.min(window.devicePixelRatio || 1, 2); W = r.width; H = r.height; drawnAt = 0; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     if (st) paintCourse();
   }
   function paintCourse() {

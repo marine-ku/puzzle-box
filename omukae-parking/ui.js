@@ -123,7 +123,8 @@
   let W = 0, H = 0, dpr = 1, cell = 40, G = {};
   function layout() {
     const r = $('table').getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 3); W = r.width; H = r.height;
+    // 細かさは2倍まで（それ以上は見分けがつかず、発熱のもとになる）
+    dpr = Math.min(window.devicePixelRatio || 1, 2); W = r.width; H = r.height;
     drawnAt = 0; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     place(); snap();
   }
@@ -198,7 +199,7 @@
 
   // ---------- 操作 ----------
   let clock = 0, hintCar = -1, endWait = false;
-  const parts = [], pops = [];
+  const parts = [];
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   cv.addEventListener('pointerdown', (e) => {
     if (!sheet.hidden || !st || busy || st.status !== 'play') return;

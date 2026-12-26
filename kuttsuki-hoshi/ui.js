@@ -127,7 +127,7 @@
   const sky = [];
   function layout() {
     const r = $('table').getBoundingClientRect();
-    const nd = Math.min(window.devicePixelRatio || 1, 3);
+    const nd = Math.min(window.devicePixelRatio || 1, 2);   // 細かさは2倍まで（それ以上は見分けがつかず、発熱のもとになる）
     if (nd !== dpr) cache.clear();
     dpr = nd; W = r.width; H = r.height;
     drawnAt = 0; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
@@ -374,7 +374,7 @@
     if (g.mode === m && (m !== 'daily' || g.day === today())) { close(); if (g.status === 'over') showOver(false); return; }
     persist();
     const s = save.games[m];
-    let ng = null;
+    let ng;
     if (m === 'daily') ng = s && s.day === today() ? new E.Game({ saved: s }) : E.newDaily(today());
     else ng = s ? new E.Game({ saved: s }) : new E.Game({ mode: 'endless' });
     close();

@@ -59,12 +59,16 @@
 - **フォルダの中だけで動く**：`index.html` から `<script src="…">` で JS を読み、ファイルは `index.html`・`style.css`・`*.js` だけ。画像や音のファイルは書き出しでコピーされないので、絵は canvas や SVG で描き、音は WebAudio で鳴らす（どうしても要るなら `tools/export-site.js` を直す）。
 - **画面全体を `<div id="app">` に入れ、高さは `100dvh` にする**：`site-nav.js` が画面の上に「トップページへ戻るバー」（高さ 42px＋ノッチの分）を出し、`#app` をその分だけ低くする。ダイアログの背景を `.sheet`（`position:fixed; inset:0`）にしていれば、バーの下から始まるように直される。ほかの作りのときは `site-nav.js` の CSS をそのゲームに合わせて足す
 - **描く回数をおさえる**（スマホの電池と発熱のため）：`requestAnimationFrame` のたびに描かない。計算（`update`）は毎回でよいが、描くのは、動いている間は1秒に約60回、止まっているときは約20回、メニューの間や20秒さわらないときは約10回にする。見本は各ゲームの `ui.js` の先頭の `inMotion()` と `due()`（動いているかどうかの条件 `inMotion()` は、ゲームごとに書く。書きもらすと、動きがカクカクする）。音の装置（AudioContext）も、12秒鳴らなければ休ませる（`restT`）。`tools/check-site.js` が、メニューの間の描く回数（1秒に25回まで）を確かめる
+  - 時間がたっても絵が変わらない場面（止まっているパズル、お店が止まっているメニューなど）では、念のための1秒に1回だけにする。見本は `kasane-tile/ui.js` の `still()`。点滅やお手本の動きがあるときは `still()` を false にする
+- **画面の細かさは2倍まで**：`Math.min(window.devicePixelRatio || 1, 2)`。3倍にしても見分けがつかず、塗る点が2倍以上になって発熱のもとになる（`tools/check-site.js` が確かめる）
+- **部品の多い絵はとっておく**：毎回部品から描かず、1回描いた canvas を使い回す（見本は `tenteko-cake/ui.js` の `stamp()`。枚数の上限を決め、画面の大きさが変わったら捨てる）
 - **ブラウザ保存のキーはゲームごとに別にする**：同じドメイン（`marine-ku.github.io`）のゲームは localStorage を共有する。`<フォルダ名>-v1` のようにする。
 - **ログインして保存（任意だが、付けるのがおすすめ）**：公開ページでは `window.SiteCloud` がある（`cloud.js`）。ゲームのスクリプトより先に読まれるので、起動時にあるかどうかで分かる。
   - `await SiteCloud.open('<保存名>')` → ログインしていれば保存場所 `{ get(), set(d) }`、していなければ `null`
     - `get()` → `{ exists, data(), metadata }`、`set({ save: '<JSON文字列>', at: <数値> })`
     - 1件の大きさは 1MiB まで（Firestore の上限）。盤面とスコア程度なら問題ない
   - `SiteCloud.signedIn()`、`SiteCloud.name()`（表示名）、`SiteCloud.signIn()`、`SiteCloud.signOut()`、`SiteCloud.onChange(f)`（ログイン状態が変わると `f(true/false)`）
+  - Firebase のプログラム（約510KB）は、ログインしている端末でだけ最初に読み込む。ログインしているかは localStorage の `puzzle-box-login`（'1'／'0'）におぼえる。していない端末では `signIn()` のときに読み込み、小さな窓でもう一度押してもらう（読み込みを待ってからログイン画面を開くと、ブラウザに止められるため）。ゲーム側は気にしなくてよい
   - `SiteCloud` がない場所（ファイルを直接開いたとき、Claude の共有ページ）でも、ブラウザ保存だけで遊べるようにする
 - **実装の見本**：`marine-ku/Claude` の `kasane-tile/ui.js` の「Claude のアカウントへの保存」の部分（`cloudQueue`・`cloudSave`・`openCloud`・`cloudInit`・`accountBtn`・`accountAct`）と、`persist()`・`start()` の中の `ready`・`bootFresh` の使い方。コピーして、保存名・`progress`（進み具合の比べ方）・読み込んだあとの再開のしかたを、そのゲームに合わせて変える。考え方は次のとおり。
   - 起動したら `cloudInit()`。この端末にブラウザ保存がないとき（`bootFresh`）や、アカウントの保存のほうが新しいときは、アカウントの保存で続ける

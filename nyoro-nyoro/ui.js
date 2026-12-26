@@ -4,11 +4,14 @@
   let restT = 0;   // 音がしばらく鳴らないときは、音の装置を休ませる
   // ---------- 描き直す回数（スマホの電池と発熱をおさえる） ----------
   // 計算（update）は毎回行い、描くのは、動いている間は1秒に約60回、止まっているときは約20回、メニューの間やしばらくさわらないときは約10回にする
-  let touchedAt = 0, drawnAt = 0;
+  let touchedAt = 0, movedAt = 0, drawnAt = 0;
   for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'keydown', 'wheel', 'resize']) addEventListener(t, () => { touchedAt = performance.now(); }, { capture: true, passive: true });
   const inMotion = () => camTo || gest || anims.length || parts.length || pops.length || shake.size || (st && appearing());
+  // 時間がたっても絵が変わらないとき。このときは、念のための1秒に1回だけにする（ヒントの間は光っている）
+  const still = () => hintAt < 0;
   function due(now) {
-    const quiet = performance.now() - touchedAt, gap = quiet < 700 || inMotion() ? 10 : !sheet.hidden || quiet > 20000 ? 95 : 45;
+    const t = performance.now(), quiet = t - touchedAt, moving = inMotion(); if (moving) movedAt = t;
+    const gap = quiet < 700 || moving ? 10 : quiet > 1500 && t - movedAt > 1500 && still() ? 1000 : !sheet.hidden || quiet > 20000 ? 95 : 45;
     if (now - drawnAt < gap) return false;
     drawnAt = now; return true;
   }
@@ -130,7 +133,8 @@
   let W = 0, H = 0, dpr = 1, cs = 40, bx = 0, by = 0;
   function layout() {
     const r = $('field').getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 3); W = r.width; H = r.height;
+    // 細かさは2倍まで（それ以上は見分けがつかず、発熱のもとになる）
+    dpr = Math.min(window.devicePixelRatio || 1, 2); W = r.width; H = r.height;
     drawnAt = 0; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     place();
   }

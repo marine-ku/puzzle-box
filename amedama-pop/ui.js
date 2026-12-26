@@ -71,7 +71,7 @@
 
   function layout() {
     const r = $('jar').getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 3);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);   // 細かさは2倍まで（それ以上は見分けがつかず、発熱のもとになる）
     W = r.width; H = r.height;
     drawnAt = 0; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     cell = Math.floor(Math.min((W - 16) / E.COLS, (H - 16) / E.ROWS));

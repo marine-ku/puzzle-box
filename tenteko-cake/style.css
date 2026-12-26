@@ -21,14 +21,8 @@ button:disabled{opacity:.45;cursor:default}
 
 .stat .st{font-style:normal;font-size:14px;letter-spacing:-1px;margin-left:6px;color:#ffffff40;vertical-align:3px}
 .stat .st .on{color:var(--sun)}
-.stat.low b{color:#ffd0c4}
-.stat b #shots{font-size:inherit;color:inherit}
 .bar{display:flex;gap:6px}
-.bar .tool{display:flex;align-items:center;justify-content:center;gap:4px;min-height:48px;padding:0 6px}
-.bar .tool canvas,.card li canvas{flex:none}
-.bar .tool{font-size:14px}
-.bar .tool i{margin:0;min-width:20px;padding:0 5px}
-.bar .tool[aria-pressed=true]{background:var(--sun);box-shadow:inset 0 -4px 0 #d8a21f,0 0 0 3px #fff}
+.card li canvas{flex:none}
 .bar button{flex:1 1 0;background:var(--card);color:var(--cink);box-shadow:inset 0 -4px 0 #ecd5cc;font-size:15px;white-space:nowrap}
 .bar button i{font-style:normal;display:inline-block;min-width:22px;margin-left:4px;padding:0 6px;border-radius:99px;background:var(--accent);color:#3b2b00;font-size:13px}
 .bar.sub{justify-content:flex-end}
@@ -67,18 +61,8 @@ button:disabled{opacity:.45;cursor:default}
 .card .grid button span .on{color:#f0a000}
 .card .grid button.cur{background:var(--accent);color:#3b2b00}
 .card .grid button.cur span{color:#5a4300}
-.card .tank{display:block;width:100%;height:210px;border-radius:18px;margin:8px 0}
-.card .pbar{height:12px;border-radius:99px;background:#f0d3d3;overflow:hidden;margin:6px 0}
-.card .pbar i{display:block;height:100%;background:var(--accent);border-radius:99px}
-.card .menu div.rare b{color:#a04a00}
-.card .got{background:var(--pale);border-radius:18px;padding:8px 10px;margin:10px 0;display:flex;align-items:center;justify-content:center;gap:10px;text-align:left;line-height:1.3}
 .card .menu .pickb{background:var(--pale);border-radius:16px;padding:6px 2px;min-height:0;display:flex;flex-direction:column;align-items:center;font-size:13px;line-height:1.25;color:var(--cink)}
 .card .menu .pickb.cur{background:var(--accent);box-shadow:0 0 0 3px var(--accentd)}
-.card .scroll9{overflow-x:auto}
-.card .score{table-layout:fixed;font-size:14px;text-align:center}
-.card .score th,.card .score td,.card .score td:last-child{padding:5px 0;text-align:center;font-weight:800}
-.card .score tr :first-child{width:52px;font-size:13px;color:#80605a}
-.card .score .good{color:#1267c4}.card .score .bad{color:#c43a2a}
 .card .filter{display:flex;gap:6px;justify-content:center;margin:6px 0}
 .card .filter button{min-height:36px;font-size:14px;background:var(--pale)}
 .card .filter button[aria-pressed=true]{background:var(--deep);color:#fff}
@@ -96,10 +80,9 @@ button:disabled{opacity:.45;cursor:default}
 @keyframes rise{from{transform:translateY(20px);opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:380px){.stat b{font-size:18px}.bar button{padding:0 8px;font-size:14px}}
-@media (max-width:380px){.card .menu div b{font-size:12.5px}.bar .tool{font-size:13px;gap:2px;padding:0 3px}}
+@media (max-width:380px){.card .menu div b{font-size:12.5px}}
 @media (max-width:360px){.card .row button{font-size:13px;padding:0 2px}}
 #cnt{font-size:22px;color:#fff;margin-right:6px}
-.st .life{color:#ff6b81!important}
 .coinl{display:flex;align-items:center;justify-content:center;gap:6px;margin:2px 0 8px;font-size:15px}
 .coinl i{width:18px;height:18px;border-radius:50%;background:#ffd12e;box-shadow:inset 0 0 0 3px #e0a000}
 .coinl small{font-size:13px;opacity:.8}

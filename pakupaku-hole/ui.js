@@ -130,13 +130,13 @@
   function picOf(k) {
     if (pics[k]) return pics[k];
     if (!pScene) { pScene = new T.Scene(); pScene.add(new T.HemisphereLight('#ffffff', '#cbb79c', 2.4)); const l = new T.DirectionalLight('#fff3dc', 2.4); l.position.set(-2, 4, 3); pScene.add(l); }
-    const K = E.KINDS[k], g = geoOf(k), m = new T.InstancedMesh(g, objMat, 1), c = document.createElement('canvas'); m.setMatrixAt(0, new T.Matrix4()); m.setColorAt(0, tintC[k % 6]); m.frustumCulled = false; pScene.add(m); g.computeBoundingSphere();
+    const g = geoOf(k), m = new T.InstancedMesh(g, objMat, 1), c = document.createElement('canvas'); m.setMatrixAt(0, new T.Matrix4()); m.setColorAt(0, tintC[k % 6]); m.frustumCulled = false; pScene.add(m); g.computeBoundingSphere();
     const s = g.boundingSphere, pc = new T.PerspectiveCamera(30, 1, 0.1, 200), d = s.radius * 4.1; pc.position.set(s.center.x + d * 0.42, s.center.y + d * 0.42, s.center.z + d * 0.8); pc.lookAt(s.center); c.width = c.height = 144;
     const pr = R3.getPixelRatio(); R3.setPixelRatio(1); R3.setSize(144, 144, false); R3.setClearAlpha(0); pc.updateMatrixWorld(); const bg = pScene.background; R3.setClearColor('#f4ecff', 1); R3.render(pScene, pc); c.getContext('2d').drawImage(cv, 0, 0, 144, 144); pScene.background = bg; pScene.remove(m); m.dispose(); R3.setPixelRatio(pr); R3.setSize(W, H, false);
     return (pics[k] = c);
   }
   function layout() {
-    const r = $('table').getBoundingClientRect(); if (!r.width || !r.height) return; W = r.width; H = r.height; dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const r = $('table').getBoundingClientRect(); if (!r.width || !r.height) return; W = r.width; H = r.height; dpr = Math.min(window.devicePixelRatio || 1, 2);
     drawnAt = 0; fx.width = Math.round(W * dpr); fx.height = Math.round(H * dpr); if (!R3) return; R3.setPixelRatio(Math.min(window.devicePixelRatio || 1, [2, 1.5, 1.1, 0.8][quality])); R3.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix();
   }
 
@@ -163,7 +163,7 @@
   }
 
   // ---------- 操作 ----------
-  let clock = 0, stick = null, keys = {}, went = false, pops = [], parts = [], bump = [], combo = 0, comboT = 0, sec = -1, winT = 0;
+  let clock = 0, stick = null, keys = {}, went = false, pops = [], parts = [], bump = [], combo = 0, comboT = 0, sec = -1;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const canPlay = () => st && live(st) && !busy && sheet.hidden;
   const pos = (e) => { const r = fx.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };

@@ -143,7 +143,8 @@
   function layout() {
     const r = $('table').getBoundingClientRect();
     if (!r.width || !r.height) return;
-    dpr = Math.min(window.devicePixelRatio || 1, 3); W = r.width; H = r.height;
+    // 細かさは2倍まで（それ以上は見分けがつかず、発熱のもとになる）
+    dpr = Math.min(window.devicePixelRatio || 1, 2); W = r.width; H = r.height;
     drawnAt = 0; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     const c = Math.min(W / E.COLS, H / E.MINV); if (Math.abs(c - cell) > 0.01) { cell = c; cache.clear(); }
     V = H / cell; bx = (W - cell * E.COLS) / 2;
@@ -312,7 +313,7 @@
     ctx.save(); ctx.beginPath(); ctx.rect(bx, 0, cell * E.COLS, H); ctx.clip();
     const sx = SX(), sy = SY();
     // 天井
-    const top = Y(0) + pushOff * cell; if (cam < 0.3 || st.mode === 'endless') { ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(bx, Y(0) - 3, cell * E.COLS, 5); }
+    if (cam < 0.3 || st.mode === 'endless') { ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(bx, Y(0) - 3, cell * E.COLS, 5); }
     if (st.mode === 'endless') { const y = Y(0.5 + (E.DEAD - 0.5) * E.RH), near = E.lowRow(st) >= E.DEAD - 3; ctx.setLineDash([10, 8]); ctx.strokeStyle = near ? `rgba(255,110,110,${0.65 + Math.sin(clock * 8) * 0.3})` : 'rgba(255,255,255,.45)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(bx, y); ctx.lineTo(bx + cell * E.COLS, y); ctx.stroke(); ctx.setLineDash([]); }
     // ねらいの線
     const ld = loaded(), show = aim !== null && ld && sheet.hidden && !busy && !fly && st.status === 'play';
@@ -510,7 +511,7 @@
     tank = { g: c.getContext('2d'), back, w: r.width, h: r.height, d, t: 0, list: owned.map((i, k) => { const o = Sea.BOOK[i], low = floor.includes(o.type), a = (k * 0.7549 + 0.3) % 1, b = (k * 0.5698 + 0.15) % 1; return { o, low, x: a * r.width, y: low ? r.height - 12 - b * 14 : 20 + b * (r.height - 62), v: (low ? 6 : 12 + (k * 7) % 14) * (k % 2 ? 1 : -1), s: k, R: size * (o.type === 'whale' ? 1.35 : low ? 0.85 : 1), gold: shine.has(i) }; }) };
   }
   function drawTank(dt) {
-    const { g, back, w, h, d, list } = tank; if (!calm) tank.t += dt; const t = tank.t;
+    const { g, back, w, d, list } = tank; if (!calm) tank.t += dt; const t = tank.t;
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(back, 0, 0); g.setTransform(d, 0, 0, d, 0, 0);
     for (const f of list) {
       if (!calm) f.x += f.v * dt; if (f.x < f.R) f.v = Math.abs(f.v); if (f.x > w - f.R) f.v = -Math.abs(f.v);
