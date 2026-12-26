@@ -28,6 +28,7 @@
     { "name": "あわあわ水族館", "url": "awaawa-suizokukan/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
     { "name": "ひっぱりゴルフ", "url": "hippari-golf/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
     { "name": "いとつなぎ", "url": "ito-tsunagi/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "ぱくぱくホール", "url": "pakupaku-hole/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+    { "name": "ぱくぱくホール", "url": "pakupaku-hole/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "てんてこケーキ屋さん", "url": "tenteko-cake/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]
 }

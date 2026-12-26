@@ -1,6 +1,6 @@
 # いちごおもちゃ箱
 
-ブラウザですぐ遊べるゲーム14こを置いた公開サイトです（GitHub Pages）。
+ブラウザですぐ遊べるゲーム15こを置いた公開サイトです（GitHub Pages）。
 
 | ゲーム | 遊び方 |
 |---|---|
@@ -18,6 +18,7 @@
 | [ひっぱりゴルフ](hippari-golf/) | 玉をひっぱって打ち、少ない打数でカップをねらうパターゴルフ。どこまでも続くコース・きょうの1コース・9ホールのラウンド・1打で入れつづけるワンショット・36種の玉と12種のしっぽ |
 | [いとつなぎ](ito-tsunagi/) | 同じ色のボタンを糸でむすび、布のマスを全部うめるパズル。どこまでも続くステージ・きょうの1枚・3分チャレンジ・28枚のししゅう |
 | [ぱくぱくホール](pakupaku-hole/) | 動く穴で町の物を飲みこんで大きくなる3Dゲーム。どこまでも続く町・ライバル戦・きょうの町・のんびり・強化ときせかえ |
+| [てんてこケーキ屋さん](tenteko-cake/) | 注文どおりのケーキを作って、お客さんにわたす。どこまでも続くステージ・きょうの注文・行列チャレンジ・のんびりキッチン・道具の強化とケーキ図鑑 |
 
 ## ホーム画面に追加（アプリのように使う）
 
@@ -51,7 +52,7 @@ Firebase の画面はメニューの名前が変わることがあるので、�
 |---|---|
 | `index.html`, `*.jpg` | トップページ（アイコンを並べてゲームを選ぶ）と、表紙の画像・アイコン（`*-icon.jpg`） |
 | `guide/index.html` | ゲームのせつめい（一覧から選ぶと、1本ずつ見られる） |
-| `amedama-pop/`, `kasane-tile/`, `tsumitsumi-todofuken/`, `tsumitsumi-sekai/`, `purun-block/`, `irowake-juice/`, `kuttsuki-hoshi/`, `nyoro-nyoro/`, `warawara-piyo/`, `omukae-parking/`, `awaawa-suizokukan/`, `hippari-golf/`, `ito-tsunagi/`, `pakupaku-hole/` | 各ゲーム（元のリポジトリから書き出したもの） |
+| `amedama-pop/`, `kasane-tile/`, `tsumitsumi-todofuken/`, `tsumitsumi-sekai/`, `purun-block/`, `irowake-juice/`, `kuttsuki-hoshi/`, `nyoro-nyoro/`, `warawara-piyo/`, `omukae-parking/`, `awaawa-suizokukan/`, `hippari-golf/`, `ito-tsunagi/`, `pakupaku-hole/`, `tenteko-cake/` | 各ゲーム（元のリポジトリから書き出したもの） |
 | `cloud.js` | Google でログインして保存する仕組み（設定がなければ何もしない） |
 | `site-nav.js` | ゲームの画面の上に出す、トップページへ戻るバー（ゲームの画面でもホーム画面に追加できるようにする設定も） |
 | `manifest.webmanifest`, `sw.js` | ホーム画面に追加して、アプリのように使うための設定（`sw.js` は電波がなくても遊べるようにする） |
@@ -68,7 +69,7 @@ Firebase の画面はメニューの名前が変わることがあるので、�
 ゲームの元のファイルは別のリポジトリ（`marine-ku/Claude`）にあります。そちらで直したあと、次のコマンドでこのリポジトリに書き出します。
 
 ```sh
-node tools/export-site.js <このリポジトリのフォルダ> amedama-pop kasane-tile tsumitsumi-todofuken tsumitsumi-sekai purun-block irowake-juice kuttsuki-hoshi nyoro-nyoro warawara-piyo omukae-parking awaawa-suizokukan hippari-golf ito-tsunagi pakupaku-hole
+node tools/export-site.js <このリポジトリのフォルダ> amedama-pop kasane-tile tsumitsumi-todofuken tsumitsumi-sekai purun-block irowake-juice kuttsuki-hoshi nyoro-nyoro warawara-piyo omukae-parking awaawa-suizokukan hippari-golf ito-tsunagi pakupaku-hole tenteko-cake
 ```
 
 書き出したら `node tools/check-site.js` で確かめてから、`main` に push します。

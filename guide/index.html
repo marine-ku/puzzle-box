@@ -49,6 +49,7 @@ a:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 .golf{background:#1f7a3c}
 .ito{background:#a03e2c}
 .hole{background:#6a3fc4}
+.cake{background:#b2365e}
 /* 1本ずつ見せる（プログラムが動かないときは、ぜんぶ並ぶ） */
 .js .game{display:none}
 .js.one .game.on{display:grid;min-height:calc(100dvh - 130px)}
@@ -81,6 +82,7 @@ html:not(.js) .step,html:not(.js) .back{display:none}
   <li><a href="#hippari-golf"><img src="../hippari-golf-icon.jpg" alt="" width="256" height="256"><span><b>ひっぱりゴルフ</b>玉をひっぱって打つパターゴルフ</span></a></li>
   <li><a href="#ito-tsunagi"><img src="../ito-tsunagi-icon.jpg" alt="" width="256" height="256"><span><b>いとつなぎ</b>同じ色を糸でむすび、マスを全部うめる</span></a></li>
   <li><a href="#pakupaku-hole"><img src="../pakupaku-hole-icon.jpg" alt="" width="256" height="256"><span><b>ぱくぱくホール</b>穴で町の物を飲みこんで大きくなる</span></a></li>
+  <li><a href="#tenteko-cake"><img src="../tenteko-cake-icon.jpg" alt="" width="256" height="256"><span><b>てんてこケーキ屋さん</b>注文どおりのケーキを作ってわたす</span></a></li>
 </ul>
 </div>
 
@@ -279,6 +281,20 @@ html:not(.js) .step,html:not(.js) .back{display:none}
       <li>コインで穴を強化。24種のきせかえと、43種の飲みこみ図鑑</li>
     </ul>
     <a class="play hole" href="../pakupaku-hole/">あそぶ</a>
+  </div>
+</section>
+
+<section class="game" id="tenteko-cake" style="background:#5e2438">
+  <img src="../tenteko-cake.jpg" loading="lazy" alt="てんてこケーキ屋さんの画面。上に動物のお客さんと注文のケーキ、中ほどに飾り台・オーブン・ボウル・まないた、下に材料がならんでいる" width="500" height="1082">
+  <div class="txt">
+    <h2>てんてこケーキ屋さん</h2>
+    <p>注文の絵と同じケーキを作るお店のゲーム。まぜる・焼く・切る・かざるを同時に進めて、お客さんが帰る前にわたします。</p>
+    <ul>
+      <li>ステージは自動で作られ、どこまでも続く。材料は16種、2だんケーキの注文も</li>
+      <li>毎日の「きょうの注文」、3人帰るまで続く「行列チャレンジ」、時間切れのない「のんびりキッチン」</li>
+      <li>コインで道具を強化。36種のケーキ図鑑と、12ひきの常連さん</li>
+    </ul>
+    <a class="play cake" href="../tenteko-cake/">あそぶ</a>
   </div>
 </section>
 

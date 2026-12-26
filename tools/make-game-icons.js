@@ -38,7 +38,9 @@ function sekaiData() {
     pieces: [put('SAU', -0.867, -0.806, 0.556), put('FRA', 0.223, 0.603, -1.98), put('JPN', -0.886, 1.396, 0.131)]
   };
 }
-const DATA = { 'tsumitsumi-todofuken': tsumitsumiData, 'tsumitsumi-sekai': sekaiData };
+// てんてこケーキ屋さん：ゲームの絵（art.js）をそのまま使う
+const cakeData = () => require('fs').readFileSync(require('path').join(__dirname, '..', 'tenteko-cake', 'art.js'), 'utf8');
+const DATA = { 'tsumitsumi-todofuken': tsumitsumiData, 'tsumitsumi-sekai': sekaiData, 'tenteko-cake': cakeData };
 
 // ---------- ブラウザの中で描く（N×N の座標で描く） ----------
 const ICONS = {
@@ -593,6 +595,14 @@ const ICONS = {
     g.fillStyle = '#8a5531'; g.fillRect(-19, 16, 25, 42); for (const x of [-43, 12]) { g.fillStyle = '#fff'; g.fillRect(x - 2, 1, 22, 24); g.fillStyle = '#8fd6f5'; g.fillRect(x, 3, 18, 20); } g.fillStyle = '#8fd6f5'; P('#8fd6f5', 45, 0, 64, -8, 64, 14, 45, 23); g.restore();
     // りんご
     const ap = (x, y, r) => { el(x + 3, y + r * 0.8, r, r * 0.4, 'rgba(0,30,30,.25)'); el(x, y, r, r * 0.95, '#ee3b4a'); el(x - r * 0.35, y - r * 0.4, r * 0.28, r * 0.2, '#ffb3b8'); g.strokeStyle = '#6d4527'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y - r * 0.8); g.lineTo(x + 2, y - r * 1.25); g.stroke(); el(x + r * 0.45, y - r * 1.15, r * 0.35, r * 0.18, '#4bab52'); }; ap(188, 178, 17); ap(226, 238, 17); ap(28, 238, 16);
+  },
+  'tenteko-cake': function (g, N, src) {
+    (0, eval)(src); const A = window.Art, TAU = Math.PI * 2;
+    const bg = g.createLinearGradient(0, 0, 0, N); bg.addColorStop(0, '#ffb3c6'); bg.addColorStop(1, '#ff7f9f'); g.fillStyle = bg; g.fillRect(0, 0, N, N);
+    g.save(); g.translate(N / 2, 150); g.fillStyle = 'rgba(255,255,255,.2)'; for (let i = 0; i < 12; i++) { g.rotate(TAU / 12); g.beginPath(); g.moveTo(0, 0); g.lineTo(-24, -230); g.lineTo(24, -230); g.fill(); } g.restore();
+    g.fillStyle = '#e9b27a'; g.fillRect(0, 204, N, 52); g.fillStyle = '#f6cc99'; g.fillRect(0, 204, N, 8);
+    A.chef(g, N / 2, 108, 53, 'happy');
+    A.cake(g, { b: ['plain'], c: 'plain', t: ['berry', 'berry'] }, N / 2, 234, 118, 0);
   }
 };
 
