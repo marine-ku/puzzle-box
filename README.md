@@ -53,6 +53,7 @@ Firebase の画面はメニューの名前が変わることがあるので、�
 | `index.html`, `*.jpg` | トップページ（アイコンを並べてゲームを選ぶ）と、表紙の画像・アイコン（`*-icon.jpg`） |
 | `guide/index.html` | ゲームのせつめい（一覧から選ぶと、1本ずつ見られる） |
 | `amedama-pop/`, `kasane-tile/`, `tsumitsumi-todofuken/`, `tsumitsumi-sekai/`, `purun-block/`, `irowake-juice/`, `kuttsuki-hoshi/`, `nyoro-nyoro/`, `warawara-piyo/`, `omukae-parking/`, `awaawa-suizokukan/`, `hippari-golf/`, `ito-tsunagi/`, `pakupaku-hole/`, `tenteko-cake/` | 各ゲーム（元のリポジトリから書き出したもの） |
+| `updates.js` | 最終更新の日時と内容（書き出しのときに自動で書かれる） |
 | `cloud.js` | Google でログインして保存する仕組み（設定がなければ何もしない） |
 | `site-nav.js` | ゲームの画面の上に出す、トップページへ戻るバー（ゲームの画面でもホーム画面に追加できるようにする設定も） |
 | `manifest.webmanifest`, `sw.js` | ホーム画面に追加して、アプリのように使うための設定（`sw.js` は電波がなくても遊べるようにする） |
@@ -69,7 +70,7 @@ Firebase の画面はメニューの名前が変わることがあるので、�
 ゲームの元のファイルは別のリポジトリ（`marine-ku/Claude`）にあります。そちらで直したあと、次のコマンドでこのリポジトリに書き出します。
 
 ```sh
-node tools/export-site.js <このリポジトリのフォルダ> amedama-pop kasane-tile tsumitsumi-todofuken tsumitsumi-sekai purun-block irowake-juice kuttsuki-hoshi nyoro-nyoro warawara-piyo omukae-parking awaawa-suizokukan hippari-golf ito-tsunagi pakupaku-hole tenteko-cake
+node tools/export-site.js <このリポジトリのフォルダ> amedama-pop kasane-tile tsumitsumi-todofuken tsumitsumi-sekai purun-block irowake-juice kuttsuki-hoshi nyoro-nyoro warawara-piyo omukae-parking awaawa-suizokukan hippari-golf ito-tsunagi pakupaku-hole tenteko-cake --note "<直した内容をひとことで>"
 ```
 
 書き出したら `node tools/check-site.js` で確かめてから、`main` に push します。

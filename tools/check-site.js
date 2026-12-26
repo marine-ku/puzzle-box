@@ -8,6 +8,7 @@
 //   - メニューを開いている間に、画面を描きすぎていないか。画面の細かさが2倍までか（スマホの電池と発熱。3倍のスマホのつもりで開く）
 //   - 各ゲームの index.html が ../firebase-config.js・../cloud.js・../site-nav.js を読み込んでいるか
 //   - 画面の上に、トップページへ戻るバーが出ているか
+//   - 最終更新の日時が、トップページ・せつめいのページ・ゲームのバーに出ているか
 //   - ページを開いたときにエラーが出ないか
 //   - ログインした状態で、ゲームが保存場所（SiteCloud.open）を開くか。保存名がゲームどうしでかぶっていないか
 // 本物の Firebase にはつながず、cloud.js をにせもの（メモリに保存するだけ）に差しかえて確かめる。
@@ -43,6 +44,7 @@ const server = http.createServer((req, res) => {
   const problems = [];
   const top = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const games = [...top.matchAll(/<a class="tile" href="([^"/]+)\/">/g)].map((m) => m[1]);
+  const updates = JSON.parse(fs.readFileSync(path.join(root, 'updates.js'), 'utf8').replace(/^[\s\S]*?window\.SITE_UPDATES = /, '').replace(/;\s*$/, ''));
   if (!games.length) problems.push('トップページにゲームのアイコン（.tile）が見つかりません');
 
   // ホーム画面に追加するための設定（manifest とアイコン）
@@ -64,6 +66,9 @@ const server = http.createServer((req, res) => {
   if (errs.length) problems.push('トップページでエラー: ' + errs.join(' / '));
   for (const img of await page.$$eval('img', (xs) => xs.filter((x) => !x.naturalWidth).map((x) => x.getAttribute('src')))) problems.push('トップページの画像が読めません: ' + img);
 
+  if (!/最終更新：\d+年\d+月\d+日 \d+:\d+/.test(await page.$eval('#upd', (x) => (x.offsetHeight ? x.textContent : '')).catch(() => ''))) problems.push('トップページに、最終更新の日時が出ていません');
+  for (const g of await page.$$eval('.tile', (xs) => xs.filter((x) => !x.querySelector('small')).map((x) => x.getAttribute('href')))) problems.push(`トップページの ${g} に、更新の日付が出ていません`);
+
   // せつめいのページ（guide/）に、どのゲームもあるか。開いて、写真が読めるか
   errs.length = 0;
   await page.goto(base + 'guide/');
@@ -75,6 +80,7 @@ const server = http.createServer((req, res) => {
     await page.goto(base + 'guide/#' + g);
     const ok = await page.waitForFunction((id) => { const s = document.getElementById(id), i = s.querySelector('img'); return s.offsetHeight > 0 && i.complete && i.naturalWidth > 0 && [...document.querySelectorAll('.game')].filter((x) => x.offsetHeight).length === 1; }, g, { timeout: 5000 }).catch(() => null);
     if (!ok) problems.push(`${g} のせつめいが、正しく出ません`);
+    if (!(await page.$(`#${g} .upd`)) || !(await page.$(`.list a[href="#${g}"] small`))) problems.push(`${g} のせつめいに、最終更新の日時が出ていません`);
   }
   if (errs.length) problems.push('せつめいのページでエラー: ' + errs.join(' / '));
 
@@ -102,6 +108,8 @@ const server = http.createServer((req, res) => {
     if (rate > 25) problems.push(`${g} が、メニューの間も1秒に ${rate} 回描いています（CLAUDE.md の「描く回数」を見てください）`);
     const fine = await page.evaluate(() => Math.max(0, ...[...document.querySelectorAll('canvas')].filter((c) => c.clientWidth > 250).map((c) => c.width / c.clientWidth)));
     if (fine > 2.1) problems.push(`${g} の画面の細かさが ${fine.toFixed(1)} 倍です。2倍までにしてください（CLAUDE.md の「細かさ」を見てください）`);
+    const upd = await page.evaluate(() => [(document.querySelector('meta[name=game-updated]') || {}).content, (document.querySelector('.site-nav .upd') || {}).textContent]);
+    if (!updates.games[g] || !updates.games[g].note || upd[0] !== updates.games[g].at || !upd[1]) problems.push(`${g} の最終更新の日時が出ていないか、updates.js と合いません（marine-ku/Claude の tools/export-site.js で書き出してください）`);
     const opens = await page.evaluate(() => window.__opens || []);
     if (errs.length) problems.push(`${g} でエラー: ` + errs.join(' / '));
     const nav = await page.evaluate(() => { const a = document.querySelector('.site-nav a'), app = document.getElementById('app'); return { home: a && a.getAttribute('href'), fits: !app || Math.round(app.getBoundingClientRect().bottom) <= innerHeight }; });

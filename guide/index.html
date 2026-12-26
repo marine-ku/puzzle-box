@@ -26,12 +26,14 @@ h1{margin:14px 20px 6px;text-align:center;font-size:clamp(24px,6vw,36px);line-he
 .list{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px;max-width:760px;margin:0 auto;padding:0 14px 40px}
 .list a{display:flex;align-items:center;gap:12px;height:100%;padding:8px 12px 8px 8px;border-radius:18px;background:#ffffff12;color:#fff4e6;text-decoration:none;font-size:14px;line-height:1.45}
 .list img{width:56px;height:56px;border-radius:13px;flex:none;display:block}
+.list small{display:block;font-size:12px;color:#cdbbe8}
 .list b{display:block;font-weight:800;font-size:16px}
 a:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 .game{scroll-margin-top:90px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:28px;padding:28px max(20px,calc((100vw - 1000px)/2)) 36px}
 .game img{width:100%;height:auto;max-width:400px;max-height:72vh;object-fit:contain;justify-self:center;border-radius:24px;display:block}
 .game h2{margin:0 0 8px;font-size:clamp(28px,6vw,44px);line-height:1.1;font-weight:800}
 .game p{margin:0 0 14px;max-width:30em}
+.game .upd{text-wrap:balance;font-size:14px;line-height:1.5;opacity:.85}
 .game ul{margin:0 0 20px;padding-left:1.2em}
 .game li{margin:4px 0}
 .play{display:inline-flex;align-items:center;min-height:52px;padding:0 30px;border-radius:999px;font-weight:800;font-size:19px;text-decoration:none;color:#fff;box-shadow:inset 0 -5px 0 #0003}
@@ -299,6 +301,16 @@ html:not(.js) .step,html:not(.js) .back{display:none}
 </section>
 
 <nav class="step" aria-label="ほかのゲームのせつめい"><a id="prev" href="#"></a><a id="next" href="#"></a></nav>
+<script src="../updates.js"></script>
+<script>
+  // 最終更新の日時と内容（updates.js）
+  for (const [id, x] of Object.entries((window.SITE_UPDATES || { games: {} }).games)) {
+    const [y, m, d, t] = x.at.match(/^(\d+)-(\d+)-(\d+)T(\d+:\d+)/).slice(1), when = `${+y}年${+m}月${+d}日 ${t}`;
+    const row = document.querySelector(`.list a[href="#${id}"] span`), box = document.querySelector(`#${id} .txt .play`);
+    if (row) { const s = document.createElement('small'); s.textContent = '更新 ' + when; row.append(s); }
+    if (box) { const p = document.createElement('p'); p.className = 'upd'; p.append('最終更新：' + when, document.createElement('br'), x.note); box.before(p); }
+  }
+</script>
 <script>
   // アドレスの #ゲーム名 に合わせて、そのゲームのせつめいだけを見せる（戻るボタンも使える）
   const games = [...document.querySelectorAll('.game')];

@@ -21,10 +21,12 @@
 body{margin:0;font:16px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;background:#1d1233;color:#fff4e6}
 header{padding:28px 20px 18px;text-align:center}
 h1{margin:0;font-size:clamp(32px,7vw,48px);line-height:1.05;font-weight:800}
+header .upd{text-wrap:balance;margin-top:6px;font-size:14px;color:#cdbbe8}
 header p{margin:10px auto 0;max-width:34em;color:#d9c8f2}
 .picker{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 12px;max-width:760px;margin:0 auto;padding:8px 16px 4px}
 .tile{display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff4e6;text-decoration:none;font-weight:800;font-size:14px;line-height:1.3;text-align:center;border-radius:22px;padding:4px 0;flex:0 0 min(112px,calc((100% - 24px) / 3))}
 .tile span{word-break:keep-all;overflow-wrap:anywhere}
+.tile small{margin-top:auto;font-weight:500;font-size:12px;color:#cdbbe8}
 .tile img{width:100%;max-width:120px;height:auto;aspect-ratio:1;border-radius:24px;box-shadow:0 6px 0 #0005;display:block}
 .tile:hover img{transform:translateY(-2px)}
 .tile:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
@@ -52,6 +54,7 @@ footer p{margin:6px auto;max-width:40em}
 <header>
   <h1>いちごおもちゃ箱</h1>
   <p>ブラウザですぐ遊べる、パズルやバランス、ランナーのゲームです。アイコンをタップすると始まります。</p>
+  <p class="upd" id="upd" hidden></p>
 </header>
 
 <nav class="picker" aria-label="ゲームをえらぶ">
@@ -89,6 +92,23 @@ footer p{margin:6px auto;max-width:40em}
 <footer>
   <p>進み具合は、遊んだ人のブラウザに自動で保存されます（iPhone・iPad では、ホーム画面に追加したアプリと Safari の保存は別々です）。ゲームのメニューに「Googleでログインして保存」があるときは、ログインすると別の端末でも続きから遊べます。</p>
 </footer>
+<script src="updates.js"></script>
+<script>
+  // 最終更新の日時（updates.js）。サイト全体は、ゲームとサイトのうち、いちばん新しいもの
+  (() => {
+    const U = window.SITE_UPDATES; if (!U) return;
+    const part = (at) => at.match(/^(\d+)-(\d+)-(\d+)T(\d+:\d+)/).slice(1), year = String(new Date().getFullYear());
+    const name = (id) => { const t = document.querySelector(`.tile[href="${id}/"] span`); return t ? t.textContent + '：' : ''; };
+    const all = Object.entries(U.games).map(([id, x]) => [x.at, name(id) + x.note]); if (U.site) all.push([U.site.at, U.site.note]);
+    const top = all.reduce((a, b) => (b[0] >= a[0] ? b : a)), last = part(top[0]), box = document.getElementById('upd');
+    box.append(`最終更新：${+last[0]}年${+last[1]}月${+last[2]}日 ${last[3]}`, document.createElement('br'), top[1]); box.hidden = false;
+    for (const a of document.querySelectorAll('.tile')) {
+      const x = U.games[a.getAttribute('href').replace('/', '')]; if (!x) continue;
+      const [y, m, d] = part(x.at), s = document.createElement('small');
+      s.textContent = `${y === year ? '' : y + '/'}${+m}/${+d} 更新`; a.append(s);
+    }
+  })();
+</script>
 <script>
   // ホーム画面に追加できるようにする（sw.js）。追加したアプリで開いているときは、案内を出さない
   if ('serviceWorker' in navigator) {

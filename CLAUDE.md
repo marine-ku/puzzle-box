@@ -38,6 +38,7 @@
    ```sh
    node tools/export-site.js <このリポジトリのフォルダ> <ゲームのフォルダ名>
    ```
+   中身が変わったゲーム（新しいゲームも）には、`--note "<直した内容をひとことで>"` が要る。最終更新の日時と一緒に、遊ぶ人に見える（丁寧語で短く。例：`--note "穴をゆっくり動かせるようにしました"`）。
    `index.html`・`style.css`・`*.js` だけがコピーされ、`index.html` の最初の `<script src=...>` の前に、共通の `../firebase-config.js`・`../cloud.js`・`../site-nav.js` を読む行が入る。
 3. **表紙の画像とアイコン**：ゲームの画面のスクリーンショットを `<フォルダ名>.jpg` としてルートに置く（縦長、幅 500px 前後、JPEG の画質 80 くらい）。Playwright で撮って、Pillow などで JPEG にすればよい。
    トップページのアイコン `<フォルダ名>-icon.jpg`（256×256）は、表紙の切り抜きではなく、`tools/make-game-icons.js` の `ICONS` にそのゲームの絵柄（色・キャラクター・形）をまねた描き方を1つ足して、`node tools/make-game-icons.js <フォルダ名>` で作る。文字は入れない（下に名前が出る）。作ったら、ほかのアイコンと並べて見て、角を丸めて小さく出しても何のゲームか分かるかを確かめる。
@@ -53,6 +54,13 @@
 8. **公開**：コミットして `main` に push する。ユーザーの希望で、push の前に確認はしない（ゲームの修正・`marine-ku/Claude` へのプルリクエスト・ここへの反映・Claude のアーティファクトの更新まで、まとめて行う）。数分後、ユーザーに公開ページを開いて遊べるか見てもらう。
 
 既存のゲームを直したときは、`marine-ku/Claude` で直してから、手順2・7・8だけ行う。
+
+## 最終更新の日時
+
+トップページ（全体と、アイコンの下）・せつめいのページ（日時と内容）・ゲームの上のバー（いま開いている版の日時）に出る。日本時間。
+
+- `updates.js` と、各ゲームの `index.html` の `<meta name="game-updated">` に入っている。どちらも `tools/export-site.js`（`marine-ku/Claude`）が、**中身が変わったゲームにだけ**付ける。手で直さない
+- このリポジトリだけを直したとき（トップページ・`cloud.js`・`site-nav.js` など、遊ぶ人に関わるもの）は、`marine-ku/Claude` で `node tools/export-site.js <このリポジトリのフォルダ> --note "<直した内容>"`（ゲーム名なし）。説明の文書や道具だけを直したときは要らない
 
 ## ゲームの条件
 
@@ -106,6 +114,7 @@
 | `index.html`, `*.jpg` | トップページ（アイコンを並べてゲームを選ぶ）と、表紙の画像（`<フォルダ名>.jpg`）・アイコン（`<フォルダ名>-icon.jpg`） |
 | `amedama-pop/`, `kasane-tile/`, `tsumitsumi-todofuken/`, `tsumitsumi-sekai/`, `purun-block/`, `irowake-juice/`, `kuttsuki-hoshi/`, `nyoro-nyoro/`, `warawara-piyo/`, `omukae-parking/`, `awaawa-suizokukan/`, `hippari-golf/`, `ito-tsunagi/`, `pakupaku-hole/`, `tenteko-cake/` | 各ゲーム（`marine-ku/Claude` から書き出したもの。直接直さない） |
 | `guide/index.html` | ゲームのせつめい。一覧から選ぶと、1本ずつ見せる（`guide/#<フォルダ名>`） |
+| `updates.js` | 最終更新の日時と内容（`tools/export-site.js` が書く） |
 | `cloud.js` | Google でログインして保存する仕組み（`window.SiteCloud`）。設定がなければ何もしない |
 | `site-nav.js` | ゲームの画面の上に出す、トップページへ戻るバー。ゲームの画面でも、ホーム画面に追加できるようにする設定を足す |
 | `manifest.webmanifest` | ホーム画面に追加したときのアプリの名前・アイコン・色・ショートカット |
