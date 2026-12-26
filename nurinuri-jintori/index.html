@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- BUILD:HEAD-START -->
+<title>ぬりぬりじんとり</title>
+<meta name="claude:search" content="島の上を走って、囲んだ所を自分の色にぬっていく陣取りゲームです。ライバルの線を切ったり、陣地をうばったりしながら広げます。ワールドは8つ、島の形は13種、ステージは自動で作られてどこまでも続きます。広くぬる・宝さがし・広さくらべ・おいかけっこ・ボスの5つの遊び方と、12のしかけ、どうぶつのきせかえ23種つき。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<!-- BUILD:HEAD-END -->
+<link rel="stylesheet" href="style.css">
+<meta name="game-updated" content="2026-12-27T01:49+09:00">
+</head>
+<body>
+<!-- BUILD:BODY-START -->
+<div id="app">
+  <header class="hud">
+    <div class="stat lv"><span id="lvLabel">ステージ</span><b id="lv">1</b></div>
+    <div class="stat"><span id="goalL">ぬった広さ</span><b id="goal"></b></div>
+    <div class="stat"><span>ハート</span><b id="hearts" class="st3"></b></div>
+  </header>
+  <div class="fillbar"><i id="bar"></i></div>
+  <main class="table" id="table">
+    <canvas id="board" aria-label="島の画面。なぞった方向へ走ります。キーボードでは矢印キーで動きます"></canvas>
+  </main>
+  <nav class="bar sub">
+    <button type="button" id="soundBtn" class="ghost" aria-pressed="true">音 あり</button>
+    <button type="button" id="menuBtn" class="ghost">メニュー</button>
+  </nav>
+</div>
+<div class="sheet" id="sheet" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- BUILD:BODY-END -->
+<script src="../firebase-config.js"></script>
+<script src="../cloud.js"></script>
+<script src="../site-nav.js"></script>
+<script src="engine.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

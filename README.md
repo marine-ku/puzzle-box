@@ -1,6 +1,6 @@
 # いちごおもちゃ箱
 
-ブラウザですぐ遊べるゲーム15こを置いた公開サイトです（GitHub Pages）。
+ブラウザですぐ遊べるゲーム17こを置いた公開サイトです（GitHub Pages）。
 
 | ゲーム | 遊び方 |
 |---|---|
@@ -19,6 +19,8 @@
 | [いとつなぎ](ito-tsunagi/) | 同じ色のボタンを糸でむすび、布のマスを全部うめるパズル。どこまでも続くステージ・きょうの1枚・3分チャレンジ・28枚のししゅう |
 | [ぱくぱくホール](pakupaku-hole/) | 動く穴で町の物を飲みこんで大きくなる3Dゲーム。どこまでも続く町・ライバル戦・きょうの町・のんびり・強化ときせかえ |
 | [てんてこケーキ屋さん](tenteko-cake/) | 注文どおりのケーキを作って、お客さんにわたす。どこまでも続くステージ・きょうの注文・行列チャレンジ・のんびりキッチン・道具の強化とケーキ図鑑 |
+| [くるくるタワー](kurukuru-tower/) | 塔を左右に回して、はずむ玉を下まで落とす3Dのゲーム。8つのワールド・12のしかけ・ボスの塔・どこまでも・玉のきせかえ |
+| [ぬりぬりじんとり](nurinuri-jintori/) | 線で囲んで陣地を広げる。5つの遊び方・13の島の形・12のしかけ・ボス・かちぬき島めぐり・きせかえ |
 
 ## ホーム画面に追加（アプリのように使う）
 
@@ -52,7 +54,7 @@ Firebase の画面はメニューの名前が変わることがあるので、�
 |---|---|
 | `index.html`, `*.jpg` | トップページ（アイコンを並べてゲームを選ぶ）と、表紙の画像・アイコン（`*-icon.jpg`） |
 | `guide/index.html` | ゲームのせつめい（一覧から選ぶと、1本ずつ見られる） |
-| `amedama-pop/`, `kasane-tile/`, `tsumitsumi-todofuken/`, `tsumitsumi-sekai/`, `purun-block/`, `irowake-juice/`, `kuttsuki-hoshi/`, `nyoro-nyoro/`, `warawara-piyo/`, `omukae-parking/`, `awaawa-suizokukan/`, `hippari-golf/`, `ito-tsunagi/`, `pakupaku-hole/`, `tenteko-cake/` | 各ゲーム（元のリポジトリから書き出したもの） |
+| `amedama-pop/`, `kasane-tile/`, `tsumitsumi-todofuken/`, `tsumitsumi-sekai/`, `purun-block/`, `irowake-juice/`, `kuttsuki-hoshi/`, `nyoro-nyoro/`, `warawara-piyo/`, `omukae-parking/`, `awaawa-suizokukan/`, `hippari-golf/`, `ito-tsunagi/`, `pakupaku-hole/`, `tenteko-cake/`, `kurukuru-tower/`, `nurinuri-jintori/` | 各ゲーム（元のリポジトリから書き出したもの） |
 | `updates.js` | 最終更新の日時と内容（書き出しのときに自動で書かれる） |
 | `cloud.js` | Google でログインして保存する仕組み（設定がなければ何もしない） |
 | `site-nav.js` | ゲームの画面の上に出す、トップページへ戻るバー（ゲームの画面でもホーム画面に追加できるようにする設定も） |
@@ -70,7 +72,7 @@ Firebase の画面はメニューの名前が変わることがあるので、�
 ゲームの元のファイルは別のリポジトリ（`marine-ku/Claude`）にあります。そちらで直したあと、次のコマンドでこのリポジトリに書き出します。
 
 ```sh
-node tools/export-site.js <このリポジトリのフォルダ> amedama-pop kasane-tile tsumitsumi-todofuken tsumitsumi-sekai purun-block irowake-juice kuttsuki-hoshi nyoro-nyoro warawara-piyo omukae-parking awaawa-suizokukan hippari-golf ito-tsunagi pakupaku-hole tenteko-cake --note "<直した内容をひとことで>"
+node tools/export-site.js <このリポジトリのフォルダ> amedama-pop kasane-tile tsumitsumi-todofuken tsumitsumi-sekai purun-block irowake-juice kuttsuki-hoshi nyoro-nyoro warawara-piyo omukae-parking awaawa-suizokukan hippari-golf ito-tsunagi pakupaku-hole tenteko-cake kurukuru-tower nurinuri-jintori --note "<直した内容をひとことで>"
 ```
 
 書き出したら `node tools/check-site.js` で確かめてから、`main` に push します。

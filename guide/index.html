@@ -52,6 +52,8 @@ a:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 .ito{background:#a03e2c}
 .hole{background:#6a3fc4}
 .cake{background:#b2365e}
+.tower{background:#c8344a}
+.jintori{background:#3f7fd8}
 /* 1本ずつ見せる（プログラムが動かないときは、ぜんぶ並ぶ） */
 .js .game{display:none}
 .js.one .game.on{display:grid;min-height:calc(100dvh - 130px)}
@@ -85,6 +87,8 @@ html:not(.js) .step,html:not(.js) .back{display:none}
   <li><a href="#ito-tsunagi"><img src="../ito-tsunagi-icon.jpg" alt="" width="256" height="256"><span><b>いとつなぎ</b>同じ色を糸でむすび、マスを全部うめる</span></a></li>
   <li><a href="#pakupaku-hole"><img src="../pakupaku-hole-icon.jpg" alt="" width="256" height="256"><span><b>ぱくぱくホール</b>穴で町の物を飲みこんで大きくなる</span></a></li>
   <li><a href="#tenteko-cake"><img src="../tenteko-cake-icon.jpg" alt="" width="256" height="256"><span><b>てんてこケーキ屋さん</b>注文どおりのケーキを作ってわたす</span></a></li>
+  <li><a href="#kurukuru-tower"><img src="../kurukuru-tower-icon.jpg" alt="" width="256" height="256"><span><b>くるくるタワー</b>塔を回して、玉をいちばん下まで落とす</span></a></li>
+  <li><a href="#nurinuri-jintori"><img src="../nurinuri-jintori-icon.jpg" alt="" width="256" height="256"><span><b>ぬりぬりじんとり</b>線で囲んで、自分の陣地を広げる</span></a></li>
 </ul>
 </div>
 
@@ -297,6 +301,34 @@ html:not(.js) .step,html:not(.js) .back{display:none}
       <li>コインで道具を強化。36種のケーキ図鑑と、12ひきの常連さん</li>
     </ul>
     <a class="play cake" href="../tenteko-cake/">あそぶ</a>
+  </div>
+</section>
+
+<section class="game" id="kurukuru-tower" style="background:#0d4a80">
+  <img src="../kurukuru-tower.jpg" loading="lazy" alt="くるくるタワーの画面。海の中の塔のまわりに、とげや、ひびの入った床がらせんのように重なり、いちごの玉がはずんでいる" width="500" height="1082">
+  <div class="txt">
+    <h2>くるくるタワー</h2>
+    <p>塔を左右に回して、はずむ玉をすき間から下へ落としていく3Dのゲーム。つづけて落ちると、床をこわせます。</p>
+    <ul>
+      <li>ワールドは8つ、しかけは12種。ステージは自動で作られ、どこまでも続く</li>
+      <li>おばけに追われる塔、ほのおの塔、コインの塔、ボスの塔も</li>
+      <li>終わりのない「どこまでも」と、25種の玉のきせかえ</li>
+    </ul>
+    <a class="play tower" href="../kurukuru-tower/">あそぶ</a>
+  </div>
+</section>
+
+<section class="game" id="nurinuri-jintori" style="background:#8a2f58">
+  <img src="../nurinuri-jintori.jpg" loading="lazy" alt="ぬりぬりじんとりの画面。うさぎが線を引いて走り、まわりに赤・青・緑の陣地と、くまやこあらのライバルがいる" width="500" height="1082">
+  <div class="txt">
+    <h2>ぬりぬりじんとり</h2>
+    <p>島を走って、囲んだ所を自分の色にぬる陣取りゲーム。ライバルに線を切られる前に、陣地へ帰ります。</p>
+    <ul>
+      <li>広くぬる・宝さがし・広さくらべ・おいかけっこ・ボスの5つの遊び方</li>
+      <li>島の形は13種、しかけは12種。ステージは自動で作られ、どこまでも続く</li>
+      <li>「かちぬき島めぐり」、パワーアップ、どうぶつのきせかえ23種</li>
+    </ul>
+    <a class="play jintori" href="../nurinuri-jintori/">あそぶ</a>
   </div>
 </section>
 
