@@ -360,6 +360,7 @@
   }, { passive: false });
   $('helpBtn').addEventListener('click', () => { if (!busy) showRecipe(close); });
   $('shopBtn').addEventListener('click', () => { if (!busy) showShop('up', close); });
+  $('againBtn').addEventListener('click', () => { if (!busy) showAgain(close); });
   $('menuBtn').addEventListener('click', () => { if (!busy) showMenu(false); });
   $('soundBtn').addEventListener('click', () => { save.sound = !save.sound; soundLabel(); persist(); if (save.sound) snd('done'); });
   function soundLabel() { const b = $('soundBtn'); b.textContent = save.sound ? '音 あり' : '音 なし'; b.setAttribute('aria-pressed', String(save.sound)); }
@@ -410,12 +411,18 @@
         <button type="button" class="${B('rush')}" data-a="rush">行列チャレンジ　${cur === 'rush' && on ? go : save.games.rush ? 'つづきから' : 'あそぶ'}<small>${save.rush.plays ? 'さいこう ' + save.rush.best + '人' : '3人帰ってしまうまで続きます'}</small></button>
         <button type="button" class="${B('free')}" data-a="free">のんびりキッチン　${cur === 'free' && on ? go : save.games.free ? 'つづきから' : 'あそぶ'}<small>時間切れも、こげることもありません</small></button>
         <div class="row" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button type="button" data-a="shop">おみせ</button><button type="button" data-a="book">ずかん</button><button type="button" data-a="pick">ステージをえらぶ</button><button type="button" data-a="help">あそびかた</button></div>
-        ${on && !first && cur !== 'free' ? '<button type="button" data-a="again">はじめからやりなおす</button>' : ''}
+        ${on ? '<button type="button" data-a="again">はじめからやりなおす</button>' : ''}
         ${accountBtn()}
       </div>`,
-    { level: () => switchMode('level'), daily: () => switchMode('daily'), rush: () => switchMode('rush'), free: () => switchMode('free'), shop: () => showShop('up', back), book: () => showBook('cake', back), pick: () => showPick(false), help: showHelp, again: () => { shut(); restart(); }, account: () => accountAct() });
+    { level: () => switchMode('level'), daily: () => switchMode('daily'), rush: () => switchMode('rush'), free: () => switchMode('free'), shop: () => showShop('up', back), book: () => showBook('cake', back), pick: () => showPick(false), help: showHelp, again: () => showAgain(back), account: () => accountAct() });
   }
   const back = () => showMenu(menuFirst);
+  // 途中でも、はじめからやりなおす（まちがえて押しても大丈夫なように、1回たしかめる）
+  function showAgain(no) {
+    const m = st.mode, name = m === 'level' ? `ステージ ${st.level}` : m === 'daily' ? 'きょうの注文' : m === 'rush' ? '行列チャレンジ' : 'のんびりキッチン';
+    dialog(`<h2>やりなおす</h2><p>${name}を、<br>はじめからやりなおします。</p><p class="sub">${m === 'free' ? 'かせいだコインは、そのまま残ります' : m === 'rush' ? 'ここまでの人数と売上は、記録やコインになりません' : 'ここまでの売上は、コインになりません'}</p>
+      <div class="btns"><button type="button" class="main" data-a="yes">やりなおす</button><button type="button" data-a="no">やめる</button></div>`, { yes: () => { shut(); restart(); }, no });
+  }
   function switchMode(m) {
     if (st.mode === m && (m !== 'daily' || st.day === today())) { close(); return; }
     persist(); let g = save.games[m]; if (m === 'daily' && (!g || g.day !== today())) g = null; shut(); begin(g ? { ...g } : make(m));
@@ -432,6 +439,7 @@
         <li>焼けたら、<b>こげる前に</b>オーブンを押して出してください。</li>
         <li>まちがえたら「すてる」を押して、捨てるものを選びます。</li>
         <li>押すだけでも、指で運んでも遊べます。置く所がいくつかあるときは、光った所から選びます。</li>
+        <li><b>やりなおす</b>：途中でも、いまのステージをはじめからやりなおせます。</li>
         <li>メニューやレシピを開いている間は、時間が止まります。</li>
       </ul>
       <div class="btns"><button type="button" data-a="tips">つぎに押す所を光らせる（ステージ3まで）：${save.help ? 'あり' : 'なし'}</button><button type="button" class="main" data-a="back">もどる</button></div>`, { back, tips: () => { save.help = !save.help; persist(); showHelp(); } });
