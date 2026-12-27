@@ -345,7 +345,8 @@
     const s = st.line ? E.stars(st) : 0; $('parLabel').textContent = st.line ? (s < 3 ? `★${s + 1}は${fmtN(st.line[s])}から` : '売上') : '売上'; $('par').textContent = fmtN(st.coins); $('st').innerHTML = st.line ? starRow(s) : '';
   }
   let toastT = 0;
-  function toast(m) { const t = $('toast'), q = $('table').getBoundingClientRect(); t.textContent = m; t.style.top = q.top + (G.strip ? G.strip[0] + G.strip[1] / 2 : q.height / 2) + 'px'; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1700); }
+  // お知らせは、上のステージ・売上の欄に重ねて出す（レシピ・材料・ボウルをかくさないため）
+  function toast(m) { const t = $('toast'), q = $('lv').closest('.hud').getBoundingClientRect(); t.textContent = m; t.style.top = q.top + q.height / 2 + 'px'; t.style.width = q.width + 'px'; t.style.minHeight = q.height + 'px'; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
 
   // ---------- ボタン ----------
   // iPhone：同じところを続けてタップしても、画面が拡大しないようにする（2回目のタップはボタンを押したことにする）
