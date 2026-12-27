@@ -31,7 +31,13 @@
     atk: ['するどいくちばし', 'カラスやボスに、1.4倍強くなる'], guard: ['じょうぶな羽', 'しかけで減る数が半分になる'], egg: ['たまごをうむ', '走っているあいだ、少しずつ増える'], gate: ['ゲート名人', '＋のゲートが1.4倍になる'],
     coin: ['たねぶくろ', 'ひろうたねが2倍になる'], mag: ['じしゃくの羽', 'はなれたたねも集まる'], calm: ['こわい顔', 'この先のカラスが3割にげていく'], revive: ['ふしぎなたまご', '全滅しても、1回だけ生きかえる']
   };
-  const JOB = { big: ['ちからもち', 'カラスとボスに1.5倍強い'], seed: ['たねまき', 'はなれたカラスを、たねで減らす'], wing: ['はねつき', '池・川・トゲの上も平気'] };
+  // 変身：名前・くわしい効きめ・ゲートに書く短い効きめ
+  const JOB = {
+    big: ['ちからもち', 'カラスやボスと戦うとき、1.5倍強くなります。', 'カラスに強い'],
+    seed: ['たねまき', '正面のカラスに、ぶつかる前からたねを飛ばして数を減らします。ボスにも少し強くなります。', '遠くから攻撃'],
+    wing: ['はねつき', '池・川・トゲの上を通っても減りません。', '池やトゲが平気']
+  };
+  const TOOL = { bub: ['シャボン', '8秒間、しかけに当たっても減りません。'], star: ['にじの星', '4秒間、速く走って無敵になり、カラスもはじきとばします。'], mag: ['じしゃく', '12秒間、はなれたところのたねも集まります。'] };
   // しかけの説明（図鑑と、はじめて出るときのお知らせ）
   const INFO = {
     pond: ['池', '入ったひよこは、いなくなります。よけて通ります。'], ball: ['ころがる木の実', '左右にころがります。はなれた側を通ります。'], spin: ['風車', 'まわる棒にふれないように、はしを通ります。'],
@@ -149,7 +155,7 @@
   let tx = 0, drag = null, keyDir = 0;
   function go() {
     if (!st || st.status !== 'ready' || !sheet.hidden) return;
-    st.status = 'play'; save.stats.runs++; $('ready').hidden = true; for (const k of newTips) save.seen[k] = 1; snd('tap'); persist();
+    st.status = 'play'; save.stats.runs++; $('ready').hidden = true; for (const k of newTips) save.seen[k] = 1; if (st.items.some((o) => kindKey(o) === 'job')) save.seen.job = 1; snd('tap'); persist();
   }
   cv.addEventListener('pointerdown', (e) => {
     if (!sheet.hidden) return;
@@ -176,7 +182,7 @@
   // ---------- 毎フレーム ----------
   const parts = [], pops = [], shotsUI = [];
   let coinT = 0, coinN = 0, bigMsg = null;
-  const big = (text, c) => { bigMsg = { text, c, life: 0 }; };
+  const big = (text, c, sub) => { bigMsg = { text, c, sub, life: 0, max: sub ? 2.4 : 1.3 }; };
   // ひろったたね1つは、先のコースほど多くなる
   const seedWorth = () => (st.mode === 'daily' ? 2 : 1 + Math.floor(Math.min(st.level, 100) / 10)), runCoins = () => st.coins * seedWorth();
   let last = performance.now(), acc = 0, clock = 0, clashT = 0, hitT = 0, shakeT = 0, endT = 0, dispN = 0;
@@ -194,8 +200,8 @@
       else if (e.t === 'boss') { snd('win'); save.stats.boss++; save.seen['B' + e.k] = 1; feather(0, 1.5, st.z + 3, '#fff', 50, 5); big(BOSS[e.k][0] + 'をたおした！', '#c25a00'); }
       else if (e.t === 'coin') { if (clock - coinT > 0.03) { snd('coin', ++coinN); coinT = clock; } if (parts.length < 200) parts.push({ x: e.x, y: 0.8 + (e.y || 0), z: e.z, vx: 0, vy: 4, vz: 3, a: 0, life: 0, max: 0.35, c: '#ffd447' }); $('coins').textContent = fmtN(save.coins + runCoins()); }
       else if (e.t === 'stray') { snd('up'); pops.push({ text: '+' + e.n, c: '#1d8f4a', life: 0 }); feather(e.x, 0.8, e.z, '#fff', e.cage ? 24 : 8, 3); }
-      else if (e.t === 'item') { snd('item'); big({ star: 'にじの星！ 無敵', bub: 'シャボンで守る', mag: 'じしゃくで集める' }[e.k], { star: '#d0408a', bub: '#1d7fc0', mag: '#c0203e' }[e.k]); chips(); }
-      else if (e.t === 'job') { snd('item'); big(JOB[e.k][0] + 'ぴよに変身', '#7a3fd0'); feather(st.x, 1, st.z, '#ffe88a', 20, 3); chips(); }
+      else if (e.t === 'item') { snd('item'); big({ star: 'にじの星！ 無敵', bub: 'シャボンで守る', mag: 'じしゃくで集める' }[e.k], { star: '#d0408a', bub: '#1d7fc0', mag: '#c0203e' }[e.k], { star: '何に当たっても減らない', bub: 'しかけに当たっても減らない', mag: 'はなれたたねも集まる' }[e.k]); chips(); }
+      else if (e.t === 'job') { snd('item'); big(JOB[e.k][0] + 'に変身', '#7a3fd0', { big: 'カラスやボスに1.5倍強い', seed: '正面のカラスを、遠くから減らす', wing: '池・川・トゲの上も平気' }[e.k]); feather(st.x, 1, st.z, '#ffe88a', 20, 3); chips(); }
       else if (e.t === 'card') chips();
       else if (e.t === 'nest') { snd('item'); showCards(); }
       else if (e.t === 'revive') { snd('win'); big('たまごから生きかえった！', '#c25a00'); chips(); }
@@ -229,7 +235,7 @@
     camY += (cy() - camY) * Math.min(1, dt * 7);
     dispN += (st.count - dispN) * Math.min(1, dt * 18); if (Math.abs(st.count - dispN) < 0.6) dispN = st.count;
     shakeT = Math.max(0, shakeT - dt);
-    if (bigMsg) { bigMsg.life += dt; if (bigMsg.life > 1.3) bigMsg = null; }
+    if (bigMsg) { bigMsg.life += dt; if (bigMsg.life > bigMsg.max) bigMsg = null; }
     for (let i = shotsUI.length - 1; i >= 0; i--) { shotsUI[i].life += dt * 5; if (shotsUI[i].life > 1) shotsUI.splice(i, 1); }
     for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.life += dt; if (p.life < 0) continue; p.vy -= (p.slow ? 2.4 : 9) * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.a += dt * 5; if (p.life > p.max) parts.splice(i, 1); }
     for (let i = pops.length - 1; i >= 0; i--) { pops[i].life += dt; if (pops[i].life > 1) pops.splice(i, 1); }
@@ -267,7 +273,7 @@
       ctx.fillStyle = odd ? '#6a34b8' : good ? '#1667cc' : '#b81f3e'; ctx.fillRect(x1, y1, x2 - x1, s * 0.16);
       ctx.fillStyle = '#fff'; for (const xx of [x1, x2]) { rr(ctx, xx - s * 0.08, y1 - s * 0.12, s * 0.16, y2 - y1 + s * 0.16, s * 0.08); ctx.fill(); }
       const sign = (q) => ({ '+': '+', '-': '−', x: '×', '/': '÷' }[q[0]] + q[1]), mx = (x1 + x2) / 2, my = (y1 + y2) / 2 + s * 0.08, wide = Math.min(1, p.w / 3.4);
-      if (p.op === 'job') { ctx.drawImage(chickSp(save.skin, true, 0, p.v), mx - s * 0.85, y1 + s * 0.12, s * 1.7, s * 1.7); text(JOB[p.v][0], mx, y2 - s * 0.42, s * 0.62, '#fff', '#4d2390'); }
+      if (p.op === 'job') { ctx.drawImage(chickSp(save.skin, true, 0, p.v), mx - s * 0.65, y1 + s * 0.12, s * 1.3, s * 1.3); text(JOB[p.v][0], mx, y1 + s * 1.62, s * 0.58, '#fff', '#4d2390'); text(JOB[p.v][2], mx, y2 - s * 0.32, s * 0.48, '#ffe14d', '#4d2390'); }
       else if (p.op === '?') { text('？', mx, my, Math.min(s * 1.4, 80), '#ffe14d', '#4d2390'); if (st.lead === 'owl') text(sign(p.h), mx, y1 - s * 0.45, s * 0.6, '#fff', '#4d2390'); }
       else text(sign([p.op, p.v]), mx, my + (p.grow ? -s * 0.12 : 0), Math.min(s * 1.15, 70) * (hot ? 1.18 : 1) * (wide < 1 ? 0.85 : 1), hot ? '#ffe14d' : '#fff', good ? '#1257ad' : '#9c1631');
       if (p.grow) { text('そだつ', mx, y2 - s * 0.32, s * 0.46, '#fff', good ? '#1257ad' : '#9c1631'); if (hot && Math.random() < 0.5) shotsUI.push({ x0: st.x + (Math.random() - 0.5), x1: x + (Math.random() - 0.5) * 2, z1: o.z, y1: 1.3, life: 0 }); }
@@ -508,7 +514,7 @@
     for (const q of shotsUI) { const zz = st.z + 0.5 + (q.z1 - st.z - 0.5) * q.life, s = sc(zz); oval(ctx, PX(q.x0 + (q.x1 - q.x0) * q.life, s), PY(0.5 + Math.sin(q.life * 3.1) * 0.6 + (q.y1 || 0) * q.life, s), s * 0.1, s * 0.14, '#7a4a10'); }
     drawEnding();
     if (st.dash > 0 || st.star > 0) { ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 3; for (let i = 0; i < 12; i++) { const a = i * 0.53 + Math.floor(clock * 14) * 1.7, u = Math.cos(a), v = Math.sin(a), q = H * (0.3 + (i % 3) * 0.06); ctx.beginPath(); ctx.moveTo(W / 2 + u * q, H * 0.4 + v * q); ctx.lineTo(W / 2 + u * (q + 60), H * 0.4 + v * (q + 60)); ctx.stroke(); } }
-    if (bigMsg) { const k = Math.min(1, bigMsg.life * 7), size = Math.min(32, W * 0.9 / bigMsg.text.length), by = st.phase === 'jump' || st.phase === 'tug' ? H * 0.47 : st.phase === 'fly' ? H * 0.34 : H * 0.19; ctx.globalAlpha = Math.min(1, (1.3 - bigMsg.life) * 4); text(bigMsg.text, W / 2, by, size * (1.4 - 0.4 * k), '#fff', bigMsg.c, 9); ctx.globalAlpha = 1; }
+    if (bigMsg) { const k = Math.min(1, bigMsg.life * 7), size = Math.min(32, W * 0.9 / bigMsg.text.length), by = st.phase === 'jump' || st.phase === 'tug' ? H * 0.47 : st.phase === 'fly' ? H * 0.34 : H * 0.19; ctx.globalAlpha = Math.min(1, (bigMsg.max - bigMsg.life) * 4); text(bigMsg.text, W / 2, by, size * (1.4 - 0.4 * k), '#fff', bigMsg.c, 9); if (bigMsg.sub) text(bigMsg.sub, W / 2, by + size * 1.05, Math.min(20, W * 0.92 / bigMsg.sub.length), '#fff', bigMsg.c, 6); ctx.globalAlpha = 1; }
     if (st.phase === 'climb') text('×' + st.mult.toFixed(1), W / 2, H * 0.24, 54 + Math.sin(clock * 10) * 3, '#fff', '#c25a00', 12);
   }
   function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (st) { if (sheet.hidden || st.status !== 'play') update(dt); if (due(now)) draw(); } requestAnimationFrame(frame); }
@@ -544,10 +550,12 @@
   function tips() {
     if (st.status !== 'ready') return;
     newTips = [...new Set(st.items.map(kindKey))].filter((k) => k && !save.seen[k]).slice(0, H < 520 ? 1 : 2);
+    const jobs = [...new Set(st.items.filter((o) => o.t === 'gate').flatMap((o) => o.ps.filter((q) => q.op === 'job').map((q) => q.v)))], room = H < 520 ? 1 : 2;
+    if (jobs.length) newTips = newTips.filter((k) => k !== 'job').slice(0, room - 1);
     const bossKey = st.boss && st.items.find((o) => o.boss).boss;
     $('goalTip').textContent = st.mode === 'daily' ? 'だれでも同じ道・はじめの数は' + E.DAILY_START + '羽' : (st.kind ? KINDS[st.kind] + '・' : '') + 'ゴールは ' + (bossKey ? BOSS[bossKey][0] : ENDS[st.end]);
-    $('tips').innerHTML = newTips.map((k) => `<div><i data-th="${k}"></i><p><b>${INFO[k][0]}</b>${INFO[k][1]}</p></div>`).join('') + (bossKey && newTips.length < (H < 520 ? 1 : 2) ? `<div><i data-th="B${bossKey}"></i><p><b>${BOSS[bossKey][0]}</b>${BOSS[bossKey][1]}。赤い場所からにげます。</p></div>` : '');
-    putThumbs($('tips'));
+    $('tips').innerHTML = (jobs.length ? `<div class="jobs"><p><b>このコースで変身できるもの</b>${jobs.map((k) => `<span><i data-pic="j${k}:26"></i>${JOB[k][0]}：${JOB[k][2]}</span>`).join('')}</p></div>` : '') + newTips.map((k) => `<div><i data-th="${k}"></i><p><b>${INFO[k][0]}</b>${INFO[k][1]}</p></div>`).join('') + (bossKey && newTips.length + (jobs.length ? 1 : 0) < room ? `<div><i data-th="B${bossKey}"></i><p><b>${BOSS[bossKey][0]}</b>${BOSS[bossKey][1]}。赤い場所からにげます。</p></div>` : '');
+    putPics($('tips')); putThumbs($('tips'));
   }
   function putThumbs(root) { root.querySelectorAll('[data-th]').forEach((el) => { const t = thumb(el.dataset.th), c = document.createElement('canvas'); c.width = t.width; c.height = t.height; c.getContext('2d').drawImage(t, 0, 0); c.className = 'th'; el.replaceWith(c); }); }
   function buy(k) {
@@ -583,13 +591,14 @@
   let acts = {};
   function pic(skin, w, front) {
     const c = document.createElement('canvas'), d = 2; c.width = w * d; c.height = w * 1.15 * d; c.style.width = w + 'px'; c.style.height = w * 1.15 + 'px';
-    const g = c.getContext('2d'); g.scale(d, d); g.translate(w / 2, w * 1.08); if (skin[0] === 'b') boss(g, w * 0.34, skin.slice(1), 0); else if (skin[0] === 'f') friend(g, w * (skin === 'fpeacock' ? 0.24 : skin === 'fostrich' ? 0.26 : 0.34), skin.slice(1), true, 0); else chick(g, w * 0.34, skin, front !== false, 0);
+    const g = c.getContext('2d'); g.scale(d, d); g.translate(w / 2, w * 1.08); if (skin[0] === 'j') chick(g, w * 0.34, save.skin, true, 0, skin.slice(1)); else if (skin[0] === 't') g.drawImage(thing(skin.slice(1)), -w * 0.4, -w * 0.88, w * 0.8, w * 0.8); else if (skin[0] === 'b') boss(g, w * 0.34, skin.slice(1), 0); else if (skin[0] === 'f') friend(g, w * (skin === 'fpeacock' ? 0.24 : skin === 'fostrich' ? 0.26 : 0.34), skin.slice(1), true, 0); else chick(g, w * 0.34, skin, front !== false, 0);
     return c;
   }
+  function putPics(root) { root.querySelectorAll('[data-pic]').forEach((el) => { const [k, w] = el.dataset.pic.split(':'); el.replaceWith(pic(/\d/.test(k) ? +k : k, +w)); }); }
   function dialog(html, actions) {
     drag = null; keyDir = 0;
     card.innerHTML = html; acts = actions; sheet.hidden = false;
-    card.querySelectorAll('[data-pic]').forEach((el) => { const [k, w] = el.dataset.pic.split(':'); el.replaceWith(pic(/\d/.test(k) ? +k : k, +w)); });
+    putPics(card);
     putThumbs(card);
     const b = card.querySelector('button.main') || card.querySelector('button'); if (b) b.focus({ preventScroll: true });
     card.scrollTop = 0;
@@ -636,7 +645,11 @@
     const row = (k, n, d, ok) => `<div class="${ok ? '' : 'off'}">${ok ? `<i data-th="${k}"></i>` : '<i class="q">？</i>'}<p><b>${ok ? n : '？？？'}</b>${ok ? d : 'まだ会っていません'}</p></div>`;
     const ks = Object.keys(INFO), bs = E.BOSSES;
     dialog(`<h2>しかけ図鑑</h2><p class="sub">見つけた数 ${bookN()} / ${ks.length + bs.length}</p>
-      <div class="book">${ks.map((k) => row(k, INFO[k][0], INFO[k][1], save.seen[k])).join('')}</div><h3>ボス</h3><div class="book">${bs.map((k) => row('B' + k, BOSS[k][0], BOSS[k][1] + '。', save.seen['B' + k])).join('')}</div>
+      <h3>変身（やくわりゲート）</h3><div class="book">${E.JOBS.map((k) => `<div><i data-pic="j${k}:58"></i><p><b>${JOB[k][0]}</b>${JOB[k][1]}</p></div>`).join('')}</div>
+      <p class="sub">コースの終わりか、つぎの変身まで続きます</p>
+      <h3>どうぐ</h3><div class="book">${Object.keys(TOOL).map((k) => `<div><i data-pic="t${k}:58"></i><p><b>${TOOL[k][0]}</b>${TOOL[k][1]}</p></div>`).join('')}</div>
+      <h3>おまもり（たまごの巣）</h3><div class="book plain">${E.CARDS.map((k) => `<div><p><b>${CARDS[k][0]}</b>${CARDS[k][1]}</p></div>`).join('')}</div>
+      <h3>しかけ</h3><div class="book">${ks.map((k) => row(k, INFO[k][0], INFO[k][1], save.seen[k])).join('')}</div><h3>ボス</h3><div class="book">${bs.map((k) => row('B' + k, BOSS[k][0], BOSS[k][1] + '。', save.seen['B' + k])).join('')}</div>
       <div class="btns"><button type="button" class="main" data-a="back">もどる</button></div>`, { back: () => showMenu(menuFirst) });
   }
 
@@ -678,7 +691,7 @@
         <li>画面を<b>左右にドラッグ</b>すると、ひよこの群れが動きます（パソコンは ← → キーでも）。</li>
         <li><b>青いゲート</b>（＋ ×）で増え、<b>赤いゲート</b>（− ÷）で減ります。むらさきのゲートは、変身や、ふしぎゲートです。</li>
         <li><b>カラスの群れ</b>とぶつかると、同じ数ずついなくなります。よけられる群れもいます。</li>
-        <li>道の<b>しかけ</b>は、進むほど新しいものが出てきます。くわしくは「図鑑」で見られます。</li>
+        <li>道の<b>しかけ</b>は、進むほど新しいものが出てきます。くわしくは「図鑑」で見られます。変身・どうぐ・おまもりの効きめも、図鑑にあります。</li>
         <li>途中の<b>たまごの巣</b>で、3つのおまもりから1つえらびます。</li>
         <li>ゴールは4種類。<b>階段</b>（のこった数）・<b>大ジャンプ</b>（まん中でタップ）・<b>つなひき</b>（連打）・5コースごとの<b>ボス</b>（赤くなった場所からにげる）。</li>
         <li>1羽もいなくなったら失敗。失敗しても、進んだ分のたねがもらえます。</li>
