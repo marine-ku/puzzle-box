@@ -215,7 +215,7 @@
     const v = E.windAt(st), s = E.windSoon(st); if (v) { ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.beginPath(); for (let k = 0; k < 12; k++) { const x = x0 + ((hash(k + 7) * w + clock * v * 6) % w + w) % w, y = y0 + hash(k + 70) * h; ctx.moveTo(x, y); ctx.lineTo(x - Math.sign(v) * 34, y); } ctx.stroke(); } if (s && Math.sin(clock * 14) > -0.3) for (let q = 0; q < 3; q++) { const x = 180 + s * (q * 26 - 26), y = y0 + 74; path(ctx, [[x - s * 7, y - 11], [x + s * 5, y], [x - s * 7, y + 11]], '#3a2348', 10); path(ctx, [[x - s * 7, y - 11], [x + s * 5, y], [x - s * 7, y + 11]], '#ffe14a', 5.4); }
   }
   // はじめて遊ぶときの、その場の案内
-  function hint() { if (save.stats.lands + st.lands > 5 || st.t > 60) return; const p = st.p, m = p.on ? (p.charge > 0 ? ['いきおいがたまったら、はなします', '矢印のところまで、とべます'] : ['画面を長おしして、はなすとジャンプ', '長くおすほど、高くとべます']) : ['空中では、指を左右になぞって動きます', '落ちてくる物の上に乗りましょう']; const y = Math.min(500, Y(p.y) + 52); label(ctx, m[0], 180, y, 17); label(ctx, m[1], 180, y + 25, 14, '#ffe9a0'); }
+  function hint() { if (st.p.on && st.p.need > 0.7) { const y = Math.max(60, Y(st.p.y) - 116); label(ctx, 'いちど指をはなします', 180, y, 17); label(ctx, 'もういちど長おしすると、とべます', 180, y + 25, 14, '#ffe9a0'); return; } if (save.stats.lands + st.lands > 5 || st.t > 60) return; const p = st.p, m = p.on ? (p.charge > 0 ? ['いきおいがたまったら、はなします', '矢印のところまで、とべます'] : ['画面を長おしして、はなすとジャンプ', '長くおすほど、高くとべます']) : ['空中では、指を左右になぞって動きます', '落ちてくる物の上に乗りましょう']; const y = Math.min(500, Y(p.y) + 52); label(ctx, m[0], 180, y, 17); label(ctx, m[1], 180, y + 25, 14, '#ffe9a0'); }
 
   // ---------- 音 ----------
   let ac = null;
@@ -373,7 +373,7 @@
       <ul>
         <li>画面を<b>長おし</b>すると力がたまり、<b>はなすとジャンプ</b>します。長くおすほど、高くとべます。</li>
         <li>空中では、指を<b>左右になぞる</b>と動きます。落ちてくる物の上に乗りましょう。</li>
-        <li>空中でさわったままにすると、乗ったときに、すぐ力をためはじめます。</li>
+        <li>さわったまま乗っても、とびません。いちど指をはなして、また長おしします。</li>
         <li>画面の下まで落ちると、おしまいです（はじめに、1回だけもどれる<b>天使のはね</b>をもっています）。乗った物も落ちていくので、早めに次へとびましょう。</li>
         <li>まん中に乗ると<b>ぴったり</b>。3回つづけると、次が<b>スーパージャンプ</b>になります。</li>
         <li>高くのぼるほど、<b>250mごとに景色が変わり、新しい物が1つずつ出てきます</b>。空は、どこまでも続きます。</li>

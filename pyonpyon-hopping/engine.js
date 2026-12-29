@@ -66,14 +66,14 @@
     if (o.ride) o.ride += h; const on = o.ride > 0; let vy = -v;
     if (o.k === 'tissue' && on) vy = -v - Math.min(95, o.ride * 130); else if (o.k === 'iwa' && on) vy = -v * 1.25; else if (o.k === 'fusen' && on) vy = 95; else if (o.k === 'rocket' && o.ride > 0.35) vy = Math.min(460, (o.ride - 0.35) * 900); else if (o.k === 'fune') vy = -v + Math.cos(o.t * 1.9 + o.ph) * 64; else if (o.k === 'ufo') vy = -v + Math.cos(o.t * 2 + o.ph) * 76; o.v = vy; o.y += vy * h;
     if (o.k === 'kasa') o.x = clamp(o.x0 + Math.sin(o.t * 1.7 + o.ph) * 30, o.w / 2, W - o.w / 2); else if (o.k === 'happa') o.x = clamp(o.x0 + Math.sin(o.t * 1.15 + o.ph) * 74, o.w / 2, W - o.w / 2); else if (o.k === 'ufo') o.x = clamp(o.x0 + Math.sin(o.t * 2 + o.ph) * 38, o.w / 2, W - o.w / 2); else if (o.vx) { o.x += o.vx * h; if (o.x < o.w / 2 + 4) o.vx = Math.abs(o.vx); else if (o.x > W - o.w / 2 - 4) o.vx = -Math.abs(o.vx); } else if (o.k === 'donut') o.w = o.w0 * (0.74 + 0.26 * Math.cos(o.t * 1.7 + o.ph));
-    if ((o.k === 'awa' && o.ride > 0.95) || (o.k === 'fusen' && o.ride > 2.8) || (o.k === 'rocket' && o.ride > 1.9)) o.gone = 1;
+    if ((o.k === 'awa' && o.ride > 1.2) || (o.k === 'fusen' && o.ride > 2.8) || (o.k === 'rocket' && o.ride > 1.9)) o.gone = 1;
   }
   const windAt = (st) => { if (!foesAt(st, st.p.y).includes('kaze')) return 0; const p = st.t % 8, dir = Math.floor(st.t / 8 + st.seed) % 2 ? 1 : -1; return p > 4 && p < 7 ? dir * 75 * Math.min(1, (p - 4) * 3, (7 - p) * 3) : 0; };
   const windSoon = (st) => { const p = st.t % 8; return foesAt(st, st.p.y).includes('kaze') && p > 2.7 && p <= 4 ? (Math.floor(st.t / 8 + st.seed) % 2 ? 1 : -1) : 0; };
 
   // ---------- 1こま進める。inp：{ hold: 押しているか, dx: 左右に動いた量, tap: 空中で軽くタップしたか } ----------
   function step(st, dt, inp) {
-    const ev = []; if (st.status !== 'play') return ev; const n = Math.max(1, Math.ceil(dt * 120 - 1e-6)), h = dt / n, p = st.p; if (inp.dx) p.want = clamp(p.want + inp.dx, 10, W - 10); if (inp.tap && !p.on && pw(st, 'twice') && !p.dj && p.warp <= 0 && p.stun <= 0) { p.dj = 1; p.vy = topV(st) * 0.72; ev.push({ t: 'twice', x: p.x, y: p.y }); }
+    const ev = []; if (st.status !== 'play') return ev; const n = Math.max(1, Math.ceil(dt * 120 - 1e-6)), h = dt / n, p = st.p; if (!inp.hold) p.need = 0; else if (p.need && p.on) p.need += dt; if (inp.dx) p.want = clamp(p.want + inp.dx, 10, W - 10); if (inp.tap && !p.on && pw(st, 'twice') && !p.dj && p.warp <= 0 && p.stun <= 0) { p.dj = 1; p.vy = topV(st) * 0.72; ev.push({ t: 'twice', x: p.x, y: p.y }); }
     for (let q = 0; q < n; q++) {
       st.t += h; if (st.mode === 'time' && (st.left -= h) <= 0) { st.left = 0; st.status = 'over'; ev.push({ t: 'over', why: 'time' }); return ev; }
       for (const o of st.objs) moveObj(st, o, h); const fz = fallOf(st, st.cam + 300); st.top -= fz * h; for (const i of st.items) i.y -= fz * 0.9 * h; foes(st, h, ev);
@@ -83,14 +83,14 @@
         else {
           const ox = o.px === undefined ? o.x : o.px; o.px = o.x; p.want += o.x - ox; p.x += o.x - ox; if (o.k === 'koori') { const s = (p.x >= o.x ? 1 : -1) * 34 * h; p.x += s; p.want += s; if (Math.abs(p.x - o.x) > o.w / 2 + 2) { p.on = 0; p.charge = 0; p.vy = 0; ev.push({ t: 'slip', x: p.x, y: p.y }); } } const m = Math.max(4, o.w / 2 - 4); if (p.on && o.k !== 'koori') p.want = clamp(p.want, Math.max(10, o.x - m), Math.min(W - 10, o.x + m)); p.y = o.y;
           if (p.on && o.k === 'kujira' && o.ride > 1.5) { p.on = 0; p.charge = 0; p.dj = 0; o.ride = 0; p.vy = topV(st) * 1.35; ev.push({ t: 'spout', x: o.x, y: o.y }); }
-          if (p.on) { if (inp.hold) { const c0 = p.charge; p.charge = Math.min(1, p.charge + h * (o.k === 'zabuton' ? 2 : 1) / chargeT(st)); if (p.charge >= 1 && c0 < 1) ev.push({ t: 'full' }); } else if (p.charge > 0) { const s = p.boost ? 1.22 : 1; p.vy = lerp(300, topV(st), Math.min(1, p.charge)) * s; ev.push({ t: 'jump', x: p.x, y: p.y, c: p.charge, s: p.boost }); p.boost = 0; p.charge = 0; p.on = 0; p.dj = 0; } }
+          if (p.on) { if (inp.hold && !p.need) { const c0 = p.charge; p.charge = Math.min(1, p.charge + h * (o.k === 'zabuton' ? 2 : 1) / chargeT(st)); if (p.charge >= 1 && c0 < 1) ev.push({ t: 'full' }); } else if (p.charge > 0) { const s = p.boost ? 1.22 : 1; p.vy = lerp(300, topV(st), Math.min(1, p.charge)) * s; ev.push({ t: 'jump', x: p.x, y: p.y, c: p.charge, s: p.boost }); p.boost = 0; p.charge = 0; p.on = 0; p.dj = 0; } }
         }
       }
       const far = p.want - p.x, sp = p.stun > 0 ? 0 : (p.on ? 260 : 460) * h; p.x += clamp(far, -sp, sp); if (Math.abs(p.x - x0) > 0.4) p.dir = p.x > x0 ? 1 : -1;
       if (!p.on) {
         if (wind) { p.x = clamp(p.x + wind * h, 10, W - 10); p.want = clamp(p.want + wind * h, 10, W - 10); }
         if (p.warp > 0) { p.warp -= h; p.vy = 640; p.y += p.vy * h; if (p.warp <= 0) p.vy = 420; }
-        else { const y0 = p.y; p.vy -= grav(st) * h; const lim = -520 * (1 - 0.24 * pw(st, 'chute')); if (p.vy < lim) p.vy = lim; p.y += p.vy * h; if (p.vy < 0 && p.stun <= 0.25) land(st, y0, h, ev); }
+        else { const y0 = p.y; p.vy -= grav(st) * h; const lim = -520 * (1 - 0.24 * pw(st, 'chute')); if (p.vy < lim) p.vy = lim; p.y += p.vy * h; if (p.vy < 0 && p.stun <= 0.25) { land(st, y0, h, ev); if (p.on && inp.hold) p.need = 1e-4; } }   // さわったまま着地したら、いちどはなすまで、力はためない
       }
       pickUp(st, h, ev); if (p.y > st.high) st.high = p.y; const z = zoneOf(st.high + 1); if (z > st.zone) { st.zone = z; st.pend++; ev.push({ t: 'zone', z }); if (st.mode === 'time') st.pend = 0; } if (st.fz !== st.zone && st.high - st.zone * ZONE > ZONE / 2) { st.fz = st.zone; const q = zoneAt(st, st.high); for (const k of q.foes) if (!q.old.includes(k)) ev.push({ t: 'foe', k }); }
       const want = p.y - SEE; if (want > st.cam) st.cam += (want - st.cam) * Math.min(1, 7 * h);
