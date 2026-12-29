@@ -227,13 +227,23 @@
     else if (kind === 'wind') tone(320, 180, 0.6, 0, 'sine', 0.05); else if (kind === 'tick') tone(880, 880, 0.07, 0, 'square', 0.04); else if (kind === 'fever') [0, 0.08, 0.16, 0.24, 0.32].forEach((a, i) => tone(523 * [1, 1.26, 1.5, 1.68, 2][i], 530 * [1, 1.26, 1.5, 1.68, 2][i], 0.16, a, 'triangle', 0.12)); else if (kind === 'over') [0, 0.14, 0.28].forEach((a, i) => tone(392 / (1 + i * 0.25), 350 / (1 + i * 0.25), 0.2, a, 'triangle', 0.14)); else if (kind === 'win') [0, 0.1, 0.2, 0.3, 0.45].forEach((a, i) => { const f = 523 * [1, 1.26, 1.5, 2, 2.52][i]; tone(f, f, 0.25, a, 'triangle', 0.16); });
   }
 
+  // ---------- 横になぞったとき、ブラウザの「前のページに戻る」が動かないようにする ----------
+  // 1. 遊んでいる間は、指をふれた時のブラウザの動きを止める（iPhone の、画面の端からなぞって戻る操作）
+  document.addEventListener('touchstart', (e) => { if (canPlay() && e.cancelable && !e.target.closest('button,a')) e.preventDefault(); }, { passive: false });
+  // 2. それでも戻ったとき（Android の戻る操作など）は、1回目はページを出ずに、ゲームを止めるだけにする。続けてもう1回で、ほんとうに戻る
+  let held = !!(history.state && history.state.ringo);
+  function holdBack() { if (held) return; try { history.pushState({ ringo: 1 }, ''); held = true; } catch (e) { /* なくてもよい */ } }
+  window.addEventListener('popstate', () => { if (!held) return; held = false; if (canPlay()) { drag = null; paused = true; persist(); } else if (!sheet.hidden) history.back(); });
+
   // ---------- 操作：なぞって線を引く。線を軽くさわると消せる ----------
   const PACES = [['ゆっくり', 0.78], ['ふつう', 1], ['はやい', 1.25]];
   let drag = null, idle = 0, paused = false, pops = [], parts = [], went = false;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const canPlay = () => st && live(st) && !busy && sheet.hidden;
   const at = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - OX) / Z, (e.clientY - r.top - OY) / Z]; };
-  cv.addEventListener('pointerdown', (e) => { if (!canPlay() || drag) return; idle = 0; went = true; if (paused) { paused = false; return; } const [x, y] = at(e); drag = { id: e.pointerId, x, y, s: null }; try { cv.setPointerCapture(e.pointerId); } catch (q) { /* なくてもよい */ } });
+  function press(e) { if (!canPlay() || drag) return; holdBack(); idle = 0; went = true; if (paused) { paused = false; return; } const [x, y] = at(e); drag = { id: e.pointerId, x, y, s: null }; try { cv.setPointerCapture(e.pointerId); } catch (q) { /* なくてもよい */ } }
+  // 画面の外がわの細いふちから引き始めても、線が引ける
+  document.addEventListener('pointerdown', (e) => { const b = cv.getBoundingClientRect(); if (e.target === cv || (e.clientY > b.top && e.clientY < b.bottom && !e.target.closest('button,a'))) press(e); });
   cv.addEventListener('pointermove', (e) => { if (!drag || drag.id !== e.pointerId) return; idle = 0; const [x, y] = at(e); if (drag.s || Math.hypot(x - drag.x, y - drag.y) > 9) drag.s = E.fitLine(st, drag.x, drag.y, x, y); });
   cv.addEventListener('pointerup', (e) => {
     if (!drag || drag.id !== e.pointerId) return; const d = drag; drag = null; if (!canPlay()) return; if (!d.s) { const l = E.rubLine(st, d.x, d.y); if (l) { melts.push({ s: l.s, t: 0 }); snd('miss'); } return; }
