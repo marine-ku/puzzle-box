@@ -29,6 +29,14 @@
     vdagger: { n: 'どくのナイフ', t: ['weapon'], r: 2, s: ['X'], cd: 1.1, st: 0.6, fx: [['dmg', 3], ['poison', 1]], mix: ['dagger', 'greenp'] },
     ssword: { n: '流れ星の剣', t: ['weapon', 'magic'], r: 4, s: ['X', 'X', 'X'], cd: 1.5, st: 1.2, fx: [['dmg', 26]], crit: 0.3, on: ['magic', [['power', 1]]], mix: ['sword', 'star'] },
     tham: { n: 'かみなりハンマー', t: ['weapon', 'magic'], r: 4, s: ['XXX', '.X.', '.X.'], cd: 3.2, st: 3, fx: [['dmg', 75], ['stop', 2.5]], mix: ['hammer', 'thunder'] },
+    yoyo: { n: 'ヨーヨー', t: ['weapon', 'tool'], r: 1, s: ['X'], cd: 1.3, st: 0.5, fx: [['dmg', 2]], crit: 0.25 },
+    katana: { n: '三日月の刀', t: ['weapon'], r: 3, s: ['X', 'X', 'X'], cd: 1.4, st: 1.3, fx: [['dmg', 13]], crit: 0.15 },
+    lspear: { n: 'こおりのやり', t: ['weapon'], r: 3, s: ['X', 'X', 'X'], cd: 1.9, st: 1.4, fx: [['dmg', 11], ['cold', 2]], per: near('empty', { dmg: 3 }), mix: ['spear', 'ice'] },
+    tclub: { n: 'てつのこんぼう', t: ['weapon'], r: 3, s: ['X', 'X'], cd: 2.8, st: 2.2, fx: [['crack', 10], ['dmg', 23]], mix: ['club', 'whet'] },
+    sboom: { n: '星めぐりブーメラン', t: ['weapon', 'magic'], r: 3, s: ['XX', 'X.'], cd: 2, st: 1.2, fx: [['dmg', 7], ['dmg', 7], ['dmg', 7]], mix: ['boom', 'mstone'] },
+    dwhip: { n: 'どくばらのムチ', t: ['weapon'], r: 4, s: ['X.', 'XX'], cd: 1.6, st: 1, fx: [['dmg', 13], ['poison', 3]], mix: ['whip', 'emer'] },
+    rrapier: { n: 'ルビーのレイピア', t: ['weapon', 'gem'], r: 4, s: ['X', 'X', 'X'], cd: 0.9, st: 0.8, fx: [['dmg', 14], ['heal', 3]], crit: 0.35, mix: ['rapier', 'ruby'] },
+    ckasa: { n: 'すいしょうのかさ', t: ['weapon', 'armor'], r: 4, s: ['X', 'X', 'X'], cd: 2.1, st: 1.2, fx: [['dmg', 20], ['block', 16]], mix: ['kasa', 'dia'] },
     // 防具
     wshield: { n: '木の盾', t: ['armor'], r: 1, s: ['X', 'X'], cd: 2.8, fx: [['block', 6]] },
     cap: { n: '革のぼうし', t: ['armor'], r: 1, s: ['XX'], start: [['block', 14]] },
@@ -55,6 +63,9 @@
     pot: { n: 'ぐつぐつなべ', t: ['food', 'tool'], r: 3, s: ['XX', 'XX'], cd: 4, fx: [['sta', 2], ['heal', 8]], per: near('food', { amt: 3 }) },
     cake: { n: 'お祝いケーキ', t: ['food'], r: 3, s: ['XX', 'XX'], cd: 5, fx: [['heal', 16], ['sta', 3], ['power', 2]] },
     fmeat: { n: '火をふく肉', t: ['food'], r: 3, s: ['XX'], cd: 4, fx: [['burn', 6], ['power', 2], ['sta', 2]], mix: ['meat', 'chili'] },
+    suika: { n: 'すいか', t: ['food'], r: 2, s: ['XX'], cd: 4.5, fx: [['heal', 11], ['sta', 1]] },
+    curry: { n: 'からくちカレー', t: ['food'], r: 3, s: ['XX'], cd: 3.8, fx: [['heal', 8], ['sta', 3], ['burn', 5]], mix: ['onigiri', 'chili'] },
+    wpot: { n: 'まじょのなべ', t: ['food', 'magic', 'tool'], r: 4, s: ['XX', 'XX'], cd: 3.6, fx: [['heal', 14], ['poison', 3], ['mana', 1]], per: near('food', { amt: 4 }), mix: ['pot', 'mush'] },
     // 魔法
     mstone: { n: 'まりょく石', t: ['gem', 'magic'], r: 1, s: ['X'], cd: 2.4, fx: [['mana', 1]] },
     staff: { n: '木のつえ', t: ['magic'], r: 1, s: ['X', 'X'], cd: 2.6, mp: 1, fx: [['dmg', 9]] },
@@ -67,6 +78,9 @@
     orb: { n: '水晶玉', t: ['magic', 'gem'], r: 3, s: ['XX', 'XX'], cd: 2.4, fx: [['mana', 3]], aura: near('magic', { dmg: 9 }) },
     thunder: { n: 'かみなりの書', t: ['magic'], r: 3, s: ['XX', 'XX'], cd: 3.6, mp: 5, fx: [['dmg', 52], ['stop', 1]] },
     bigbang: { n: 'ほしぞらの書', t: ['magic'], r: 4, s: ['XX', 'XX'], cd: 3.2, mp: 5, fx: [['dmg', 60], ['burn', 8], ['cold', 4]], mix: ['book', 'star'] },
+    sensu: { n: 'かぜのせんす', t: ['magic', 'tool'], r: 2, s: ['XX'], cd: 2.2, mp: 1, fx: [['dmg', 10], ['sta', 1]] },
+    tstaff: { n: 'かみなりのつえ', t: ['magic'], r: 4, s: ['X', 'X', 'X'], cd: 2.4, mp: 3, fx: [['dmg', 42], ['stop', 1]], mix: ['staff', 'thunder'] },
+    sbroom: { n: '流れ星のほうき', t: ['magic', 'tool'], r: 4, s: ['XXXX'], aura: { at: 'row', tag: 'magic', m: { spd: 0.6, dmg: 6 } }, start: [['mana', 6]], mix: ['broom', 'star'] },
     // 薬
     redp: { n: '赤い薬', t: ['potion'], r: 1, s: ['X'], half: [['heal', 16]] },
     greenp: { n: 'どくの薬', t: ['potion'], r: 1, s: ['X'], start: [['poison', 2]] },
@@ -78,6 +92,8 @@
     flask: { n: '実験フラスコ', t: ['tool', 'potion'], r: 3, s: ['XX', 'X.'], cd: 4, fx: [['poison', 2]], aura: near('potion', { mul: 0.6 }) },
     vpot: { n: 'どくの大つぼ', t: ['potion'], r: 3, s: ['XX', 'XX'], cd: 2.8, fx: [['poison', 3]], mix: ['greenp', 'mush'] },
     bbomb: { n: '大ばくだん', t: ['potion', 'tool'], r: 3, s: ['XX', 'XX'], start: [['dmg', 60], ['burn', 8]], mix: ['bomb', 'chili'] },
+    firep: { n: '火の薬', t: ['potion'], r: 1, s: ['X'], start: [['burn', 6]] },
+    rainp: { n: 'にじの薬', t: ['potion', 'magic'], r: 3, s: ['X', 'X'], start: [['mana', 6], ['regen', 2]], half: [['heal', 34]], mix: ['redp', 'bluep'] },
     // 石
     fire: { n: 'ほのお石', t: ['gem'], r: 1, s: ['X'], aura: near('weapon', { add: ['burn', 1] }) },
     ice: { n: 'こおり石', t: ['gem'], r: 1, s: ['X'], aura: near('weapon', { add: ['cold', 1] }) },
@@ -86,6 +102,8 @@
     emer: { n: 'エメラルド', t: ['gem'], r: 3, s: ['X'], aura: near('weapon', { add: ['poison', 1], dmg: 2 }) },
     dia: { n: 'ダイヤ', t: ['gem'], r: 3, s: ['X'], aura: near('armor', { mul: 0.5 }) },
     star: { n: 'ほしのかけら', t: ['gem', 'magic'], r: 4, s: ['X'], aura: near('any', { spd: 0.3 }) },
+    kohaku: { n: 'こはく', t: ['gem'], r: 2, s: ['X'], aura: near('weapon', { spd: 0.13 }) },
+    opal: { n: 'にじの石', t: ['gem', 'magic'], r: 4, s: ['X'], aura: near('weapon', { add: ['poison', 2], dmg: 7, spd: 0.15 }), mix: ['ruby', 'emer'] },
     // 道具
     clover: { n: 'よつば', t: ['tool'], r: 1, s: ['X'], aura: near('weapon', { crit: 0.12 }) },
     bank: { n: 'ちょきん箱', t: ['tool'], r: 1, s: ['XX'], coin: 2 },
@@ -94,6 +112,9 @@
     magnet: { n: 'じしゃく', t: ['tool', 'gem'], r: 2, s: ['XX'], aura: { at: 'row', tag: 'weapon', m: { dmg: 3 } } },
     flute: { n: 'けものの笛', t: ['tool'], r: 2, s: ['XXX'], cd: 5, fx: [['power', 1]], aura: near('pet', { spd: 0.4 }) },
     watch: { n: '金の時計', t: ['tool'], r: 3, s: ['XX'], aura: near('any', { spd: 0.18 }) },
+    compass: { n: 'らしんばん', t: ['tool'], r: 2, s: ['X'], aura: { at: 'col', tag: 'weapon', m: { spd: 0.14 } } },
+    drum: { n: 'たいこ', t: ['tool'], r: 2, s: ['XX'], cd: 4, fx: [['sta', 2]], aura: near('pet', { dmg: 4 }) },
+    anvil: { n: 'かなとこ', t: ['tool'], r: 3, s: ['XX'], aura: near('armor', { amt: 5, spd: 0.15 }) },
     // 生き物
     chick: { n: 'ひよこ', t: ['pet'], r: 1, s: ['X'], cd: 1.8, fx: [['dmg', 2]] },
     bee: { n: 'みつばち', t: ['pet'], r: 2, s: ['X'], cd: 2.4, fx: [['dmg', 2], ['poison', 1]], per: near('food', { dmg: 2 }) },
@@ -102,7 +123,13 @@
     risu: { n: '食いしんぼうりす', t: ['pet'], r: 2, s: ['X', 'X'], cd: 3, fx: [['dmg', 6]], on: ['food', [['dmg', 5]]] },
     owl: { n: 'ものしりふくろう', t: ['pet', 'magic'], r: 3, s: ['X', 'X'], cd: 2.4, fx: [['dmg', 10], ['mana', 1]] },
     egg: { n: 'なぞのたまご', t: ['pet'], r: 2, s: ['X', 'X'], hatch: 3, to: 'dragon' },
-    dragon: { n: '子りゅう', t: ['pet'], r: 4, s: ['XX', 'XX'], cd: 2.2, fx: [['dmg', 20], ['burn', 4]], per: near('gem', { dmg: 5 }), only: 1 }
+    dragon: { n: '子りゅう', t: ['pet'], r: 4, s: ['XX', 'XX'], cd: 2.2, fx: [['dmg', 20], ['burn', 4]], per: near('gem', { dmg: 5 }), only: 1 },
+    frogp: { n: 'あまがえる', t: ['pet'], r: 1, s: ['X'], cd: 2.4, fx: [['dmg', 2], ['cold', 1]] },
+    kogame: { n: 'こがめ', t: ['pet', 'armor'], r: 2, s: ['XX'], cd: 2.8, fx: [['block', 7], ['heal', 2]] },
+    fbird: { n: 'ほのおどり', t: ['pet'], r: 3, s: ['X', 'X'], cd: 1.6, fx: [['dmg', 9], ['burn', 2]], mix: ['chick', 'fire'] },
+    qbee: { n: 'みつばちの女王', t: ['pet'], r: 3, s: ['XX'], cd: 1.9, fx: [['dmg', 6], ['poison', 2]], per: near('food', { dmg: 3 }), mix: ['bee', 'honey'] },
+    hakase: { n: 'ふくろう博士', t: ['pet', 'magic'], r: 4, s: ['X', 'X'], cd: 2, fx: [['dmg', 18], ['mana', 2]], aura: near('magic', { spd: 0.25 }), mix: ['owl', 'book'] },
+    gdragon: { n: '大りゅう', t: ['pet'], r: 4, s: ['XX', 'XX'], cd: 2, fx: [['dmg', 40], ['burn', 8]], per: near('gem', { dmg: 9 }), mix: ['dragon', 'meat'] }
   };
   // おまもり
   const C = {
@@ -126,15 +153,23 @@
     second: ['あきらめない心', '1回の戦いで1度だけ、体力が0になっても30%で立ち上がります'],
     breath: ['ふかい呼吸', '「げんき」の回復が、50%速くなります'],
     lucky: ['会心のかけら', 'すべての攻撃に、会心が12%つきます'],
-    sew: ['ぬいもの上手', '戦いに勝つたびに、かばんのマスを1つ多く広げられます']
+    sew: ['ぬいもの上手', '戦いに勝つたびに、かばんのマスを1つ多く広げられます'],
+    kira: ['みがき布', 'すぐにマスを4回みがけます。戦いに勝つたびに、もう1回みがけます'],
+    gattai: ['合体の心得', '合体で作った品の効きめが、25%ふえます'],
+    sente: ['先手必勝', '戦いのはじめの5秒間、品がすべて40%速くなります'],
+    kusuri: ['薬の心得', '薬の効きめが、50%ふえます'],
+    jobu: ['じょうぶな体', '最大体力が、15%ふえます'],
+    risoku: ['おりこう貯金', '戦いに勝ったとき、手もとのコイン5まいにつき1まいふえます（5まいまで）']
   };
-  // 主人公: bag=はじめに開いているマス（7×6）
+  // 主人公: bag=はじめに開いているマス（7×6。大きくなると、まわりに広がる）
   const H = {
     usa: { n: 'うさぎの剣士', d: '相手の攻撃を、10回に1回ほどよけます', sp: 'はやわざ', sd: '3秒間、かばんの品がすべて2.5ばいの速さになります', items: ['wsword', 'apple', 'dagger'], bag: ['.......', '.......', '.XXXX..', '.XXXX..', '.XXXX..', '.......'], need: 0 },
     kuma: { n: 'くまの料理人', d: '食べ物の効きめが、35%ふえます', sp: 'いただきます', sd: 'かばんの食べ物が、すべてすぐにはたらきます', items: ['pan', 'onigiri', 'apple'], bag: ['.......', '.......', '..XXX..', '.XXXXX.', '..XXXX.', '.......'], need: 5 },
     kame: { n: 'かめのよろい職人', d: '戦いのはじめに「よろい」が12つきます', sp: 'たいあたり', sd: 'いまの「よろい」と同じだけのダメージをあたえます', items: ['wshield', 'club', 'cap'], bag: ['.......', '..XXX..', '..XXX..', '..XXX..', '..XXX..', '.......'], need: 12 },
     kitsu: { n: 'きつねの魔法使い', d: '戦いのはじめに「まりょく」が3つきます', sp: 'ほしふらし', sd: 'まりょくをすべて使い、1につき大きなダメージをあたえます', items: ['staff', 'mstone', 'mstone'], bag: ['.......', '..XXX..', '..X.X..', '..XXX..', '..XXXX.', '.......'], need: 20 },
-    hari: { n: 'はりねずみの薬師', d: '薬が、はじめにもう1回はたらきます', sp: 'どくばくはつ', sd: '相手の「どく」の4ばいのダメージをあたえます。どくは残ります', items: ['greenp', 'dagger', 'mush'], bag: ['.......', '.......', '.XX.XX.', '.XXXXX.', '..XXX..', '.......'], need: 30 }
+    hari: { n: 'はりねずみの薬師', d: '薬が、はじめにもう1回はたらきます', sp: 'どくばくはつ', sd: '相手の「どく」の4ばいのダメージをあたえます。どくは残ります', items: ['greenp', 'dagger', 'mush'], bag: ['.......', '.......', '.XX.XX.', '.XXXXX.', '..XXX..', '.......'], need: 30 },
+    inu: { n: 'いぬの牧場主', d: '生き物の効きめが、35%ふえます', sp: 'みんな おいで', sd: 'かばんの生き物が、すべてすぐに2回ずつはたらきます', items: ['chick', 'frogp', 'yoyo'], bag: ['.......', '.......', '.XXXX..', '.X..XX.', '.XXXX..', '.......'], need: 40 },
+    hitsuji: { n: 'ひつじの合体職人', d: '合体で作った品の効きめが、20%ふえます', sp: 'もこもこの夢', sd: '相手の技をすべて3秒止めて、体力を回復します', items: ['dagger', 'greenp', 'onigiri'], bag: ['.......', '..XXX..', '.XXXX..', '.XXXX..', '..X....', '.......'], need: 50 }
   };
   // 土地: rule=土地のきまり
   const L = {
@@ -142,6 +177,7 @@
     ice: { n: 'こおりの山', rule: 'ice', d: 'おたがいに「こおり」が4ついて始まります' },
     fire: { n: 'ほのおの谷', rule: 'fire', d: '5秒ごとに、おたがいに「もえる」が2つきます' },
     bog: { n: 'どくの沼', rule: 'bog', d: '体力の回復が、おたがいに半分になります' },
+    sea: { n: 'しおさいの浜', rule: 'sea', d: '6秒ごとに波が来て、おたがいの「よろい」が半分になります' },
     castle: { n: 'よふけの城', rule: 'castle', d: '4秒ごとに、こちらの品が1つ、1.5秒止まります' }
   };
   // 敵: [名前, 土地, 体力の倍率, 絵, 色, 技[[名前, 秒, ops, 大技か]], { start, half, thorns… }, ひとこと], 種類 n=ふつう e=つよい b=ボス
@@ -171,6 +207,12 @@
     hana: ['ひとくいばな', 'bog', 1.15, 'plant', '#d95f8d', [['かみつき', 2.4, [['dmg', 7], ['heal', 4]]], ['いばら', 5, [['thorns', 1]]]], { start: [['thorns', 1]] }, 'かみつくたびに回復します', 'n'],
     numa: ['ぬまのぬし', 'bog', 1.5, 'slime', '#5a7a4a', [['どろ', 2, [['dmg', 6], ['cold', 1]]], ['どくのきり', 4, [['poison', 2]]]], { start: [['regen', 2]] }, '自分で回復します。一気に攻めましょう', 'e'],
     gama: ['大ガマせんにん', 'bog', 1.9, 'frogk', '#5a9a3a', [['したパンチ', 1.7, [['dmg', 7]]], ['どくのゆ', 4, [['poison', 2]]], ['まるのみ', 9, [['dmg', 20], ['heal', 20], ['stop', 2]], 1]], {}, 'どくがたまる前に決着をつけましょう', 'b'],
+    kani: ['かに兵', 'sea', 1.1, 'crab', '#ef6a4a', [['はさみ', 1.9, [['dmg', 6]]], ['かたい こうら', 4, [['block', 12]]]], {}, '波でよろいが流れたときが、攻めどきです', 'n'],
+    kurage: ['しびれくらげ', 'sea', 0.95, 'jelly', '#b9a8f5', [['しょくしゅ', 2, [['dmg', 5]]], ['びりびり', 4.5, [['stop', 2]]]], {}, '品を止めてきます。1つの品にたよらないようにしましょう', 'n'],
+    uni: ['とげうに', 'sea', 1, 'urchin', '#5a4a7a', [['ころがる', 2, [['dmg', 6]]]], { start: [['thorns', 3]] }, '武器を当てると「とげ」が返ってきます。魔法や薬、生き物が向いています', 'n'],
+    fugu: ['ふくれふぐ', 'sea', 1.05, 'puffer', '#ffc95a', [['体あたり', 1.8, [['dmg', 4]]], ['どくのはり', 4, [['poison', 1]]], ['大ふくらみ', 8, [['dmg', 18]], 1]], {}, '波で「よろい」がへります。大技の前にためなおしましょう', 'n'],
+    same: ['はらぺこざめ', 'sea', 1.5, 'shark', '#6f93b5', [['かみつき', 1.6, [['dmg', 8]]], ['いきおい', 5, [['power', 2]]]], { half: [['power', 2]] }, '長引くほど強くなります。一気に攻めましょう', 'e'],
+    tako: ['おおだこ船長', 'sea', 1.9, 'octo', '#d9527a', [['八本パンチ', 1.3, [['dmg', 5]]], ['すみをはく', 4.5, [['cold', 3], ['stop', 1.5]]], ['大しけ', 9, [['dmg', 13], ['dmg', 13]], 1]], { half: [['block', 40]] }, '波のすぐあとは「よろい」がうすくなります。回復も用意しましょう', 'b'],
     obake: ['おばけ', 'castle', 0.9, 'ghost', '#dfe6ff', [['ひやり', 1.7, [['dmg', 5], ['cold', 1]]]], { dodge: 0.25 }, '攻撃を4回に1回よけます。「どく」はよけられません', 'n'],
     gai: ['ガイコツ兵', 'castle', 1, 'skull', '#efe8d6', [['ほねの剣', 1.6, [['dmg', 6]]], ['ほねなげ', 5, [['dmg', 8], ['dmg', 8]]]], { half: [['heal', 0.25]] }, '体力が半分になると、1度だけ組み直して回復します', 'n'],
     yoroi: ['からっぽ鎧', 'castle', 1.2, 'knight', '#8a94ab', [['大剣', 2.8, [['dmg', 13]]], ['かまえる', 3.5, [['block', 14]]]], { start: [['block', 35]] }, 'よろいがとても厚い相手です', 'n'],
@@ -187,6 +229,9 @@
     cloth: ['布屋さん', 'かばんのマスを3つ広げられます'],
     purse: ['落とし物', 'コインを9まいひろいます'],
     trade: ['こうかん屋', '品物を1つ、もっとめずらしい物にかえられます'],
+    shine: ['ほしの砂', 'かばんのマスを3回みがけます。みがいたマスの上の品は、強くなります'],
+    master: ['合体の達人', 'お店に、いまの品と合体できる品がならびます'],
+    camp: ['たき火', 'ハートが1つ回復します。へっていなければ、最大体力が15ふえます'],
     charm: ['つよい敵', '勝つと「おまもり」を1つえらべます']
   };
   root.Data = { TAGS, I, C, H, L, E, R };

@@ -21,7 +21,7 @@
   // ---------- 保存 ----------
   function persist() { save.game = g; if (ready) save.at = Date.now(); localSave(); if (ready) cloudQueue(); }
   function localSave() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* 保存できなくても遊べる */ } }
-  function merge(s) { const o = blank(), r = { ...o, ...s, stats: { ...o.stats, ...(s.stats || {}) } }; const q = r.game, ok = (it) => it && I[it.id]; if (!q || !E.HEROES[q.hero] || !E.FOES[q.foe] || !Array.isArray(q.bag) || ![...q.bag, ...q.bench].every(ok) || !(q.shop || []).every(ok) || q.phase === 'over') r.game = null; return r; }
+  function merge(s) { const o = blank(), r = { ...o, ...s, stats: { ...o.stats, ...(s.stats || {}) } }; const q = r.game, ok = (it) => it && I[it.id]; if (!q || !E.HEROES[q.hero] || !E.FOES[q.foe] || !Array.isArray(q.bag) || ![...q.bag, ...q.bench].every(ok) || !(q.shop || []).every(ok) || q.phase === 'over') r.game = null; else E.migrate(q); return r; }
 
   // ---------- 音 ----------
   let ac = null, lastS = {};
@@ -37,17 +37,18 @@
   }
 
   // ---------- 配置 ----------
-  let W = 0, H = 0, dpr = 1, cs = 40, bagX = 0, vt = 0, L0 = {}, L1 = {}, stamps = new Map(), bg = {};
+  let laid = 7, W = 0, H = 0, dpr = 1, cs = 40, bagX = 0, vt = 0, L0 = {}, L1 = {}, stamps = new Map(), bg = {};
   function layout() {
     const r = $('table').getBoundingClientRect(); if (!r.width || !r.height) return; W = r.width; H = r.height; dpr = Math.min(window.devicePixelRatio || 1, 2);
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); stamps.clear(); bg = {};
-    const tiny = H < 470, benchH = tiny ? 40 : 50, shopH = tiny ? 80 : 104, sMin = tiny ? 54 : 78, gap = 5;
-    cs = Math.floor(Math.min((W - 18) / E.W, (H - benchH - shopH - sMin - gap * 4) / E.H, 58)); bagX = Math.round((W - cs * E.W) / 2); const bh = cs * E.H;
+    const [x0, nx, ny] = view(), tiny = H < 470, low = tiny || (nx > 7 && H < 640), benchH = tiny ? 40 : 50, shopH = low ? 80 : 104, sMin = low ? 54 : 78, gap = 5; laid = nx;
+    cs = Math.floor(Math.min((W - 18) / nx, (H - benchH - shopH - sMin - gap * 4) / ny, 58)); bagX = Math.round((W - cs * nx) / 2) - x0 * cs; const bh = cs * ny;
     const sc = H - bh - benchH - shopH - gap * 4;
     L0 = { scene: sc, bag: sc + gap, bench: sc + bh + gap * 2 + 1, benchH, shop: sc + bh + benchH + gap * 3 + 1, shopH }; L1 = { scene: H - bh - gap * 2, bag: H - bh - gap };
     drawnAt = 0;
   }
   const bagY = () => L0.bag + (L1.bag - L0.bag) * ease(vt), sceneH = () => L0.scene + (L1.scene - L0.scene) * ease(vt), ease = (t) => t * t * (3 - 2 * t);
+  const view = () => (g && g.big ? [0, 9, 7] : [1, 7, 6]);   // 見えているかばん: [左はしの列, 横のマス, たてのマス]
   function stamp(key, w, h, f) {   // 部品の多い絵は、1回描いて使い回す
     let c = stamps.get(key); if (c) return c; if (stamps.size > 220) stamps.clear();
     c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w * dpr)); c.height = Math.max(1, Math.ceil(h * dpr)); c.w = w; c.h = h; const q = c.getContext('2d'); q.scale(dpr, dpr); f(q); stamps.set(key, c); return c;
@@ -61,12 +62,13 @@
   function text(t, x, y, z, f, al, o, ow) { cx.font = `800 ${z}px ${FONT}`; cx.textAlign = al || 'left'; cx.textBaseline = 'middle'; if (o) { cx.lineJoin = 'round'; cx.strokeStyle = o; cx.lineWidth = ow || 4; cx.strokeText(t, x, y); } cx.fillStyle = f || '#fff'; cx.fillText(t, x, y); }
 
   // ---------- 背景 ----------
-  const SKY = { field: ['#9fdcf5', '#e2f6d8', '#a5da8c', '#7cc268', '#63ad54'], ice: ['#9cc4ea', '#e8f4fd', '#d3e6f6', '#b7d4ec', '#eef7fd'], fire: ['#5a2a3a', '#e0683a', '#8a3f35', '#6a2f30', '#54272b'], bog: ['#6a7f8a', '#b8c99a', '#7f9a6a', '#5f7f5a', '#4d6a4a'], castle: ['#1d1d4a', '#5a4288', '#3d3268', '#2f2854', '#3f3860'] };
+  const SKY = { field: ['#9fdcf5', '#e2f6d8', '#a5da8c', '#7cc268', '#63ad54'], ice: ['#9cc4ea', '#e8f4fd', '#d3e6f6', '#b7d4ec', '#eef7fd'], fire: ['#5a2a3a', '#e0683a', '#8a3f35', '#6a2f30', '#54272b'], bog: ['#6a7f8a', '#b8c99a', '#7f9a6a', '#5f7f5a', '#4d6a4a'], sea: ['#7fd0f0', '#eafaf6', '#55bcdc', '#f2dfae', '#e2c68e'], castle: ['#1d1d4a', '#5a4288', '#3d3268', '#2f2854', '#3f3860'] };
   function scenery(land, h) {
     return stamp(`bg${land}|${Math.round(h)}|${Math.round(W)}`, W, h, (q) => {
       const c = SKY[land], K = A.kit(q), gr = q.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, c[0]); gr.addColorStop(0.8, c[1]); q.fillStyle = gr; q.fillRect(0, 0, W, h); const G = h - Math.min(70, h * 0.3);
       if (land === 'castle') { K.ci(W * 0.5, h * 0.22, 20, '#fff2c0'); for (let i = 0; i < 22; i++) K.ci((i * 97) % W, (i * 53) % (G * 0.7), 1.2, '#fff'); q.fillStyle = c[3]; for (const [a, w, t] of [[0.36, 26, 70], [0.44, 50, 46], [0.57, 26, 86]]) { q.fillRect(W * a, G - t, w, t); q.beginPath(); q.moveTo(W * a - 4, G - t); q.lineTo(W * a + w / 2, G - t - 24); q.lineTo(W * a + w + 4, G - t); q.fill(); } }
       if (land === 'field') { K.ci(W * 0.5, h * 0.2, 17, '#fff3b8'); for (const [a, y] of [[0.2, 0.3], [0.78, 0.18]]) for (const [d, e, r] of [[-14, 2, 9], [0, -3, 13], [15, 2, 10]]) K.ci(W * a + d, h * y + e, r, 'rgba(255,255,255,.85)'); }
+      if (land === 'sea') { K.ci(W * 0.5, h * 0.2, 17, '#fff3b8'); K.po([[W * 0.5 - 26, G - 22], [W * 0.5 + 26, G - 22], [W * 0.5 + 17, G - 8], [W * 0.5 - 17, G - 8]], '#a8623a'); K.po([[W * 0.5, G - 24], [W * 0.5, G - 66], [W * 0.5 + 25, G - 30]], '#fff'); for (const [a, y] of [[0.18, 0.3], [0.82, 0.24]]) for (const [d, e, r] of [[-14, 2, 9], [0, -3, 13], [15, 2, 10]]) K.ci(W * a + d, h * y + e, r, 'rgba(255,255,255,.85)'); }
       if (land === 'ice') for (const [a, t] of [[0.15, 0.6], [0.5, 0.75], [0.84, 0.55]]) { K.po([[W * a - 80, G + 6], [W * a, G - G * t], [W * a + 80, G + 6]], '#a9c8e6'); K.po([[W * a - 24, G - G * t * 0.7], [W * a, G - G * t], [W * a + 24, G - G * t * 0.7], [W * a + 8, G - G * t * 0.62], [W * a - 6, G - G * t * 0.68]], '#fff'); }
       if (land === 'fire') { K.po([[W * 0.28, G + 8], [W * 0.44, G * 0.3], [W * 0.58, G * 0.3], [W * 0.76, G + 8]], '#4a2430'); K.po([[W * 0.44, G * 0.3], [W * 0.48, G * 0.5], [W * 0.51, G * 0.36], [W * 0.54, G * 0.56], [W * 0.58, G * 0.3]], '#ffae42'); for (let i = 0; i < 14; i++) K.ci((i * 71) % W, (i * 37) % G, 1.8, '#ffcf6a'); }
       if (land === 'bog') for (const a of [0.08, 0.42, 0.6, 0.94]) { q.strokeStyle = '#4f5f50'; q.lineWidth = 8; q.lineCap = 'round'; q.beginPath(); q.moveTo(W * a, G + 6); q.quadraticCurveTo(W * a + 8, G * 0.6, W * a - 5, G * 0.25); q.moveTo(W * a + 3, G * 0.55); q.lineTo(W * a + 24, G * 0.36); q.stroke(); }
@@ -77,13 +79,23 @@
 
   // ---------- かばんの絵 ----------
   function bagBase() {
-    const key = 'bag' + g.open.join('') + cs, w = cs * E.W + 14, h = cs * E.H + 10;
+    const [x0, nx, ny] = view(), key = 'bag' + g.open.join('') + cs + nx + JSON.stringify(g.shine), w = cs * nx + 14, h = cs * ny + 10, xs = [...Array(nx)].map((q, i) => x0 + i), ys = [...Array(ny)].map((q, i) => i);
     return stamp(key, w, h, (q) => {
       q.fillStyle = '#5a3a26'; q.beginPath(); q.roundRect(0, 0, w, h, 14); q.fill();
-      q.translate(7, 5); const o = (x, y) => E.open(g, x, y);
-      for (const [c, m] of [['#8f5528', -5], ['#b9793f', -2]]) { q.fillStyle = c; q.beginPath(); for (let y = 0; y < E.H; y++) for (let x = 0; x < E.W; x++) if (o(x, y)) q.roundRect(x * cs + m, y * cs + m, cs - 2 * m, cs - 2 * m, 9); q.fill('nonzero'); }
-      for (let y = 0; y < E.H; y++) for (let x = 0; x < E.W; x++) { q.beginPath(); q.roundRect(x * cs + 2, y * cs + 2, cs - 4, cs - 4, 7); q.fillStyle = o(x, y) ? '#dba566' : 'rgba(255,255,255,.045)'; q.fill(); }
+      q.translate(7 - x0 * cs, 5); const o = (x, y) => E.open(g, x, y);
+      for (const [c, m] of [['#8f5528', -5], ['#b9793f', -2]]) { q.fillStyle = c; q.beginPath(); for (const y of ys) for (const x of xs) if (o(x, y)) q.roundRect(x * cs + m, y * cs + m, cs - 2 * m, cs - 2 * m, 9); q.fill('nonzero'); }
+      for (const y of ys) for (const x of xs) { q.beginPath(); q.roundRect(x * cs + 2, y * cs + 2, cs - 4, cs - 4, 7); q.fillStyle = o(x, y) ? ['#dba566', '#f0c860', '#ffdd6a', '#fff09a'][g.shine[y * E.W + x] || 0] : 'rgba(255,255,255,.045)'; q.fill(); }
     });
+  }
+  // みがいたマスの光（品の上にも出す）
+  function twinkle(x, y, n) { const z = Math.round(cs * 0.24); for (let i = 0; i < n; i++) put(stamp('tw' + z, z, z, (q) => { q.translate(z / 2, z / 2); q.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, r = k % 2 ? z * 0.14 : z * 0.45; q.lineTo(Math.cos(a) * r, Math.sin(a) * r); } q.closePath(); q.fillStyle = '#fff'; q.strokeStyle = '#b07a00'; q.lineWidth = 1.6; q.stroke(); q.fill(); }), bagX + (x + 0.95) * cs - z * (1 + i * 0.72), bagY() + (y + 0.06) * cs); }
+  let rubbing = false;   // マスをみがいているところ
+  const pill = () => { const w = rubbing ? 92 : 148; return [W - 8 - w, sceneH() - 36, w, 30]; };
+  function drawRub() {
+    if (b || g.phase !== 'shop' || g.pol <= 0 || (drag && drag.far) || sel) return;
+    if (rubbing) { for (let y = 0; y < E.H; y++) for (let x = 0; x < E.W; x++) if (E.canShine(g, x, y)) { rr(bagX + x * cs + 2.5, bagY() + y * cs + 2.5, cs - 5, cs - 5, 7, null, 'rgba(255,214,40,.95)', 2); } }
+    const [x, y, w, h] = pill(); rr(x, y, w, h, 15, rubbing ? '#fff6e2' : '#ffd23f', '#8a5200', 2.5); text(rubbing ? 'おわる' : `マスをみがく ×${g.pol}`, x + w / 2, y + h / 2 + 1, 14, '#4a2f1c', 'center');
+    if (rubbing) { const t = `みがくマスを、さわってください（あと${g.pol}回）`; cx.font = `800 13px ${FONT}`; const tw = cx.measureText(t).width + 24; rr(W / 2 - tw / 2, L0.bench - 15, tw, 27, 13, '#e8502f', '#fff', 2.5); text(t, W / 2, L0.bench - 1, 13, '#fff', 'center'); }
   }
   const mid = (it) => { const c = E.cells(it); return [bagX + (c.reduce((a, q) => a + q[0], 0) / c.length + 0.5) * cs, bagY() + (c.reduce((a, q) => a + q[1], 0) / c.length + 0.5) * cs]; };
   let popAt = {}, linkC = null, linkK = '';
@@ -104,7 +116,7 @@
   function glowSlot(o, x, y, w, h) { const k = match(o); if (!k) return; ring(() => cx.roundRect(x, y, w, h, 12), k); badge(k, x + w - 11, y + 11, 21); }
   const pulse = () => 0.5 + 0.5 * Math.sin(performance.now() / 260);
   function drawBag(now) {
-    const Y = bagY(); put(bagBase(), bagX - 7, Y - 5);
+    const Y = bagY(); put(bagBase(), bagX + view()[0] * cs - 7, Y - 5);
     if (!b && g.phase === 'shop' && g.cells > 0) for (let y = 0; y < E.H; y++) for (let x = 0; x < E.W; x++) if (E.canOpen(g, x, y)) { const a = bagX + x * cs, d = Y + y * cs; cx.setLineDash([5, 4]); rr(a + 4, d + 4, cs - 8, cs - 8, 7, 'rgba(255,220,120,.2)', '#ffd97a', 2); cx.setLineDash([]); text('＋', a + cs / 2, d + cs / 2 + 1, cs * 0.44, '#ffe9a8', 'center'); }
     const info = bagInfo(), foc = drag && drag.it && g.bag.includes(drag.it) ? null : sel && sel.it && g.bag.includes(sel.it) ? sel.it : null;
     for (const it of g.bag) {
@@ -112,6 +124,7 @@
       if (k !== 1) put(im, x - im.w * (k - 1) / 2, y - im.h * (k - 1) / 2, im.w * k, im.h * k); else put(im, x, y);
       if (b) cooldown(it, x, y, im); else if (I[it.id].hatch) text(`あと${I[it.id].hatch - (it.k || 0)}回`, x + im.w / 2, y + im.h - 9, 11, '#7a3f1a', 'center', '#fff', 3);
     }
+    for (const k in g.shine) twinkle(k % E.W, Math.floor(k / E.W), g.shine[k]);
     if (b) return;
     for (const [a, q] of info.ln) { const hot = foc && (a === foc || q === foc), [x, y, d] = joint(a, q); if (drag && drag.far && (drag.it === a || drag.it === q)) continue; if (hot) { const [x0, y0] = mid(a), [x1, y1] = mid(q); cx.strokeStyle = 'rgba(255,255,255,.95)'; cx.lineWidth = 7; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(x1, y1); cx.stroke(); cx.strokeStyle = '#ffb400'; cx.lineWidth = 3.5; cx.stroke(); } if (d === 1 && !(drag && drag.far)) { const z = Math.round(cs * 0.27); put(stamp('st' + z, z * 1.2, z * 1.2, (c) => A.kit(c).sta(z * 0.6, z * 0.62, z * 0.46, '#ffe04a', '#a86400', 2)), x - z * 0.6, y - z * 0.6); } }
     if (foc) for (const [x, y] of E.cells(foc)) { cx.strokeStyle = '#ff6a3a'; cx.lineWidth = 3; cx.beginPath(); cx.roundRect(bagX + x * cs + 2.5, Y + y * cs + 2.5, cs - 5, cs - 5, 8); cx.stroke(); }
@@ -144,7 +157,7 @@
   }
 
   // ---------- 上の場面（主人公と敵） ----------
-  let hitP = 0, hitE = 0, leap = 0, shake = 0, wiggle = 0, showP = 1, showE = 1, warned = null;
+  let hitP = 0, hitE = 0, leap = 0, wave = 0, shake = 0, wiggle = 0, showP = 1, showE = 1, warned = null;
   const groundY = (h) => h - (b || vt > 0.5 ? Math.min(66, h * 0.33) : 16), charH = (h) => Math.round(Math.min(vt > 0.5 ? 138 : 104, (groundY(h) - (vt > 0.5 ? 62 : 8)) / 1.18));
   const spot = (who) => { const h = sceneH(), y = groundY(h); return who === 'P' ? [W * 0.24, y] : [W * 0.74, y]; };
   function chips(S, x, y, w, right) {   // ついている効果
@@ -163,6 +176,7 @@
     const bob = b && !dead ? Math.sin(now / 210) * 2 : 0, hs = heroS(g.hero, Math.round(z)), fs = foeS(g.foe, bz);
     cx.save(); cx.translate(px + leap * 16 - hitP * 9, y - Math.abs(bob)); if (dead && !b.win) { cx.rotate(-0.5); cx.globalAlpha = 0.75; } put(hs, -hs.w / 2, -hs.h * 0.947); cx.restore();
     const hop = big ? 1 + 0.07 * pulse() : 1; cx.save(); cx.translate(ex + hitE * 11 + (big ? (Math.random() - 0.5) * 2.4 : 0), y + bob * 0.8); if (dead && b.win) { const k = Math.min(1, (now - endAt) / 500); cx.globalAlpha = 1 - k; cx.scale(1 + k * 0.3, 1 - k * 0.7); } cx.scale(hop, hop); put(fs, -fs.w / 2, -fs.h * 0.955); cx.restore();
+    if (wave > 0) { const p = 1 - wave, up = Math.sin(p * Math.PI) * z * 0.62; for (const [c, d, k] of [['rgba(120,205,235,.75)', 0, 1], ['rgba(70,165,215,.7)', 14, -1]]) { cx.fillStyle = c; cx.beginPath(); cx.moveTo(-10, h); for (let x = -10; x <= W + 12; x += 12) cx.lineTo(x, y + 14 + d - up + Math.sin(x / 26 + p * 9 * k) * 6); cx.lineTo(W + 12, h); cx.fill(); } }
     if (vt > 0.6 && b) {
       cx.globalAlpha = Math.min(1, (vt - 0.6) * 3); const w = W / 2 - 14; hpBar(8, 6, w, b.P, showP, '#58c468', E.HEROES[g.hero].n); hpBar(W / 2 + 6, 6, w, b.E, showE, '#ee5a5a', b.f.name); chips(b.P, 9, 43, w); chips(b.E, W / 2 + 7, 43, w);
       // げんき・まりょく
@@ -190,7 +204,7 @@
       if (e.k === 'fire') { const u = e.u; if (u.foe) { hitE = -1; continue; } popAt[u.it.u] = now; const ops = u.fx.length ? u.fx : u.start.length ? u.start : u.on ? u.on[1] : u.half, op = ops[0]; if (op && shots.length < 24) { const [x, y] = mid(u.it), foe = ['dmg', 'crack', 'poison', 'burn', 'cold', 'stop'].includes(op[0]), [tx, ty] = spot(foe ? 'E' : 'P'); shots.push({ x, y, tx, ty: ty - charH(sceneH()) * 0.45, t: 0, id: op[0] === 'dmg' ? u.id : null, s: u.it.s, mk: SHOT.includes(op[0]) ? op[0] : 'dmg' }); if (u.wp) leap = 1; } }
       else if (e.k === 'dmg') { const P = e.to === 'P', d = e.u && !e.u.foe ? 0.18 : 0; if (e.n > 0) float(e.to, e.n, e.kind ? COL[e.kind] : e.crit ? '#ffe04a' : P ? '#ff9a8a' : '#fff', e.crit ? 27 : e.kind ? 16 : 21, null, d); else if (e.bl) float(e.to, e.bl, '#a8d4ff', 15, 'block', d); if (!e.kind) { if (P) { hitP = 1; snd(e.n > 0 ? 'ouch' : 'guard'); if (e.n > b.P.max * 0.12) shake = 1; } else { hitE = 1; snd(e.crit ? 'crit' : e.n > 0 ? 'hit' : 'guard', Math.min(200, e.n * 4)); if (e.crit) shake = Math.max(shake, 0.6); } } }
       else if (e.k === 'heal') { if (e.n >= 1) { if (floats.filter((f) => f.who === e.to).length < 7) float(e.to, '+' + e.n, '#9af0a0', 15); if (e.to === 'P') snd('heal'); } } else if (e.k === 'st') { if (e.s !== 'sta' && floats.filter((f) => f.who === e.to).length < 5) float(e.to, '+' + e.n, '#fff', 13.5, e.s, 0.1); }
-      else if (e.k === 'dodge') float(e.to, 'よけた', '#cfeaff', 16); else if (e.k === 'stop') { if (e.u.foe) float('E', '止まった', '#d8dcf0', 14); else popAt[e.u.it.u] = now; }
+      else if (e.k === 'wave') { snd('guard'); wave = 1; if (!save.told.wave) { save.told.wave = 1; toast('波で「よろい」が半分になりました'); } } else if (e.k === 'dodge') float(e.to, 'よけた', '#cfeaff', 16); else if (e.k === 'stop') { if (e.u.foe) float('E', '止まった', '#d8dcf0', 14); else popAt[e.u.it.u] = now; }
       else if (e.k === 'half') toast(`${b.f.name}が 本気を出しました`); else if (e.k === 'revive') toast('あきらめない心で 立ち上がりました'); else if (e.k === 'tired') toast('長い戦いで、おたがいに体力がへっていきます');
     }
     evs.length = 0;
@@ -236,7 +250,7 @@
   });
   cv.addEventListener('pointermove', (e) => {
     if (!drag || drag.pid !== e.pointerId) return; const [x, y] = at(e); drag.px = x; drag.py = y;
-    if (!drag.far && Math.hypot(x - drag.x0, y - drag.y0) > 9) {
+    if (!rubbing && !drag.far && Math.hypot(x - drag.x0, y - drag.y0) > 9) {
       const f = drag.f; if (!f.it && f.shop === undefined) { drag.far = false; return; } drag.far = true; unselect(); snd('lift'); const o = f.it || g.shop[f.shop]; drag.id = o.id; drag.r = o.r || 0; drag.s = o.s || 1; drag.it = f.it || null; drag.shop = f.shop; const [w, h] = E.size(o.id, drag.r);
       if (f.zone === 'bag') { drag.gx = drag.x0 - (bagX + o.x * cs); drag.gy = drag.y0 - (bagY() + o.y * cs); } else { drag.gx = w * cs / 2; drag.gy = h * cs / 2; } if (drag.touch) drag.gy += Math.min(46, cs * 0.9);   // 指でかくれないよう、少し上に出す
     }
@@ -255,9 +269,15 @@
   function sellIt(it) { const n = E.sell(g, it); snd('coin'); toast(`${n}コインで売りました`); unselect(); after(); }
   function after() { hud(); bars(); persist(); drawnAt = 0; }
   function tap(d) {
-    const f = d.f; if (!g || b) return; const mx = bagInfo().mx.find(([a, q]) => { const [x, y] = joint(a, q); return Math.hypot(x - d.x0, y - d.y0) < Math.max(17, cs * 0.34); });
+    const f = d.f; if (!g || b) return;
+    if (g.pol > 0 && !sel) { const [x, y, w, h] = pill(); if (d.x0 >= x && d.x0 <= x + w && d.y0 >= y - 4 && d.y0 <= y + h + 4) { rubbing = !rubbing; snd('lift'); drawnAt = 0; return; } }
+    if (rubbing) {
+      const x = Math.floor((d.x0 - bagX) / cs), y = Math.floor((d.y0 - bagY()) / cs); if (E.polish(g, x, y)) { snd('mix'); burst(bagX + (x + 0.5) * cs, bagY() + (y + 0.5) * cs, 12, ['#ffe04a', '#fff', '#ffc400']); if (g.pol <= 0) { rubbing = false; toast('みがきおわりました'); } after(); } else if (E.open(g, x, y)) { snd('no'); toast('このマスは、もういちばん光っています'); } else { rubbing = false; drawnAt = 0; }
+      return;
+    }
+    const mx = bagInfo().mx.find(([a, q]) => { const [x, y] = joint(a, q); return Math.hypot(x - d.x0, y - d.y0) < Math.max(17, cs * 0.34); });
     if (mx) { select({ it: mx[0] }); return; } if (f.it) { sel && sel.it === f.it ? unselect() : select({ it: f.it }); return; } if (f.shop !== undefined) { sel && sel.shop === f.shop ? unselect() : select({ shop: f.shop }); return; }
-    if (f.cell && E.canOpen(g, ...f.cell)) { E.openCell(g, ...f.cell); snd('open'); burst(bagX + (f.cell[0] + 0.5) * cs, bagY() + (f.cell[1] + 0.5) * cs, 8, ['#ffd97a', '#fff']); after(); return; }
+    if (f.cell && E.canOpen(g, ...f.cell)) { const big = g.big; E.openCell(g, ...f.cell); snd('open'); if (g.big && !big) { snd('win'); layout(); toast('かばんが大きくなりました！'); after(); return; } burst(bagX + (f.cell[0] + 0.5) * cs, bagY() + (f.cell[1] + 0.5) * cs, 8, ['#ffd97a', '#fff']); after(); return; }
     if (sel) { unselect(); return; } if (f.scene) showFoe();
   }
 
@@ -271,7 +291,7 @@
   function showPanel() {
     const it = sel.it, o = it || g.shop[sel.shop], d = I[o.id], inBag = it && g.bag.includes(it), u = inBag ? E.unit(g, it) : null, wd = wordsOf(d), rc = recipes(o.id), mx = inBag ? E.mixes(g, it) : [], p = it ? 0 : E.price(g, o.id);
     panel.innerHTML = `<div class="top"><span data-i="item:${o.id}:${o.s || 1}:58"></span><div><h3>${d.n} <em>${'★'.repeat(o.s > 1 ? o.s : 0)}</em></h3>${tagHtml(o.id)}</div><button type="button" class="x" data-p="close" aria-label="とじる">✕</button></div>
-      <ul class="desc">${E.describe(o.id, o.s || 1, u).map((t) => `<li>${t}</li>`).join('')}</ul>${rc.length ? `<p class="words"><b>となりに置くと合体：</b>${rc.join('、')}</p>` : ''}<p class="words">${wd.map((k) => `<b>${WORDS[k][0]}</b>…${WORDS[k][1]}`).join('<br>')}</p>
+      <ul class="desc">${E.describe(o.id, o.s || 1, u).map((t) => `<li>${t}</li>`).join('')}${u && u.m.shine ? `<li><b>みがいたマス：効きめ+${u.m.shine * 10}%</b></li>` : ''}</ul>${rc.length ? `<p class="words"><b>となりに置くと合体：</b>${rc.join('、')}</p>` : ''}<p class="words">${wd.map((k) => `<b>${WORDS[k][0]}</b>…${WORDS[k][1]}`).join('<br>')}</p>
       <div class="btns">${mx.map((m, i) => `<button type="button" class="mix" data-p="mix" data-n="${i}"><span data-i="item:${m.to.id}:${m.to.s}:32"></span>合体して「${I[m.to.id].n}${m.to.s > 1 ? ' ' + '★'.repeat(m.to.s) : ''}」にする</button>`).join('')}${it ? `<button type="button" data-p="turn">回す</button>${inBag ? '<button type="button" data-p="out">外に出す</button>' : '<button type="button" data-p="in">かばんへ</button>'}<button type="button" data-p="sell">売る +${E.sellPrice(g, it)}</button>` : `<button type="button" data-p="turn">回す</button><button type="button" data-p="lock">${o.lock ? 'とりおきをやめる' : 'とりおき'}</button><button type="button" class="main" data-p="buy" ${g.coin < p ? 'disabled' : ''}>買う ${p}コイン</button>`}</div>`;
     fill(panel); panel.hidden = false; panel.scrollTop = 0;
   }
@@ -304,12 +324,13 @@
 
   // ---------- 戦い ----------
   function fight() {
-    if (!canPlay()) return; unselect(); if (!g.bag.length) { toast('かばんに品を入れましょう'); return; }
+    if (!canPlay()) return; unselect(); rubbing = false; if (!g.bag.length) { toast('かばんに品を入れましょう'); return; }
+    if (g.pol > 0 && !save.told.pol) { save.told.pol = 1; toast('「マスをみがく」で、上の品を強くできます'); snd('no'); return; }
     if (g.cells > 0 && !save.told.cell) { save.told.cell = 1; toast('「＋」のマスをさわると、かばんを広げられます'); snd('no'); return; }
     const inUse = g.bag.some((i) => { const d = I[i.id]; return d.fx && d.fx.some((q) => ['dmg', 'poison', 'burn'].includes(q[0])); }); if (!inUse && !g.warn) { g.warn = 1; toast('攻撃する品が、かばんにありません。もう一度押すと戦います'); return; }
     g.warn = 0; persist(); b = E.battle(g); acc = -0.75; showP = showE = 1; floats = []; shots = []; popAt = {}; warned = null; barK = ''; bars(); snd('sp'); save.foes[g.foe] = 1; if (!save.told.sp) { save.told.sp = 1; toast('戦いは自動で進みます。下の「とっておき」がたまったら、押してください'); } else if (E.LANDS[b.land].rule && g.day % 4 === 1) toast(E.LANDS[b.land].d);
   }
-  function finish() { if (endAt) return; endAt = performance.now(); snd(b.win ? 'win' : 'lose'); if (b.win) { const [x, y] = spot('E'); burst(x, y - 40, 34, ['#ffe04a', '#fff', '#ff9a5a', '#8fe0a0']); } const bb = b; setTimeout(() => { if (b === bb) done(); }, 950); }
+  function finish() { if (endAt) return; $('toast').classList.remove('on'); endAt = performance.now(); snd(b.win ? 'win' : 'lose'); if (b.win) { const [x, y] = spot('E'); burst(x, y - 40, 34, ['#ffe04a', '#fff', '#ff9a5a', '#8fe0a0']); } const bb = b; setTimeout(() => { if (b === bb) done(); }, 950); }
   function sumHtml(q) {
     const NM = { poison: 'どく', burn: 'もえる', thorns: 'とげ', regen: 'いやし', special: E.HEROES[g.hero].sp, vamp: '吸いとる指輪', moon: '月のしずく' }, rows = Object.entries(q.sum).map(([k, s]) => ({ k, ...s, v: s.dmg + s.heal + s.block })).filter((s) => s.v > 0).sort((a, c) => c.v - a.v).slice(0, 6), top = rows.length ? rows[0].v : 1;
     return `<h3>活躍した品</h3><ul class="sum">${rows.map((s) => `<li>${s.id && I[s.id] ? `<span data-i="item:${s.id}:1:30"></span>` : `<span data-i="mark:${['poison', 'burn', 'thorns', 'regen'].includes(s.k) ? s.k : 'power'}:28"></span>`}<div>${s.id && I[s.id] ? I[s.id].n : NM[s.k] || s.k}<div class="g"><i style="width:${Math.round(s.v / top * 100)}%"></i></div></div><b>${[s.dmg ? `攻撃${s.dmg}` : '', s.block ? `防御${s.block}` : '', s.heal ? `回復${s.heal}` : ''].filter(Boolean).join(' ')}</b></li>`).join('')}</ul>`;
@@ -318,7 +339,7 @@
     const q = b, foe = g.foe, day = g.day, o = E.settle(g, q); b = null; endAt = 0; barK = ''; floats = []; shots = []; if (o.win) { save.stats.wins++; save.stats.best = Math.max(save.stats.best, day); } for (const h of o.hatch) { save.seen[h.id] = 1; } if (o.clear) { save.stats.clears++; save.clear[g.hero] = Math.max(save.clear[g.hero] || 0, g.hard); g.ask = 1; }
     const fresh = Object.entries(E.HEROES).filter(([, h]) => o.win && h.need === save.stats.wins); hud(); if (!g.shop || g.phase === 'shop') bars(); persist(); cloudNow();
     if (g.phase === 'over') { over(q, day, foe); return; }
-    if (o.win) dialog(`<p><span class="new">${day}日目</span></p><h2>${E.FOES[foe][0]}に<br>勝ちました！</h2><div class="nums"><div>コイン<b>+${o.coin}</b></div><div>最大体力<b>+7</b></div><div>かばん<b>+${o.cells}マス</b></div>${o.heart ? '<div>ハート<b>+1</b></div>' : ''}</div>${o.hatch.length ? '<p><b>なぞのたまごから、子りゅうが生まれました！</b></p>' : ''}${fresh.map(([k, h]) => `<p><span class="new">新しい主人公</span><br><span data-i="hero:${k}:70"></span><br><b>${h.n}</b>をえらべるようになりました</p>`).join('')}${sumHtml(q)}<div class="btns"><button type="button" class="main" data-a="next">つぎへ</button></div>`, { next: flow });
+    if (o.win) dialog(`<p><span class="new">${day}日目</span></p><h2>${E.FOES[foe][0]}に<br>勝ちました！</h2><div class="nums"><div>コイン<b>+${o.coin}</b></div><div>最大体力<b>+7</b></div>${o.cells ? `<div>かばん<b>+${o.cells}マス</b></div>` : ''}${o.pol ? `<div>みがく<b>+${o.pol}回</b></div>` : ''}${o.heart ? '<div>ハート<b>+1</b></div>' : ''}</div>${o.hatch.length ? '<p><b>なぞのたまごから、子りゅうが生まれました！</b></p>' : ''}${fresh.map(([k, h]) => `<p><span class="new">新しい主人公</span><br><span data-i="hero:${k}:70"></span><br><b>${h.n}</b>をえらべるようになりました</p>`).join('')}${sumHtml(q)}<div class="btns"><button type="button" class="main" data-a="next">つぎへ</button></div>`, { next: flow });
     else dialog(`<p><span class="new">${day}日目</span></p><h2>負けてしまいました</h2><p>のこりのハートは ${g.hearts}つです。<br>${o.coin}コインをもらい、お店の品も新しくなりました。<br>並べ方を変えて、同じ相手にもう一度いどめます。</p><p class="sub">${E.FOES[foe][7]}</p>${sumHtml(q)}<div class="btns"><button type="button" class="main" data-a="next">立てなおす</button><button type="button" data-a="foe">相手をしらべる</button></div>`, { next: flow, foe: () => showFoe(flow) });
   }
   function over(q, day, foe) {
@@ -338,7 +359,7 @@
   function showRoads() {
     const land = E.landOf(g), L = E.LANDS[land], first = (g.day - 1) % 4 === 0, boss = E.isBoss(g.day), left = 4 - ((g.day - 1) % 4);
     dialog(`<p><span class="new">${first ? '新しい土地' : `${g.day}日目`}</span></p><h2>${first ? L.n : boss ? 'ボスとの戦いです' : '道をえらびましょう'}</h2><p class="sub">${first || L.rule ? L.d + '<br>' : ''}${boss ? '' : `ボスまで、あと${left - 1}日`}</p><div class="roads">${g.roads.map((r, i) => { const f = E.FOES[r.foe], v = E.ROADS[r.ev]; return `<button type="button" data-a="go" data-n="${i}" class="${f[8] === 'n' ? '' : 'strong'}"><span data-i="foe:${r.foe}:${f[8] === 'b' ? 58 : 54}"></span><div><b>${f[0]}</b><small>${f[7]}</small></div><div class="ev"><b>${v[0]}</b>　${v[1]}</div></button>`; }).join('')}</div><div class="btns"><button type="button" data-a="bag">かばんの中を見る</button></div>`,
-      { go: (q) => { const ev = E.choose(g, +q.dataset.n); snd('open'); persist(); if (g.ev) showEvent(); else { close(); hud(); barK = ''; bars(); toast({ spring: '最大体力が12ふえました', cloth: 'かばんを3マス広げられます', purse: 'コインを9まいひろいました', market: 'きょうのお店は、すべて半額です', charm: '勝つと、おまもりが手に入ります' }[ev] || ''); } }, bag: () => showBag(showRoads) });
+      { go: (q) => { const ev = E.choose(g, +q.dataset.n); snd('open'); persist(); if (g.ev) showEvent(); else { close(); hud(); barK = ''; bars(); toast({ spring: '最大体力が12ふえました', cloth: g.pol > 0 && !g.cells ? '広げきったので、かわりにマスを3回みがけます' : 'かばんを3マス広げられます', shine: 'マスを3回みがけます', master: 'お店に、合体できる品がならびました', camp: 'たき火で、しっかり休みました', purse: 'コインを9まいひろいました', market: 'きょうのお店は、すべて半額です', charm: '勝つと、おまもりが手に入ります' }[ev] || ''); } }, bag: () => showBag(showRoads) });
   }
   function showBag(back) { dialog(`<h2>かばんの中</h2><div class="grid">${[...g.bag, ...g.bench].map((i) => `<div><span data-i="item:${i.id}:${i.s}:44"></span>${I[i.id].n}</div>`).join('')}</div>${g.charms.length ? `<h3>おまもり</h3><div class="picks">${charmRows()}</div>` : ''}<div class="btns"><button type="button" class="main" data-a="back">もどる</button></div>`, { back }); }
   const charmRows = () => g.charms.map((k) => `<div class="word" style="grid-template-columns:36px 1fr"><span data-i="charm:${k}:34"></span><span><b>${E.C[k][0]}</b>　${E.C[k][1]}</span></div>`).join('');
@@ -379,9 +400,9 @@
       { pick: (q) => begin(q.dataset.k, save.hard), less: () => { save.hard--; keep(showHeroes); }, more: () => { save.hard++; keep(showHeroes); }, back: () => showMenu(true) });
   }
   const keep = (f) => { const y = card.scrollTop; f(); card.scrollTop = y; };
-  function begin(h, hard) { g = E.newRun(h, hard); save.hero = h; b = null; endAt = 0; vt = 0; sel = null; linkK = ''; barK = ''; stamps.clear(); for (const i of g.bag) save.seen[i.id] = 1; hud(); bars(); persist(); snd('open'); if (!save.told.intro) { save.told.intro = 1; persist(); showHelp(close, true); } else close(); }
+  function begin(h, hard) { rubbing = false; g = E.newRun(h, hard); save.hero = h; b = null; endAt = 0; vt = 0; sel = null; linkK = ''; barK = ''; stamps.clear(); for (const i of g.bag) save.seen[i.id] = 1; hud(); bars(); persist(); snd('open'); if (!save.told.intro) { save.told.intro = 1; persist(); showHelp(close, true); } else close(); }
   function showHelp(back, first) {
-    dialog(`${first ? '<p><span class="new">はじめての旅</span></p>' : ''}<h2>あそびかた</h2><ul class="help"><li><b>下のお店の品を、指でかばんまで動かす</b>と、買って詰められます。</li><li>品をさわると、説明が出ます。「回す」と向きが変わります。</li><li><b>となりどうしで強くなる品</b>があります。効いている所に、黄色い星が出ます。</li><li><b>「合」のしるし</b>が出たら、合体できます。同じ品を2つ並べると、★がついて強くなります。</li><li><b>品を持つと、相性のよい品が光ります。</b>桃色の「合」は合体できる品、金色の★は、となりなど近くに置くと強くなる品です。</li><li>準備ができたら「たたかう！」。戦いは自動で進みます。</li><li>とっておきの技だけは、自分で押します。敵の大技に合わせるのがコツです。</li></ul>${first ? '' : `<h3>旅のすすめかた</h3><ul class="help"><li>勝つと、コインとかばんのマスがもらえ、次の道をえらべます。</li><li>4日ごとにボスが出ます。16日目の「よふけの王」をたおせばクリアです。</li><li>負けるとハートが1つへります。3つなくなると、旅はおわりです。</li><li>25秒をすぎると、おたがいに体力がへっていきます。</li></ul><h3>しるしの意味</h3>${Object.keys(WORDS).map((k) => `<div class="word"><span data-i="mark:${k}:26"></span><span><b>${WORDS[k][0]}</b>　${WORDS[k][1]}</span></div>`).join('')}`}<div class="btns"><button type="button" class="main" data-a="ok">${first ? 'はじめる' : 'もどる'}</button></div>`, { ok: back });
+    dialog(`${first ? '<p><span class="new">はじめての旅</span></p>' : ''}<h2>あそびかた</h2><ul class="help"><li><b>下のお店の品を、指でかばんまで動かす</b>と、買って詰められます。</li><li>品をさわると、説明が出ます。「回す」と向きが変わります。</li><li><b>となりどうしで強くなる品</b>があります。効いている所に、黄色い星が出ます。</li><li><b>「合」のしるし</b>が出たら、合体できます。同じ品を2つ並べると、★がついて強くなります。</li><li><b>品を持つと、相性のよい品が光ります。</b>桃色の「合」は合体できる品、金色の★は、となりなど近くに置くと強くなる品です。</li><li>準備ができたら「たたかう！」。戦いは自動で進みます。</li><li>とっておきの技だけは、自分で押します。敵の大技に合わせるのがコツです。</li></ul>${first ? '' : `<h3>旅のすすめかた</h3><ul class="help"><li>勝つと、コインとかばんのマスがもらえ、次の道をえらべます。</li><li>かばんは、すべて広げるとひとまわり大きくなります。それも広げきると、かわりに「マスをみがく」ことができます。みがいたマスの上の品は、1段につき効きめが10%ふえます（1マス3段まで）。</li><li>4日ごとにボスが出ます。16日目の「よふけの王」をたおせばクリアです。</li><li>負けるとハートが1つへります。3つなくなると、旅はおわりです。</li><li>25秒をすぎると、おたがいに体力がへっていきます。</li></ul><h3>しるしの意味</h3>${Object.keys(WORDS).map((k) => `<div class="word"><span data-i="mark:${k}:26"></span><span><b>${WORDS[k][0]}</b>　${WORDS[k][1]}</span></div>`).join('')}`}<div class="btns"><button type="button" class="main" data-a="ok">${first ? 'はじめる' : 'もどる'}</button></div>`, { ok: back });
   }
   function showZukan(tab) {
     const T = [['item', '品物'], ['mix', '合体'], ['foe', '敵']], ks = Object.keys(I), fs = Object.keys(E.FOES); let body = '';
@@ -396,7 +417,7 @@
   let last = 0;
   function update(dt) {
     const to = b ? 1 : 0; vt += (to - vt) * Math.min(1, dt * 7); if (Math.abs(vt - to) < 0.004) vt = to;
-    const dec = (v, k) => Math.max(0, v - dt * k); hitP = dec(hitP, 6); hitE = hitE < 0 ? Math.min(0, hitE + dt * 6) : dec(hitE, 6); leap = dec(leap, 5); shake = dec(shake, 4); wiggle = dec(wiggle, 1);
+    const dec = (v, k) => Math.max(0, v - dt * k); hitP = dec(hitP, 6); hitE = hitE < 0 ? Math.min(0, hitE + dt * 6) : dec(hitE, 6); leap = dec(leap, 5); wave = dec(wave, 0.9); shake = dec(shake, 4); wiggle = dec(wiggle, 1);
     for (const s of shots) s.t += dt; shots = shots.filter((s) => s.t < 0.2); for (const f of floats) f.t += dt; floats = floats.filter((f) => f.t < 0.85); for (const p of parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 320 * dt; } parts = parts.filter((p) => p.t < p.l);
     if (!b) return; const sp = [0, 1, 2, 3.2][save.speed];
     if (sheet.hidden && !b.done) { acc += dt * sp; while (acc >= E.DT && !b.done) { acc -= E.DT; E.step(b); } play(b.ev); const w = b.eu.find((u) => u.big && u.p > 0.78); if (w && warned !== w) { snd('warn'); warned = w; } if (!w) warned = null; if (b.done) { acc = 0; finish(); } }
@@ -408,9 +429,9 @@
     cx.font = `800 13.5px ${FONT}`; const w = cx.measureText(t).width + 26; rr(W / 2 - w / 2, y - 14, w, 28, 14, '#e8502f', '#fff', 2.5); text(t, W / 2, y + 1, 13.5, '#fff', 'center');
   }
   function frame(now) {
-    requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; if (g) update(dt); if (!W || !due(now)) return;
+    requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; if (g) update(dt); if (g && laid !== view()[1]) layout(); if (!W || !due(now)) return;
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H); if (!g) { put(scenery('field', H), 0, 0); return; }
-    drawScene(now); drawBag(now); drawShop(); drawFx(); drawDrag(); coach();
+    drawScene(now); drawBag(now); drawShop(); drawFx(); drawDrag(); drawRub(); coach();
   }
 
   // ---------- 「戻る」で、まちがえて閉じないようにする ----------

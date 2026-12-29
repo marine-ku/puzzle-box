@@ -3,8 +3,8 @@
   'use strict';
   if (typeof require === 'function' && !root.Data) require('./data.js');
   const { TAGS, I, C, H, L, E: FOES, R: ROADS } = root.Data;
-  const W = 7, HH = 6, DT = 0.1, BENCH = 6, LAST = 16, PRICE = [0, 3, 5, 8, 12], HEARTS = 3;
-  const ORDER = ['field', 'ice', 'fire', 'bog', 'castle'];
+  const W = 9, HH = 7, SHINE = 3, DT = 0.1, BENCH = 6, LAST = 16, PRICE = [0, 3, 5, 8, 12], HEARTS = 3;
+  const ORDER = ['field', 'ice', 'fire', 'bog', 'sea', 'castle'];
 
   // ---------- 乱数（続きから遊んでも同じになるよう、数を旅にしまう） ----------
   function rnd(g) { g.seed = (g.seed + 0x6D2B79F5) | 0; let t = g.seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
@@ -48,9 +48,25 @@
     it.r = r; for (const [dx, dy] of [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1], [-2, 0], [0, -2], [-1, -1]]) { const b = blockers(g, it, it.x + dx, it.y + dy); if (b && !b.length) { it.x += dx; it.y += dy; return true; } }
     if (g.bench.length < BENCH) { drop(g, it); g.bench.push(it); return true; } it.r = r0; return false;
   }
+  // かばんの大きさ。はじめは 7×6（x は 1〜7、y は 0〜5）。すべて開くと g.big になり、9×7 まで広がる
+  const zone = (g) => (g.big ? [0, 0, W, HH] : [1, 0, 8, 6]);
+  const inZone = (g, x, y) => { const [a, b, c, d] = zone(g); return x >= a && y >= b && x < c && y < d; };
+  const room = (g) => W * HH - g.open.reduce((n, q) => n + (q ? 1 : 0), 0);
+  function grow(g) { if (g.big) return false; for (let y = 0; y < HH; y++) for (let x = 0; x < W; x++) if (inZone(g, x, y) && !g.open[y * W + x]) return false; g.big = 1; return true; }
+  // 広げられるマスをふやす。もう広げる所がない分は、マスをみがく回数になる
+  function addCells(g, n) { const a = Math.max(0, Math.min(n, room(g) - g.cells)); g.cells += a; g.pol += n - a; return n - a; }
+  // マスをみがく（1マス3段まで）。上の品の効きめが、1段につき10%ふえる
+  const canShine = (g, x, y) => g.pol > 0 && open(g, x, y) && (g.shine[y * W + x] || 0) < SHINE;
+  function polish(g, x, y) { if (!canShine(g, x, y)) return false; g.shine[y * W + x] = (g.shine[y * W + x] || 0) + 1; g.pol--; return true; }
+  const shineOf = (g, it) => (g.shine ? cells(it).reduce((n, [x, y]) => n + (g.shine[y * W + x] || 0), 0) : 0);
+  // 前の版（7×6 だけ）の旅を、いまの形に直す
+  function migrate(g) {
+    if (g.v >= 2) return g; const o = new Array(W * HH).fill(0); g.open.forEach((q, i) => { if (q) o[Math.floor(i / 7) * W + (i % 7) + 1] = 1; });
+    g.open = o; for (const it of g.bag) it.x++; g.shine = {}; g.pol = 0; g.big = 0; g.v = 2; if (grow(g)) g.cells = Math.max(g.cells, 4); return g;
+  }
   // 広げられるマス（開いているマスのとなり）
-  const canOpen = (g, x, y) => g.cells > 0 && x >= 0 && y >= 0 && x < W && y < HH && !g.open[y * W + x] && (open(g, x - 1, y) || open(g, x + 1, y) || open(g, x, y - 1) || open(g, x, y + 1));
-  function openCell(g, x, y) { if (!canOpen(g, x, y)) return false; g.open[y * W + x] = 1; g.cells--; return true; }
+  const canOpen = (g, x, y) => g.cells > 0 && inZone(g, x, y) && !g.open[y * W + x] && (open(g, x - 1, y) || open(g, x + 1, y) || open(g, x, y - 1) || open(g, x, y + 1));
+  function openCell(g, x, y) { if (!canOpen(g, x, y)) return false; g.open[y * W + x] = 1; g.cells--; grow(g); return true; }
 
   // ---------- となり・列 ----------
   function rel(g, a, at) {
@@ -130,8 +146,8 @@
 
   // ---------- 旅 ----------
   function newRun(hero, hard, seed) {
-    const h = H[hero], g = { v: 1, hero, hard: hard || 1, seed: seed || Math.floor(Math.random() * 2e9), uid: 0, day: 1, hearts: HEARTS, coin: 11, cells: 0, hp: 50, charms: [], open: h.bag.join('').split('').map((c) => (c === 'X' ? 1 : 0)), bag: [], bench: [], shop: null, phase: 'shop', wins: 0, tries: 0, rolls: 0, half: 0, elite: 0, gone: [] };
-    const mid = some(g, ['ice', 'fire', 'bog'], 2); g.lands = ['field', ...mid, 'castle'];
+    const h = H[hero], g = { v: 2, big: 0, pol: 0, shine: {}, hero, hard: hard || 1, seed: seed || Math.floor(Math.random() * 2e9), uid: 0, day: 1, hearts: HEARTS, coin: 11, cells: 0, hp: 50, charms: [], open: [...h.bag.map((r) => `.${r}.`), '.'.repeat(W)].join('').split('').map((c) => (c === 'X' ? 1 : 0)), bag: [], bench: [], shop: null, phase: 'shop', wins: 0, tries: 0, rolls: 0, half: 0, elite: 0, gone: [] };
+    const mid = some(g, ['ice', 'fire', 'bog', 'sea'], 2); g.lands = ['field', ...mid, 'castle'];
     for (const id of h.items) gain(g, make(g, id));
     g.foe = 'slime'; g.gone = ['slime']; stock(g); return g;
   }
@@ -141,28 +157,33 @@
   // つぎの日の道を3本つくる
   function makeRoads(g) {
     const land = landOf(g), boss = isBoss(g.day);
-    if (boss) { const b = foesIn(land, 'b'); g.roads = some(g, ['spring', 'smith', 'market', 'cloth', 'chest'], 2).map((ev) => ({ foe: b[0], ev })); const f = pick(g, b); g.roads.forEach((r) => { r.foe = f; }); return; }
+    if (boss) { const b = foesIn(land, 'b'); g.roads = some(g, ['spring', 'smith', 'market', 'cloth', 'chest', 'shine', 'master'], 2).map((ev) => ({ foe: b[0], ev })); const f = pick(g, b); g.roads.forEach((r) => { r.foe = f; }); return; }
     let ns = foesIn(land, 'n').filter((k) => !g.gone.includes(k)); if (ns.length < 2) { g.gone = []; ns = foesIn(land, 'n'); }
-    const evs = ['chest', 'spring', 'smith', 'market', 'cloth', 'purse']; if (g.day > 4) evs.push('trade');
+    const evs = ['chest', 'spring', 'smith', 'market', 'cloth', 'purse', 'shine']; if (g.day > 4) evs.push('trade', 'master'); if (g.hearts < HEARTS) evs.push('camp');
     const e = some(g, evs, 3), f = some(g, ns, 3); g.roads = [0, 1, 2].map((i) => ({ foe: f[i % f.length], ev: e[i] }));
     if (g.day > 2 && rnd(g) < 0.75) g.roads[2] = { foe: pick(g, foesIn(land, 'e')), ev: 'charm' };
   }
   function choose(g, i) { const r = g.roads[i]; g.foe = r.foe; g.elite = r.ev === 'charm' ? 1 : 0; g.gone.push(r.foe); g.half = r.ev === 'market' ? 1 : 0; g.roads = null; g.rolls = 0; g.phase = 'shop'; g.tries = 0; stock(g); g.ev = null;
-    if (r.ev === 'spring') g.hp += 12; if (r.ev === 'cloth') g.cells += 3; if (r.ev === 'purse') g.coin += 9;
+    if (r.ev === 'spring') g.hp += 12; if (r.ev === 'cloth') addCells(g, 3); if (r.ev === 'shine') g.pol += 3; if (r.ev === 'camp') { if (g.hearts < HEARTS) g.hearts++; else g.hp += 15; } if (r.ev === 'master') partners(g); if (r.ev === 'purse') g.coin += 9;
     if (r.ev === 'chest') { const s = []; while (s.length < 3) { const k = roll(g, 1); if (!s.includes(k)) s.push(k); } g.ev = { k: 'chest', ids: s }; }
     if (r.ev === 'smith' || r.ev === 'trade') g.ev = { k: r.ev }; return r.ev; }
+  // お店の3つを、いまの品と合体できる品にする
+  function partners(g) {
+    const own = [...g.bag, ...g.bench], s = new Set(); for (const a of own) for (const k of MIX) { const [p, q] = I[k].mix, z = a.id === p ? q : a.id === q ? p : null; if (z && !I[z].mix && !I[z].only) s.add(z); }
+    const ids = some(g, [...s], 3); for (const it of some(g, own.filter((q) => q.s === 1 && q.id !== 'egg' && !I[q.id].mix && !I[q.id].only && !ids.includes(q.id)), 3)) if (ids.length < 3) ids.push(it.id);
+    let i = 0; g.shop.forEach((o) => { if (!o.lock && i < ids.length) { o.id = ids[i++]; o.r = 0; } });
+  }
   function smith(g, it) { if (it.s >= 3 || it.id === 'egg') return false; it.s++; g.ev = null; return true; }
   function trade(g, it) { const r = Math.min(4, I[it.id].r + 1), id = pick(g, POOL[r].filter((k) => k !== it.id)), s = it.s; drop(g, it); const q = make(g, id, s); if (!gain(g, q)) g.bench.push(q); g.ev = null; return q; }
   const income = (g) => 9 + Math.floor(g.day / 3);
   function offerCharms(g) { g.offer = some(g, Object.keys(C).filter((k) => !g.charms.includes(k)), 3); if (!g.offer.length) g.offer = null; }
-  function charm(g, k) { if (!g.offer || !g.offer.includes(k)) return; g.charms.push(k); g.offer = null; if (g.roads === null) makeRoads(g); }
+  function charm(g, k) { if (!g.offer || !g.offer.includes(k)) return; g.charms.push(k); if (k === 'kira') g.pol += 4; g.offer = null; if (g.roads === null) makeRoads(g); }
   // 戦いのあと。返す物: 結果の画面に出す内容
   function settle(g, b) {
     const win = b.win, o = { win, coin: 0, cells: 0, hatch: [] };
-    const extra = g.bag.reduce((n, it) => n + (I[it.id].coin ? I[it.id].coin + it.s - 1 : 0), 0) + (g.charms.includes('zeni') ? 2 : 0);
+    const extra = g.bag.reduce((n, it) => n + (I[it.id].coin ? I[it.id].coin + it.s - 1 : 0), 0) + (g.charms.includes('zeni') ? 2 : 0) + (g.charms.includes('risoku') ? Math.min(5, Math.floor(g.coin / 5)) : 0);
     if (!win) { g.hearts--; g.tries++; if (g.hearts <= 0) { g.phase = 'over'; return o; } o.coin = 6; g.coin += 6; g.rolls = 0; stock(g); return o; }
-    o.coin = income(g) + extra + (isBoss(g.day) ? 4 : 0); o.cells = 2 + (g.charms.includes('sew') ? 1 : 0); g.coin += o.coin; g.cells += o.cells; g.hp += 7; g.wins++; g.half = 0;
-    const room = g.open.reduce((n, q) => n + (q ? 0 : 1), 0); g.cells = Math.min(g.cells, room);
+    o.coin = income(g) + extra + (isBoss(g.day) ? 4 : 0); o.cells = 2 + (g.charms.includes('sew') ? 1 : 0); g.coin += o.coin; o.pol = addCells(g, o.cells); o.cells -= o.pol; if (g.charms.includes('kira')) { g.pol++; o.pol++; } g.hp += 7; g.wins++; g.half = 0;
     for (const it of [...g.bag]) if (I[it.id].hatch) { it.k = (it.k || 0) + 1; if (it.k >= I[it.id].hatch) { const q = { x: it.x, y: it.y }; drop(g, it); const n = make(g, I[it.id].to, it.s), bl = blockers(g, n, q.x, q.y); if (bl && !bl.length) place(g, n, q.x, q.y); else if (!gain(g, n)) g.bench.push(n); o.hatch.push(n); } }
     const boss = isBoss(g.day), clear = g.day === LAST; g.day++; g.phase = 'road'; g.roads = null; if (boss && g.hearts < HEARTS) { g.hearts++; o.heart = 1; }
     if (g.elite || boss) offerCharms(g); if (!g.offer) makeRoads(g); g.elite = 0; o.clear = clear; return o;
@@ -178,8 +199,10 @@
     const ch = g.charms, wp = d.t.includes('weapon'), food = d.t.includes('food'), pet = d.t.includes('pet'), n = shape(it.id, 0).length;
     if (food && ch.includes('gourmet')) m.amt += 2; if (food && g.hero === 'kuma') m.mul += 0.35; if (pet && ch.includes('zoo')) { m.dmg += 5; m.spd += 0.1; }
     if (n === 1 && ch.includes('small')) m.spd += 0.25; if (n >= 4 && ch.includes('big')) m.mul += 0.3; if (ch.includes('lucky')) m.crit += 0.12;
-    if (ch.includes('edge') && cells(it).some(([x, y]) => x === 0 || y === 0 || x === W - 1 || y === HH - 1)) m.spd += 0.15;
+    if (ch.includes('edge') && cells(it).some(([x, y]) => { const [p, q, r, t] = zone(g); return x === p || y === q || x === r - 1 || y === t - 1; })) m.spd += 0.15;
     if (wp && ch.includes('solo') && g.bag.filter((q) => has(q, 'weapon')).length === 1) m.mul += 1.2;
+    if (pet && g.hero === 'inu') m.mul += 0.35; if (d.t.includes('potion') && ch.includes('kusuri')) m.mul += 0.5; if (d.mix) m.mul += (ch.includes('gattai') ? 0.25 : 0) + (g.hero === 'hitsuji' ? 0.2 : 0);
+    m.shine = shineOf(g, it); m.mul += m.shine * 0.1;
     const cal = (ops) => (ops || []).map(([k, v]) => { if (k === 'stop') return [k, v + (s - 1) * 0.5]; let x = up1(v, s); x += k === 'dmg' ? m.dmg : (k === 'block' || k === 'heal' || k === 'crack' ? m.amt : m.amt ? Math.ceil(m.amt / 3) : 0); return [k, Math.max(1, Math.round(x * (1 + m.mul)))]; });
     const fx = cal(d.fx); if (fx.length) for (const a of m.add) { const q = fx.find((z) => z[0] === a[0]); if (q) q[1] += a[1]; else fx.push([...a]); }
     return { it, id: it.id, tags: d.t, wp, cd: d.cd || 0, spd: 1 + m.spd, st: (d.st || 0) * Math.max(0.2, 1 - m.sta), mp: d.mp || 0, fx, start: cal(d.start), half: cal(d.half), on: d.on ? [d.on[0], cal(d.on[1])] : null, crit: m.crit, p: 0, stop: 0, m };
@@ -196,7 +219,7 @@
   // ---------- 戦い ----------
   function battle(g) {
     const f = foeStats(g, g.foe), land = landOf(g), units = g.bag.map((it) => unit(g, it));
-    const empty = rel(g, null, 'bag').empty, max = g.hp + (g.charms.includes('sora') ? empty * 4 : 0);
+    const empty = rel(g, null, 'bag').empty, max = Math.round((g.hp + (g.charms.includes('sora') ? empty * 4 : 0)) * (g.charms.includes('jobu') ? 1.15 : 1));
     const side = (hp) => ({ hp, max: hp, block: 0, st: 6, sm: 6, mana: 0, poison: 0, burn: 0, cold: 0, thorns: 0, power: 0, regen: 0 });
     const b = { t: 0, n: 0, g, land, rule: L[land].rule, P: side(max), E: side(f.hp), f, units, eu: f.skills.map((s) => ({ ...s, foe: 1, p: 0, spd: 1, st: 0, mp: 0, crit: 0, stop: 0, tags: [] })), ev: [], done: false, win: false, sp: 0, fast: 0, rs: { seed: (g.seed ^ (g.day * 7919 + g.tries * 104729)) | 0 }, sum: {}, vc: 0, lh: -1, took: 0 };
     const P = b.P, X = b.E, ch = g.charms;
@@ -242,6 +265,8 @@
     if (b.sp < 1 || b.done) return false; b.sp = 0; const P = b.P, X = b.E, h = b.g.hero, q = { n: 'special', crit: 0, tags: [], th: 1 }, scale = Math.pow(1.13, b.g.day - 1); b.ev.push({ k: 'special' });
     if (h === 'usa') b.fast = 3; else if (h === 'kuma') { for (const u of b.units) if (u.cd && u.tags.includes('food')) fire(b, u, true); heal(b, P, Math.round(P.max * 0.08), q); }
     else if (h === 'kame') hurt(b, P, X, Math.max(6, P.block), q); else if (h === 'kitsu') { const m = P.mana; P.mana = 0; hurt(b, P, X, Math.round((5 + m * 3.5) * scale), q); } else if (h === 'hari') hurt(b, P, X, Math.max(5, X.poison * 4), q);
+    else if (h === 'inu') { for (const u of b.units) if (u.cd && u.tags.includes('pet')) { fire(b, u, true); fire(b, u, true); } }
+    else if (h === 'hitsuji') { for (const u of b.eu) { u.stop = Math.max(u.stop, 3); b.ev.push({ k: 'stop', u, n: 3 }); } heal(b, P, Math.round(P.max * 0.15), q); }
     check(b); return true;
   }
   function check(b) {
@@ -263,12 +288,13 @@
       }
       if (b.rule === 'fire' && s % 5 === 0) { apply(b, X, P, [['burn', 2]], { foe: 1 }); X.burn += 2; }
       if (b.rule === 'castle' && s % 4 === 0) apply(b, X, P, [['stop', 1.5]], { foe: 1 });
+      if (b.rule === 'sea' && s % 6 === 0) { b.ev.push({ k: 'wave' }); for (const S of [P, X]) { const n = Math.ceil(S.block / 2); if (n) { S.block -= n; b.ev.push({ k: 'st', s: 'crack', n, to: S === P ? 'P' : 'E' }); } } }
       if (s >= 25) { if (s === 25) b.ev.push({ k: 'tired' }); const n = Math.round((s - 24) * (1 + b.g.day * 0.25)); raw(b, P, n, 'tired'); raw(b, X, n, 'tired'); }
       check(b); if (b.done) return;
     }
     for (const u of [...b.units, ...b.eu]) {
       if (!u.cd) continue; if (u.stop > 0) { u.stop -= DT; continue; }
-      const S = u.foe ? X : P; u.p += (DT / u.cd) * u.spd * (1 - Math.min(0.5, S.cold * 0.03)) * (!u.foe && b.fast > 0 ? 2.5 : 1); u.wait = '';
+      const S = u.foe ? X : P; u.p += (DT / u.cd) * u.spd * (1 - Math.min(0.5, S.cold * 0.03)) * (!u.foe && b.fast > 0 ? 2.5 : 1) * (!u.foe && b.t <= 5 && b.g.charms.includes('sente') ? 1.4 : 1); u.wait = '';
       if (u.p < 1) continue; if (u.st > S.st) { u.p = 1; u.wait = 'st'; continue; } if (u.mp > S.mana) { u.p = 1; u.wait = 'mp'; continue; }
       u.p = Math.min(0.9, u.p - 1); fire(b, u); check(b); if (b.done) return;
     }
@@ -293,6 +319,6 @@
     return o;
   }
 
-  root.Engine = { W, H: HH, DT, BENCH, LAST, HEARTS, SPT, TAGS, I, C, HEROES: H, LANDS: L, FOES, ROADS, MIX, rnd, shape, size, cells, open, grid, blockers, findSpot, place, toBench, drop, make, gain, turn, canOpen, openCell, rel, links, mixOf, mixes, pair, trial, fuse, price, sellPrice, stock, reroll, rerollCost, buy, sell, newRun, landOf, isBoss, foesIn, makeRoads, choose, smith, trade, charm, settle, unit, foeStats, battle, step, special, fire, describe, opText, TAGN };
+  root.Engine = { W, H: HH, DT, BENCH, LAST, HEARTS, SPT, TAGS, I, C, HEROES: H, LANDS: L, FOES, ROADS, MIX, rnd, shape, size, cells, open, grid, blockers, findSpot, place, toBench, drop, make, gain, turn, canOpen, openCell, zone, room, addCells, canShine, polish, shineOf, migrate, SHINE, rel, links, mixOf, mixes, pair, trial, fuse, price, sellPrice, stock, reroll, rerollCost, buy, sell, newRun, landOf, isBoss, foesIn, makeRoads, choose, smith, trade, charm, settle, unit, foeStats, battle, step, special, fire, describe, opText, TAGN };
   if (typeof module !== 'undefined') module.exports = root.Engine;
 })(typeof window === 'undefined' ? globalThis : window);
