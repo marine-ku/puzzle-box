@@ -90,6 +90,19 @@
     it.r = 0; if (!gain(g, it)) g.bench.push(it); return it;
   }
 
+  // a と b の相性：合体できるか（mix）、近くに置くと強くなるか（help）。かばん全体に効く品は、置き場所に関係ないので数えない
+  function pair(a, b) {
+    const f = (e, q) => !!e && e.at !== 'bag' && has(q, e.tag) && (e.tag !== 'any' || !!I[q.id].cd), A = I[a.id], B = I[b.id];
+    return { mix: mixOf(a, b), help: f(A.aura, b) || f(A.per, b) || f(B.aura, a) || f(B.per, a) };
+  }
+  // 品 it（お店の品なら null）を x,y に置いたとしたら、どの品とつながるか
+  function trial(g, it, q, x, y) {
+    const no = blockers(g, it || q, x, y); if (!no) return { mix: [], help: [] };
+    const p = { id: q.id, s: q.s, r: q.r, x, y }, t = { open: g.open, bag: g.bag.filter((k) => k !== it && !no.includes(k)).concat(p) }, h = new Set();
+    for (const [a, c] of links(t)) { const o = a === p ? c : c === p ? a : null; if (o && pair(p, o).help) h.add(o); }
+    return { mix: mixes(t, p), help: [...h] };
+  }
+
   // ---------- お店 ----------
   const price = (g, id, s) => { const p = PRICE[I[id].r] * (s > 1 ? s * 1.5 : 1); return Math.max(1, Math.round(g.half ? p / 2 : p)); };
   const sellPrice = (g, it) => { const p = PRICE[I[it.id].r] * Math.pow(2, it.s - 1); return Math.max(1, Math.floor(g.charms.includes('sale') ? p : p / 2)); };
@@ -280,6 +293,6 @@
     return o;
   }
 
-  root.Engine = { W, H: HH, DT, BENCH, LAST, HEARTS, SPT, TAGS, I, C, HEROES: H, LANDS: L, FOES, ROADS, MIX, rnd, shape, size, cells, open, grid, blockers, findSpot, place, toBench, drop, make, gain, turn, canOpen, openCell, rel, links, mixOf, mixes, fuse, price, sellPrice, stock, reroll, rerollCost, buy, sell, newRun, landOf, isBoss, foesIn, makeRoads, choose, smith, trade, charm, settle, unit, foeStats, battle, step, special, fire, describe, opText, TAGN };
+  root.Engine = { W, H: HH, DT, BENCH, LAST, HEARTS, SPT, TAGS, I, C, HEROES: H, LANDS: L, FOES, ROADS, MIX, rnd, shape, size, cells, open, grid, blockers, findSpot, place, toBench, drop, make, gain, turn, canOpen, openCell, rel, links, mixOf, mixes, pair, trial, fuse, price, sellPrice, stock, reroll, rerollCost, buy, sell, newRun, landOf, isBoss, foesIn, makeRoads, choose, smith, trade, charm, settle, unit, foeStats, battle, step, special, fire, describe, opText, TAGN };
   if (typeof module !== 'undefined') module.exports = root.Engine;
 })(typeof window === 'undefined' ? globalThis : window);

@@ -90,6 +90,18 @@
   function bagInfo() { const k = g.bag.map((i) => [i.id, i.x, i.y, i.r, i.s].join()).join('|'); if (k !== linkK) { linkK = k; const mx = []; g.bag.forEach((a, i) => { for (const m of E.mixes(g, a)) if (g.bag.indexOf(m.q) > i) mx.push([a, m.q]); }); linkC = { ln: E.links(g), mx }; } return linkC; }
   // 2つの品がふれているところのまん中
   function joint(a, q) { let best = null; for (const [x, y] of E.cells(a)) for (const [u, v] of E.cells(q)) { const d = Math.abs(x - u) + Math.abs(y - v); if (!best || d < best[0]) best = [d, (x + u + 1) / 2, (y + v + 1) / 2]; } return [bagX + best[1] * cs, bagY() + best[2] * cs, best[0]]; }
+  // つかんでいる品（または、さわって選んだ品）と相性のよい品を光らせる。桃色「合」＝合体できる、金色「★」＝近くに置くと強くなる
+  const grip = () => (drag && drag.far ? { id: drag.id, s: drag.s, me: drag.it, shop: drag.shop } : sel ? { id: (sel.it || g.shop[sel.shop]).id, s: sel.it ? sel.it.s : 1, me: sel.it, shop: sel.shop } : null);
+  function match(o) { const h = grip(); if (!h || b || o === h.me) return ''; const p = E.pair(h, o); return p.mix ? 'mix' : p.help ? 'help' : ''; }
+  const GLOW = { mix: '#ff3d86', help: '#ffc400' };
+  function ring(path, k) { const a = drag && drag.far ? pulse() : 0.6; cx.lineJoin = cx.lineCap = 'round'; for (const [c, w, o] of [[GLOW[k], 9 + a * 5, 0.3 + a * 0.3], ['#fff', 7, 1], [GLOW[k], 4, 1]]) { cx.globalAlpha = o; cx.strokeStyle = c; cx.lineWidth = w; cx.beginPath(); path(); cx.stroke(); } cx.globalAlpha = 1; }
+  function badge(k, x, y, z) { z = Math.round(z); put(stamp('bd' + k + z, z, z, (c) => { const K = A.kit(c); K.ci(z / 2, z / 2, z / 2 - 1.5, k === 'mix' ? '#e8407a' : '#8a5200', '#fff', 2.5); if (k === 'help') { K.sta(z / 2, z * 0.51, z * 0.32, '#ffe04a', '#8a5200', 1); return; } c.font = `800 ${z * 0.56}px ${FONT}`; c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('合', z / 2, z / 2 + 1); }), x - z / 2, y - z / 2); }
+  function edge(it) { const c = E.cells(it), on = (x, y) => c.some((q) => q[0] === x && q[1] === y), X = (x) => bagX + x * cs, Y = (y) => bagY() + y * cs; for (const [x, y] of c) for (const [dx, dy, p] of [[0, -1, [0, 0, 1, 0]], [0, 1, [0, 1, 1, 1]], [-1, 0, [0, 0, 0, 1]], [1, 0, [1, 0, 1, 1]]]) if (!on(x + dx, y + dy)) { cx.moveTo(X(x + p[0]), Y(y + p[1])); cx.lineTo(X(x + p[2]), Y(y + p[3])); } }
+  function glowBag() {
+    const l = g.bag.map((it) => [it, match(it)]).filter((q) => q[1]); for (const [it, k] of l) ring(() => edge(it), k);
+    for (const [it, k] of l) { const [x, y] = E.cells(it).sort((p, q) => p[1] - q[1] || q[0] - p[0])[0]; badge(k, bagX + (x + 1) * cs - cs * 0.12, bagY() + y * cs + cs * 0.12, cs * 0.46); }
+  }
+  function glowSlot(o, x, y, w, h) { const k = match(o); if (!k) return; ring(() => cx.roundRect(x, y, w, h, 12), k); badge(k, x + w - 11, y + 11, 21); }
   const pulse = () => 0.5 + 0.5 * Math.sin(performance.now() / 260);
   function drawBag(now) {
     const Y = bagY(); put(bagBase(), bagX - 7, Y - 5);
@@ -101,8 +113,9 @@
       if (b) cooldown(it, x, y, im); else if (I[it.id].hatch) text(`あと${I[it.id].hatch - (it.k || 0)}回`, x + im.w / 2, y + im.h - 9, 11, '#7a3f1a', 'center', '#fff', 3);
     }
     if (b) return;
-    for (const [a, q] of info.ln) { const hot = foc && (a === foc || q === foc), [x, y, d] = joint(a, q); if (drag && drag.far && (drag.it === a || drag.it === q)) continue; if (hot) { const [x0, y0] = mid(a), [x1, y1] = mid(q); cx.strokeStyle = 'rgba(255,255,255,.95)'; cx.lineWidth = 7; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(x1, y1); cx.stroke(); cx.strokeStyle = '#ffb400'; cx.lineWidth = 3.5; cx.stroke(); } if (d === 1) { const z = Math.round(cs * 0.27); put(stamp('st' + z, z * 1.2, z * 1.2, (c) => A.kit(c).sta(z * 0.6, z * 0.62, z * 0.46, '#ffe04a', '#a86400', 2)), x - z * 0.6, y - z * 0.6); } }
+    for (const [a, q] of info.ln) { const hot = foc && (a === foc || q === foc), [x, y, d] = joint(a, q); if (drag && drag.far && (drag.it === a || drag.it === q)) continue; if (hot) { const [x0, y0] = mid(a), [x1, y1] = mid(q); cx.strokeStyle = 'rgba(255,255,255,.95)'; cx.lineWidth = 7; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(x1, y1); cx.stroke(); cx.strokeStyle = '#ffb400'; cx.lineWidth = 3.5; cx.stroke(); } if (d === 1 && !(drag && drag.far)) { const z = Math.round(cs * 0.27); put(stamp('st' + z, z * 1.2, z * 1.2, (c) => A.kit(c).sta(z * 0.6, z * 0.62, z * 0.46, '#ffe04a', '#a86400', 2)), x - z * 0.6, y - z * 0.6); } }
     if (foc) for (const [x, y] of E.cells(foc)) { cx.strokeStyle = '#ff6a3a'; cx.lineWidth = 3; cx.beginPath(); cx.roundRect(bagX + x * cs + 2.5, Y + y * cs + 2.5, cs - 5, cs - 5, 8); cx.stroke(); }
+    glowBag();
     if (!(drag && drag.far)) for (const [a, q] of info.mx) { const [x, y] = joint(a, q), z = Math.max(24, cs * 0.52); put(stamp('mx' + z, z, z, (c) => { const K = A.kit(c); K.ci(z / 2, z / 2, z / 2 - 1.5, '#e8407a', '#fff', 2.5); c.font = `800 ${z * 0.56}px ${FONT}`; c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('合', z / 2, z / 2 + 1); }), x - z / 2, y - z / 2); }
   }
   function cooldown(it, x, y, im) {
@@ -119,13 +132,13 @@
   function drawShop() {
     const off = ease(vt) * (H - L0.bench + 20); if (vt > 0.98) return; cx.save(); cx.translate(0, off);
     rr(4, L0.bench, W - 8, L0.benchH, 12, 'rgba(0,0,0,.24)'); if (!g.bench.length) text('荷物おき場（ここの品は、戦いでは使いません）', W / 2, L0.bench + L0.benchH / 2, W < 350 ? 11 : 12.5, 'rgba(255,240,215,.75)', 'center');
-    g.bench.forEach((it, i) => { if (drag && drag.far && drag.it === it) return; const [x, y, w, h] = bslot(i), c = fitIn(it.id, it.r, w - 6, h - 6), im = itemS(it.id, it.r, it.s, c); if (sel && sel.it === it) rr(x + 1, y + 1, w - 2, h - 2, 9, 'rgba(255,220,120,.55)'); put(im, x + (w - im.w) / 2, y + (h - im.h) / 2); });
+    g.bench.forEach((it, i) => { if (drag && drag.far && drag.it === it) return; const [x, y, w, h] = bslot(i), c = fitIn(it.id, it.r, w - 6, h - 6), im = itemS(it.id, it.r, it.s, c); if (sel && sel.it === it) rr(x + 1, y + 1, w - 2, h - 2, 9, 'rgba(255,220,120,.55)'); put(im, x + (w - im.w) / 2, y + (h - im.h) / 2); glowSlot(it, x + 1, y, w - 2, h); });
     if (drag && drag.far && drag.it) { const over = drag.py > L0.bench + L0.benchH + 2; rr(6, L0.shop, W - 12, L0.shopH, 14, over ? '#e8a53a' : 'rgba(0,0,0,.35)', '#ffd97a', 2.5); text(`ここに置くと売れます　+${E.sellPrice(g, drag.it)}コイン`, W / 2, L0.shop + L0.shopH / 2, 16, '#fff', 'center', 'rgba(70,40,20,.8)', 4); }
     else (g.shop || []).forEach((o, i) => {
       const [x, y, w, h] = slot(i); if (o.sold || (drag && drag.far && drag.shop === i)) { rr(x, y, w, h, 12, 'rgba(0,0,0,.2)'); if (o.sold) text('売り切れ', x + w / 2, y + h / 2, 12, 'rgba(255,240,215,.6)', 'center'); return; }
       const p = E.price(g, o.id), can = g.coin >= p; rr(x, y, w, h, 12, sel && sel.shop === i ? '#ffeab0' : '#fff6e2', ['', '#c9b08a', '#5aa86a', '#4a86d8', '#e0802a'][I[o.id].r], 2.5);
       const c = fitIn(o.id, o.r, w - 8, h - 42), im = itemS(o.id, o.r, 1, c); if (!can) cx.globalAlpha = 0.5; put(im, x + (w - im.w) / 2, y + 4 + (h - 42 - im.h) / 2); cx.globalAlpha = 1;
-      let z = 11.5; cx.font = `800 ${z}px ${FONT}`; const nm = I[o.id].n, tw = cx.measureText(nm).width; if (tw > w - 5) z *= (w - 5) / tw; text(nm, x + w / 2, y + h - 29, z, '#4a2f1c', 'center'); const cz = 15; put(markS('coin', cz), x + w / 2 - 17, y + h - 19); text(p, x + w / 2 + 3, y + h - 11, 14.5, can ? '#4a2f1c' : '#c8402f'); if (g.half) text('半額', x + w - 4, y + 9, 10.5, '#e0455a', 'right', '#fff', 3); if (o.lock) text('とりおき', x + 4, y + 9, 10, '#fff', 'left', '#a86400', 3);
+      let z = 11.5; cx.font = `800 ${z}px ${FONT}`; const nm = I[o.id].n, tw = cx.measureText(nm).width; if (tw > w - 5) z *= (w - 5) / tw; text(nm, x + w / 2, y + h - 29, z, '#4a2f1c', 'center'); const cz = 15; put(markS('coin', cz), x + w / 2 - 17, y + h - 19); text(p, x + w / 2 + 3, y + h - 11, 14.5, can ? '#4a2f1c' : '#c8402f'); if (g.half) text('半額', x + w - 4, y + 9, 10.5, '#e0455a', 'right', '#fff', 3); if (o.lock) text('とりおき', x + 4, y + 9, 10, '#fff', 'left', '#a86400', 3); if (!(sel && sel.shop === i)) glowSlot({ id: o.id, s: 1 }, x, y, w, h);
     });
     cx.restore();
   }
@@ -199,6 +212,15 @@
     if (!drag || !drag.far) return; const im = itemS(drag.id, drag.r, drag.s, cs), t = target(), Y = bagY();
     if (t) for (const [a, c] of E.shape(drag.id, drag.r)) rr(bagX + (t.x + a) * cs + 2, Y + (t.y + c) * cs + 2, cs - 4, cs - 4, 7, t.swap ? 'rgba(255,190,60,.6)' : 'rgba(120,230,120,.62)', '#fff', 2);
     cx.globalAlpha = 0.93; put(im, drag.px - drag.gx, drag.py - drag.gy); cx.globalAlpha = 1;
+    // いま指を離すとつながる品へ、線を引く
+    let msg = ''; const low = drag.py - (drag.touch ? 20 : 0) >= L0.bench - 6;
+    if (t && !low) {
+      const p = { id: drag.id, s: drag.s, r: drag.r, x: t.x, y: t.y }, n = E.trial(g, drag.it, p, t.x, t.y), [x0, y0] = mid(p), mq = n.mix.map((m) => m.q);
+      for (const [k, l] of [['help', n.help.filter((q) => !mq.includes(q))], ['mix', mq]]) for (const q of l) { const [x1, y1] = mid(q), [x, y] = joint(p, q); for (const [c, w] of [['#fff', 9], [GLOW[k], 5]]) { cx.strokeStyle = c; cx.lineWidth = w; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(x1, y1); cx.stroke(); } badge(k, x, y, cs * 0.58); }
+      if (n.mix.length) { const m = n.mix[0].to; msg = `合体できます：${I[m.id].n}${m.s > 1 ? ' ' + '★'.repeat(m.s) : ''}`; } else if (n.help.length) msg = 'ここに置くと、強くなります';
+    }
+    if (!msg && (save.told.glow || 0) < 6 && g.bag.some(match)) msg = '光った品の近くに置くと、合体や強化ができます';
+    if (msg) { cx.font = `800 13.5px ${FONT}`; const w = cx.measureText(msg).width + 26, y = L0.bag - 18; rr(W / 2 - w / 2, y - 14, w, 28, 14, '#4a2f1c', '#ffd97a', 2.5); text(msg, W / 2, y + 1, 13.5, '#fff', 'center'); }
   }
   const at = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   function find(x, y) {
@@ -221,7 +243,7 @@
   });
   function up(e) {
     if (!drag || drag.pid !== e.pointerId) return; const d = drag; if (!d.far) { drag = null; if (e.type === 'pointerup' && Math.hypot(d.px - d.x0, d.py - d.y0) < 14) tap(d); return; }
-    if (e.type !== 'pointerup') { drag = null; return; } const t = target(), item = d.it, cy = d.py - (d.touch ? 20 : 0); drag = null; let ok = false;
+    if (e.type !== 'pointerup') { drag = null; return; } if (g.bag.some(match)) save.told.glow = (save.told.glow || 0) + 1; const t = target(), item = d.it, cy = d.py - (d.touch ? 20 : 0); drag = null; let ok = false;
     const low = cy > L0.bench + L0.benchH, onBench = cy >= L0.bench - 6 && !low;
     if (item && low) { sellIt(item); return; }
     if (item) ok = t && !onBench ? E.place(g, item, t.x, t.y) : onBench ? E.toBench(g, item) : false;
@@ -359,7 +381,7 @@
   const keep = (f) => { const y = card.scrollTop; f(); card.scrollTop = y; };
   function begin(h, hard) { g = E.newRun(h, hard); save.hero = h; b = null; endAt = 0; vt = 0; sel = null; linkK = ''; barK = ''; stamps.clear(); for (const i of g.bag) save.seen[i.id] = 1; hud(); bars(); persist(); snd('open'); if (!save.told.intro) { save.told.intro = 1; persist(); showHelp(close, true); } else close(); }
   function showHelp(back, first) {
-    dialog(`${first ? '<p><span class="new">はじめての旅</span></p>' : ''}<h2>あそびかた</h2><ul class="help"><li><b>下のお店の品を、指でかばんまで動かす</b>と、買って詰められます。</li><li>品をさわると、説明が出ます。「回す」と向きが変わります。</li><li><b>となりどうしで強くなる品</b>があります。効いている所に、黄色い星が出ます。</li><li><b>「合」のしるし</b>が出たら、合体できます。同じ品を2つ並べると、★がついて強くなります。</li><li>準備ができたら「たたかう！」。戦いは自動で進みます。</li><li>とっておきの技だけは、自分で押します。敵の大技に合わせるのがコツです。</li></ul>${first ? '' : `<h3>旅のすすめかた</h3><ul class="help"><li>勝つと、コインとかばんのマスがもらえ、次の道をえらべます。</li><li>4日ごとにボスが出ます。16日目の「よふけの王」をたおせばクリアです。</li><li>負けるとハートが1つへります。3つなくなると、旅はおわりです。</li><li>25秒をすぎると、おたがいに体力がへっていきます。</li></ul><h3>しるしの意味</h3>${Object.keys(WORDS).map((k) => `<div class="word"><span data-i="mark:${k}:26"></span><span><b>${WORDS[k][0]}</b>　${WORDS[k][1]}</span></div>`).join('')}`}<div class="btns"><button type="button" class="main" data-a="ok">${first ? 'はじめる' : 'もどる'}</button></div>`, { ok: back });
+    dialog(`${first ? '<p><span class="new">はじめての旅</span></p>' : ''}<h2>あそびかた</h2><ul class="help"><li><b>下のお店の品を、指でかばんまで動かす</b>と、買って詰められます。</li><li>品をさわると、説明が出ます。「回す」と向きが変わります。</li><li><b>となりどうしで強くなる品</b>があります。効いている所に、黄色い星が出ます。</li><li><b>「合」のしるし</b>が出たら、合体できます。同じ品を2つ並べると、★がついて強くなります。</li><li><b>品を持つと、相性のよい品が光ります。</b>桃色の「合」は合体できる品、金色の★は、となりなど近くに置くと強くなる品です。</li><li>準備ができたら「たたかう！」。戦いは自動で進みます。</li><li>とっておきの技だけは、自分で押します。敵の大技に合わせるのがコツです。</li></ul>${first ? '' : `<h3>旅のすすめかた</h3><ul class="help"><li>勝つと、コインとかばんのマスがもらえ、次の道をえらべます。</li><li>4日ごとにボスが出ます。16日目の「よふけの王」をたおせばクリアです。</li><li>負けるとハートが1つへります。3つなくなると、旅はおわりです。</li><li>25秒をすぎると、おたがいに体力がへっていきます。</li></ul><h3>しるしの意味</h3>${Object.keys(WORDS).map((k) => `<div class="word"><span data-i="mark:${k}:26"></span><span><b>${WORDS[k][0]}</b>　${WORDS[k][1]}</span></div>`).join('')}`}<div class="btns"><button type="button" class="main" data-a="ok">${first ? 'はじめる' : 'もどる'}</button></div>`, { ok: back });
   }
   function showZukan(tab) {
     const T = [['item', '品物'], ['mix', '合体'], ['foe', '敵']], ks = Object.keys(I), fs = Object.keys(E.FOES); let body = '';
