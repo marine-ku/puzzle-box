@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- BUILD:HEAD-START -->
+<title>かばんの勇者</title>
+<meta name="claude:search" content="買った道具をかばんに詰めて戦う、作戦のゲームです。品物の形を組み合わせて並べると、となりどうしで力が強くなったり、合体して新しい武器になったりします。戦いは自動で進み、とっておきの技だけ自分で使います。主人公5人、品物86種、敵31種。お店の品も道も、遊ぶたびに変わります。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<!-- BUILD:HEAD-END -->
+<link rel="stylesheet" href="style.css">
+<meta name="game-updated" content="2026-12-29T22:14+09:00">
+</head>
+<body>
+<!-- BUILD:BODY-START -->
+<div id="app">
+  <header class="hud">
+    <div class="stat day"><span id="land"></span><b id="day"></b></div>
+    <div class="stat"><span>コイン</span><b id="coin"></b></div>
+    <div class="stat"><span>ハート</span><b id="hearts"></b></div>
+    <button type="button" id="menuBtn" class="ghost">メニュー</button>
+  </header>
+  <main class="table" id="table">
+    <canvas id="board" aria-label="かばんとお店の画面。品物を指で動かして、かばんに詰めます"></canvas>
+    <section class="panel" id="panel" hidden></section>
+  </main>
+  <nav class="bar" id="bar"></nav>
+</div>
+<div class="sheet" id="sheet" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- BUILD:BODY-END -->
+<script src="../firebase-config.js"></script>
+<script src="../cloud.js"></script>
+<script src="../site-nav.js"></script>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="art.js"></script>
+<script src="art2.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

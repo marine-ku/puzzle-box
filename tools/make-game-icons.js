@@ -656,6 +656,17 @@ const ICONS = {
     for (const s of [-1, 1]) { O(140 + s * 53, 124, 20, 21, K); O(140 + s * 53, 124, 12, 13, F); } O(140, 120, 55, 50, K); O(140, 120, 50, 45, M); L([[140, 78], [132, 60]], K, 9); L([[142, 78], [150, 58]], K, 9); O(119, 117, 24, 23, F); O(161, 117, 24, 23, F); O(140, 138, 36, 25, F);
     for (const s of [-1, 1]) { O(140 + s * 19, 118, 7, 9.6, '#33201a'); O(142 + s * 19, 114, 2.6, 3.4, '#fff'); O(140 + s * 34, 134, 8, 5, '#ff9d8a'); } O(140, 129, 5, 3.6, K); g.beginPath(); g.moveTo(125, 138); g.quadraticCurveTo(140, 162, 155, 138); g.closePath(); g.fillStyle = '#a8323a'; g.fill();
     const f = g.createRadialGradient(222, 66, 4, 222, 66, 44); f.addColorStop(0, 'rgba(255,240,150,.95)'); f.addColorStop(1, 'rgba(255,240,150,0)'); g.fillStyle = f; g.fillRect(170, 14, 86, 104); O(222, 68, 19, 18, '#d86a10'); O(222, 67, 16.5, 15.5, '#ffa62b'); O(216, 60, 5, 4, '#ffe6a8'); leaf(222, 52, 18, -0.7, '#3f9440', '#8bd268');
+  },
+  // かばんの勇者：口のあいたかばんから、剣・盾・りんご・薬がのぞく
+  'kaban-yusha': function (g, N) {
+    const K = '#4a2a18', P = (d, f, w) => { const p = new Path2D(d); g.lineJoin = g.lineCap = 'round'; if (w !== 0) { g.strokeStyle = K; g.lineWidth = w || 9; g.stroke(p); } if (f) { g.fillStyle = f; g.fill(p); } };
+    const C = (x, y, r, f, w) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); if (w !== 0) { g.strokeStyle = K; g.lineWidth = w || 9; g.stroke(); } g.fillStyle = f; g.fill(); };
+    const q = g.createLinearGradient(0, 0, 0, N); q.addColorStop(0, '#8fdcf5'); q.addColorStop(1, '#d9f3b8'); g.fillStyle = q; g.fillRect(0, 0, N, N); g.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; g.beginPath(); g.moveTo(128, 120); g.arc(128, 120, 230, a, a + Math.PI / 12); g.fill(); }
+    g.save(); g.translate(92, 116); g.rotate(-0.32); P('M-17 40L-17 -78L0 -104L17 -78L17 40Z', '#f3f7fb'); P('M0 -98L14 -76L14 40L0 40Z', '#b7c6d8', 0); P('M-34 34L34 34L34 48L-34 48Z', '#ffc62e'); g.restore();
+    g.save(); g.translate(172, 92); g.rotate(0.2); P('M-44 -44Q0 -66 44 -44L44 8Q38 48 0 66Q-38 48 -44 8Z', '#e6eef6'); P('M-32 -34Q0 -50 32 -34L32 6Q28 34 0 50Q-28 34 -32 6Z', '#4a8fe0', 0); g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 10 : 22; g.lineTo(Math.cos(a) * r, Math.sin(a) * r - 2); } g.closePath(); g.fillStyle = '#ffd23f'; g.fill(); g.restore();
+    P('M128 118C156 90 172 134 128 160C84 134 100 90 128 118Z', '#ea4340'); P('M128 114L134 96', null, 8); P('M136 100Q152 84 162 96Q150 110 136 100Z', '#63b84a', 6);
+    P('M30 138Q128 120 226 138L234 218Q232 246 206 246L50 246Q24 246 22 218Z', '#b8743a', 11); P('M34 142Q128 126 222 142L226 178Q128 196 30 178Z', '#d99a55', 0);
+    P('M22 176Q128 196 234 176L234 186Q128 206 22 186Z', '#8a4f25', 0); P('M104 170L152 170L152 220Q128 232 104 220Z', '#ffd9a0', 8); C(128, 200, 10, '#ffc62e', 7); for (const x of [58, 198]) P(`M${x - 9} 150L${x + 9} 150L${x + 9} 240L${x - 9} 240Z`, '#8a4f25', 6);
   }
 };
 
