@@ -34,9 +34,10 @@
     return null;
   }
   const drop = (g, it) => { let i = g.bag.indexOf(it); if (i >= 0) g.bag.splice(i, 1); i = g.bench.indexOf(it); if (i >= 0) g.bench.splice(i, 1); };
+  // かばんに置くと n 個の品が荷物おき場に出るとき、入りきるか。おき場の数がふえないなら、あふれていても動かせる
+  const fits = (g, it, n) => { const from = g.bench.includes(it) ? 1 : 0; return n <= from || g.bench.length - from + n <= BENCH; };
   function place(g, it, x, y) {
-    const b = blockers(g, it, x, y); if (!b) return false;
-    const from = g.bench.includes(it) ? 1 : 0; if (g.bench.length - from + b.length > BENCH) return false;
+    const b = blockers(g, it, x, y); if (!b || !fits(g, it, b.length)) return false;
     drop(g, it); for (const q of b) { drop(g, q); g.bench.push(q); }
     it.x = x; it.y = y; g.bag.push(it); return true;
   }
@@ -319,6 +320,6 @@
     return o;
   }
 
-  root.Engine = { W, H: HH, DT, BENCH, LAST, HEARTS, SPT, TAGS, I, C, HEROES: H, LANDS: L, FOES, ROADS, MIX, rnd, shape, size, cells, open, grid, blockers, findSpot, place, toBench, drop, make, gain, turn, canOpen, openCell, zone, room, addCells, canShine, polish, shineOf, migrate, SHINE, rel, links, mixOf, mixes, pair, trial, fuse, price, sellPrice, stock, reroll, rerollCost, buy, sell, newRun, landOf, isBoss, foesIn, makeRoads, choose, smith, trade, charm, settle, unit, foeStats, battle, step, special, fire, describe, opText, TAGN };
+  root.Engine = { W, H: HH, DT, BENCH, LAST, HEARTS, SPT, TAGS, I, C, HEROES: H, LANDS: L, FOES, ROADS, MIX, rnd, shape, size, cells, open, grid, blockers, fits, findSpot, place, toBench, drop, make, gain, turn, canOpen, openCell, zone, room, addCells, canShine, polish, shineOf, migrate, SHINE, rel, links, mixOf, mixes, pair, trial, fuse, price, sellPrice, stock, reroll, rerollCost, buy, sell, newRun, landOf, isBoss, foesIn, makeRoads, choose, smith, trade, charm, settle, unit, foeStats, battle, step, special, fire, describe, opText, TAGN };
   if (typeof module !== 'undefined') module.exports = root.Engine;
 })(typeof window === 'undefined' ? globalThis : window);

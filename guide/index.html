@@ -58,6 +58,7 @@ a:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 .hopping{background:#2f86cf}
 .jungle{background:#2f8a4c}
 .kaban{background:#b8402a}
+.moai{background:#7a6a48}
 /* 1本ずつ見せる（プログラムが動かないときは、ぜんぶ並ぶ） */
 .js .game{display:none}
 .js.one .game.on{display:grid;min-height:calc(100dvh - 130px)}
@@ -97,6 +98,7 @@ html:not(.js) .step,html:not(.js) .back{display:none}
   <li><a href="#pyonpyon-hopping"><img src="../pyonpyon-hopping-icon.jpg" alt="" width="256" height="256"><span><b>ぴょんぴょんホッピング</b>落ちてくる物に飛び乗って空へ</span></a></li>
   <li><a href="#burabura-jungle"><img src="../burabura-jungle-icon.jpg" alt="" width="256" height="256"><span><b>ぶらぶらジャングル</b>つたから、つたへ飛び移る</span></a></li>
   <li><a href="#kaban-yusha"><img src="../kaban-yusha-icon.jpg" alt="" width="256" height="256"><span><b>かばんの勇者</b>道具をかばんに詰めて、旅をする</span></a></li>
+  <li><a href="#kocchi-moai"><img src="../kocchi-moai-icon.jpg" alt="" width="256" height="256"><span><b>こっちむいてモアイ</b>回して、全員を正面に向ける</span></a></li>
 </ul>
 </div>
 
@@ -392,6 +394,19 @@ html:not(.js) .step,html:not(.js) .back{display:none}
       <li>16日目のボスをたおせばクリア。その先へどこまでも進むことも、むずかしさを上げることもできる</li>
     </ul>
     <a class="play kaban" href="../kaban-yusha/">あそぶ</a>
+  </div>
+</section>
+<section class="game" id="kocchi-moai" style="background:#24515e">
+  <img src="../kocchi-moai.jpg" loading="lazy" alt="こっちむいてモアイの画面。草原に4体のモアイがならび、3体がこっちを向いて明るくなっている" width="500" height="1082">
+  <div class="txt">
+    <h2>こっちむいてモアイ</h2>
+    <p>画面をなぞると、モアイたちがくるくる回ります。全員がこっちを向く場所を見つければクリア。そろうと、モアイたちがおどりだします。</p>
+    <ul>
+      <li>モアイは10種。おくれて回る、近づくとうしろを向く、ほかのモアイのまねをするなど、くせがちがう</li>
+      <li>ステージは自動で作られて、終わりなく続く。時間切れはなく、ヒントもある</li>
+      <li>時間内に何回そろえられるかの「れんぞくチャレンジ」や、星をためてふえる着せかえも</li>
+    </ul>
+    <a class="play moai" href="../kocchi-moai/">あそぶ</a>
   </div>
 </section>
 

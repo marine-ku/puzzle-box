@@ -98,7 +98,7 @@
     if (rubbing) { const t = `みがくマスを、さわってください（あと${g.pol}回）`; cx.font = `800 13px ${FONT}`; const tw = cx.measureText(t).width + 24; rr(W / 2 - tw / 2, L0.bench - 15, tw, 27, 13, '#e8502f', '#fff', 2.5); text(t, W / 2, L0.bench - 1, 13, '#fff', 'center'); }
   }
   const mid = (it) => { const c = E.cells(it); return [bagX + (c.reduce((a, q) => a + q[0], 0) / c.length + 0.5) * cs, bagY() + (c.reduce((a, q) => a + q[1], 0) / c.length + 0.5) * cs]; };
-  let popAt = {}, linkC = null, linkK = '';
+  let popAt = {}, linkC = null, linkK = null;
   function bagInfo() { const k = g.bag.map((i) => [i.id, i.x, i.y, i.r, i.s].join()).join('|'); if (k !== linkK) { linkK = k; const mx = []; g.bag.forEach((a, i) => { for (const m of E.mixes(g, a)) if (g.bag.indexOf(m.q) > i) mx.push([a, m.q]); }); linkC = { ln: E.links(g), mx }; } return linkC; }
   // 2つの品がふれているところのまん中
   function joint(a, q) { let best = null; for (const [x, y] of E.cells(a)) for (const [u, v] of E.cells(q)) { const d = Math.abs(x - u) + Math.abs(y - v); if (!best || d < best[0]) best = [d, (x + u + 1) / 2, (y + v + 1) / 2]; } return [bagX + best[1] * cs, bagY() + best[2] * cs, best[0]]; }
@@ -140,7 +140,7 @@
 
   // ---------- お店と荷物おき場 ----------
   const slot = (i) => { const w = (W - 12 - 4 * 5) / 5; return [6 + i * (w + 5), L0.shop, w, L0.shopH]; };
-  const bslot = (i) => { const w = (W - 12) / E.BENCH; return [6 + i * w, L0.bench, w, L0.benchH]; };
+  const slots = () => Math.max(E.BENCH, g.bench.length), bslot = (i) => { const w = (W - 12) / slots(); return [6 + i * w, L0.bench, w, L0.benchH]; };
   const fitIn = (id, r, w, h) => { const [a, c] = E.size(id, r); return Math.floor(Math.min(w / a, h / c, cs * 0.8)); };
   function drawShop() {
     const off = ease(vt) * (H - L0.bench + 20); if (vt > 0.98) return; cx.save(); cx.translate(0, off);
@@ -218,8 +218,8 @@
   // ---------- 指でつかんでいる品 ----------
   let drag = null, sel = null;
   function target() {   // いま置こうとしている場所。すこしずれていても、近くの置ける所に合わせる
-    const d = drag, it = { id: d.id, r: d.r }, X = (d.px - d.gx - bagX) / cs, Y = (d.py - d.gy - bagY()) / cs; let best = null;
-    for (let y = Math.floor(Y) - 1; y <= Math.ceil(Y) + 1; y++) for (let x = Math.floor(X) - 1; x <= Math.ceil(X) + 1; x++) { const k = Math.hypot(x - X, y - Y); if (k > 1.15) continue; const q = E.blockers(g, d.it || it, x, y); if (!q) continue; const from = d.it && g.bench.includes(d.it) ? 1 : 0, full = g.bench.length - from + q.length > E.BENCH; if (full) continue; const c = k + (q.length ? 0.32 : 0); if (!best || c < best.c) best = { x, y, c, swap: q.length }; }
+    const d = drag; d.full = false; const it = { id: d.id, r: d.r }, X = (d.px - d.gx - bagX) / cs, Y = (d.py - d.gy - bagY()) / cs; let best = null;
+    for (let y = Math.floor(Y) - 1; y <= Math.ceil(Y) + 1; y++) for (let x = Math.floor(X) - 1; x <= Math.ceil(X) + 1; x++) { const k = Math.hypot(x - X, y - Y); if (k > 1.15) continue; const q = E.blockers(g, d.it || it, x, y); if (!q) continue; if (!E.fits(g, d.it, q.length)) { d.full = true; continue; } const c = k + (q.length ? 0.32 : 0); if (!best || c < best.c) best = { x, y, c, swap: q.length }; }
     return best;
   }
   function drawDrag() {
@@ -238,9 +238,9 @@
   }
   const at = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   function find(x, y) {
-    const by = bagY(), a = Math.floor((x - bagX) / cs), c = Math.floor((y - by) / cs);
-    if (a >= 0 && a < E.W && c >= 0 && c < E.H) { for (const it of g.bag) if (E.cells(it).some((q) => q[0] === a && q[1] === c)) return { it, zone: 'bag' }; return { cell: [a, c] }; }
-    if (y >= L0.bench && y < L0.bench + L0.benchH + 2) { const i = Math.floor((x - 6) / ((W - 12) / E.BENCH)); return g.bench[i] ? { it: g.bench[i], zone: 'bench' } : {}; }
+    const by = bagY(), a = Math.floor((x - bagX) / cs), c = Math.floor((y - by) / cs), [vx, nx, ny] = view();   // 見えているマスだけを調べる（すぐ下は、荷物おき場）
+    if (a >= vx && a < vx + nx && c >= 0 && c < ny) { for (const it of g.bag) if (E.cells(it).some((q) => q[0] === a && q[1] === c)) return { it, zone: 'bag' }; return { cell: [a, c] }; }
+    if (y >= L0.bench && y < L0.bench + L0.benchH + 2) { const i = Math.floor((x - 6) / ((W - 12) / slots())); return g.bench[i] ? { it: g.bench[i], zone: 'bench' } : {}; }
     if (y >= L0.shop) for (let i = 0; i < g.shop.length; i++) { const [u, v, w, h] = slot(i); if (x >= u && x <= u + w && y >= v && y <= v + h && !g.shop[i].sold) return { shop: i }; }
     if (y < sceneH()) return { scene: 1 }; return {};
   }
@@ -250,8 +250,8 @@
   });
   cv.addEventListener('pointermove', (e) => {
     if (!drag || drag.pid !== e.pointerId) return; const [x, y] = at(e); drag.px = x; drag.py = y;
-    if (!rubbing && !drag.far && Math.hypot(x - drag.x0, y - drag.y0) > 9) {
-      const f = drag.f; if (!f.it && f.shop === undefined) { drag.far = false; return; } drag.far = true; unselect(); snd('lift'); const o = f.it || g.shop[f.shop]; drag.id = o.id; drag.r = o.r || 0; drag.s = o.s || 1; drag.it = f.it || null; drag.shop = f.shop; const [w, h] = E.size(o.id, drag.r);
+    if (!drag.far && Math.hypot(x - drag.x0, y - drag.y0) > 9) {
+      const f = drag.f; if (!f.it && f.shop === undefined) { drag.far = false; return; } drag.far = true; rubbing = false; unselect(); snd('lift'); const o = f.it || g.shop[f.shop]; drag.id = o.id; drag.r = o.r || 0; drag.s = o.s || 1; drag.it = f.it || null; drag.shop = f.shop; const [w, h] = E.size(o.id, drag.r);
       if (f.zone === 'bag') { drag.gx = drag.x0 - (bagX + o.x * cs); drag.gy = drag.y0 - (bagY() + o.y * cs); } else { drag.gx = w * cs / 2; drag.gy = h * cs / 2; } if (drag.touch) drag.gy += Math.min(46, cs * 0.9);   // 指でかくれないよう、少し上に出す
     }
   });
@@ -262,7 +262,7 @@
     if (item && low) { sellIt(item); return; }
     if (item) ok = t && !onBench ? E.place(g, item, t.x, t.y) : onBench ? E.toBench(g, item) : false;
     else { const o = g.shop[d.shop]; if (low) return; if (g.coin < E.price(g, o.id)) { snd('no'); toast('コインが足りません'); return; } const it = t && !onBench ? E.buy(g, d.shop, t.x, t.y) : onBench ? E.buy(g, d.shop, 'bench') : null; if (it) { bought(it); ok = true; } }
-    if (ok) { snd('put'); after(); } else { snd('no'); if (onBench) toast('荷物おき場は、いっぱいです'); }
+    if (ok) { snd('put'); after(); } else { snd('no'); if (onBench) toast('荷物おき場は、いっぱいです'); else if (d.full) toast('入れかえる品を出す場所がありません。荷物おき場を空けてください'); }
   }
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   function bought(it) { save.seen[it.id] = 1; snd('coin'); if (!save.told.buy) save.told.buy = 1; const [x, y] = g.bag.includes(it) ? mid(it) : [W / 2, L0.bench]; burst(x, y, 9, ['#ffe04a', '#fff', '#ffb36a']); }
@@ -400,7 +400,7 @@
       { pick: (q) => begin(q.dataset.k, save.hard), less: () => { save.hard--; keep(showHeroes); }, more: () => { save.hard++; keep(showHeroes); }, back: () => showMenu(true) });
   }
   const keep = (f) => { const y = card.scrollTop; f(); card.scrollTop = y; };
-  function begin(h, hard) { rubbing = false; g = E.newRun(h, hard); save.hero = h; b = null; endAt = 0; vt = 0; sel = null; linkK = ''; barK = ''; stamps.clear(); for (const i of g.bag) save.seen[i.id] = 1; hud(); bars(); persist(); snd('open'); if (!save.told.intro) { save.told.intro = 1; persist(); showHelp(close, true); } else close(); }
+  function begin(h, hard) { rubbing = false; g = E.newRun(h, hard); save.hero = h; b = null; endAt = 0; vt = 0; sel = null; linkK = null; barK = ''; stamps.clear(); for (const i of g.bag) save.seen[i.id] = 1; hud(); bars(); persist(); snd('open'); if (!save.told.intro) { save.told.intro = 1; persist(); showHelp(close, true); } else close(); }
   function showHelp(back, first) {
     dialog(`${first ? '<p><span class="new">はじめての旅</span></p>' : ''}<h2>あそびかた</h2><ul class="help"><li><b>下のお店の品を、指でかばんまで動かす</b>と、買って詰められます。</li><li>品をさわると、説明が出ます。「回す」と向きが変わります。</li><li><b>となりどうしで強くなる品</b>があります。効いている所に、黄色い星が出ます。</li><li><b>「合」のしるし</b>が出たら、合体できます。同じ品を2つ並べると、★がついて強くなります。</li><li><b>品を持つと、相性のよい品が光ります。</b>桃色の「合」は合体できる品、金色の★は、となりなど近くに置くと強くなる品です。</li><li>準備ができたら「たたかう！」。戦いは自動で進みます。</li><li>とっておきの技だけは、自分で押します。敵の大技に合わせるのがコツです。</li></ul>${first ? '' : `<h3>旅のすすめかた</h3><ul class="help"><li>勝つと、コインとかばんのマスがもらえ、次の道をえらべます。</li><li>かばんは、すべて広げるとひとまわり大きくなります。それも広げきると、かわりに「マスをみがく」ことができます。みがいたマスの上の品は、1段につき効きめが10%ふえます（1マス3段まで）。</li><li>4日ごとにボスが出ます。16日目の「よふけの王」をたおせばクリアです。</li><li>負けるとハートが1つへります。3つなくなると、旅はおわりです。</li><li>25秒をすぎると、おたがいに体力がへっていきます。</li></ul><h3>しるしの意味</h3>${Object.keys(WORDS).map((k) => `<div class="word"><span data-i="mark:${k}:26"></span><span><b>${WORDS[k][0]}</b>　${WORDS[k][1]}</span></div>`).join('')}`}<div class="btns"><button type="button" class="main" data-a="ok">${first ? 'はじめる' : 'もどる'}</button></div>`, { ok: back });
   }
@@ -465,7 +465,7 @@
       if (snap.exists) {
         let remote = null; try { remote = JSON.parse(snap.data().save); } catch (e) { remote = null; }
         const newer = remote && (remote.at || 0) > (save.at || 0), ahead = remote && (progress(remote) > progress(save) || (progress(remote) === progress(save) && newer));
-        if (remote && remote.v === 1 && (login ? ahead : bootFresh || newer)) { while (b || (went && sheet.hidden)) await sleep(200); save = merge(remote); localSave(); g = save.game; linkK = ''; barK = ''; stamps.clear(); if (g) { hud(); bars(); } showMenu(true); toast('続きを読み込みました'); }
+        if (remote && remote.v === 1 && (login ? ahead : bootFresh || newer)) { while (b || (went && sheet.hidden)) await sleep(200); save = merge(remote); localSave(); g = save.game; linkK = null; barK = ''; stamps.clear(); if (g) { hud(); bars(); } showMenu(true); toast('続きを読み込みました'); }
       }
       cloudRef = ref; if (save.at) { cloudDirty = true; cloudSave(); } if (login) toast('ログインしました');
     } catch (e) { /* アカウントに保存できないときは、この端末だけで続ける */ }
