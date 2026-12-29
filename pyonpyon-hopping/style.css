@@ -60,7 +60,7 @@ button:disabled{opacity:.45;cursor:default}
 .card td{padding:5px 4px;border-bottom:1px solid #dbe6ef}
 .card td:last-child{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
 
-.toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.85);background:var(--card);color:var(--deep);font-weight:800;font-size:19px;padding:10px 20px;border-radius:18px;width:max-content;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:4;box-shadow:0 6px 0 #0005;text-align:center;max-width:90vw}
+.toast{position:fixed;left:50%;top:23%;transform:translate(-50%,-50%) scale(.85);background:var(--card);color:var(--deep);font-weight:800;font-size:19px;padding:10px 20px;border-radius:18px;width:max-content;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:4;box-shadow:0 6px 0 #0005;text-align:center;max-width:90vw}
 .toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 
 @keyframes rise{from{transform:translateY(20px);opacity:0}}
