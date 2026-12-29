@@ -30,6 +30,7 @@
 | `tenteko-cake/` | `tenteko-cake/` | `cake` | `tenteko-cake-v1` |
 | `kurukuru-tower/` | `kurukuru-tower/` | `tower` | `kurukuru-tower-v1` |
 | `nurinuri-jintori/` | `nurinuri-jintori/` | `jintori` | `nurinuri-jintori-v1` |
+| `ringo-kororin/` | `ringo-kororin/` | `ringo` | `ringo-kororin-v1` |
 
 新しいゲームを足したら、この表にも1行足す。保存名とキーは、ほかのゲームとかぶらないものにする。
 
@@ -114,7 +115,7 @@
 | ファイル | 内容 |
 |---|---|
 | `index.html`, `*.jpg` | トップページ（アイコンを並べてゲームを選ぶ）と、表紙の画像（`<フォルダ名>.jpg`）・アイコン（`<フォルダ名>-icon.jpg`） |
-| `amedama-pop/`, `kasane-tile/`, `tsumitsumi-todofuken/`, `tsumitsumi-sekai/`, `purun-block/`, `irowake-juice/`, `kuttsuki-hoshi/`, `nyoro-nyoro/`, `warawara-piyo/`, `omukae-parking/`, `awaawa-suizokukan/`, `hippari-golf/`, `ito-tsunagi/`, `pakupaku-hole/`, `tenteko-cake/`, `kurukuru-tower/`, `nurinuri-jintori/` | 各ゲーム（`marine-ku/Claude` から書き出したもの。直接直さない） |
+| `amedama-pop/`, `kasane-tile/`, `tsumitsumi-todofuken/`, `tsumitsumi-sekai/`, `purun-block/`, `irowake-juice/`, `kuttsuki-hoshi/`, `nyoro-nyoro/`, `warawara-piyo/`, `omukae-parking/`, `awaawa-suizokukan/`, `hippari-golf/`, `ito-tsunagi/`, `pakupaku-hole/`, `tenteko-cake/`, `kurukuru-tower/`, `nurinuri-jintori/`, `ringo-kororin/` | 各ゲーム（`marine-ku/Claude` から書き出したもの。直接直さない） |
 | `guide/index.html` | ゲームのせつめい。一覧から選ぶと、1本ずつ見せる（`guide/#<フォルダ名>`） |
 | `updates.js` | 最終更新の日時と内容（`tools/export-site.js` が書く） |
 | `cloud.js` | Google でログインして保存する仕組み（`window.SiteCloud`）。設定がなければ何もしない |

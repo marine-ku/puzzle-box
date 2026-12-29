@@ -31,6 +31,7 @@
     { "name": "ぱくぱくホール", "url": "pakupaku-hole/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
     { "name": "てんてこケーキ屋さん", "url": "tenteko-cake/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
     { "name": "くるくるタワー", "url": "kurukuru-tower/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "ぬりぬりじんとり", "url": "nurinuri-jintori/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+    { "name": "ぬりぬりじんとり", "url": "nurinuri-jintori/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "りんごころりん", "url": "ringo-kororin/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]
 }
