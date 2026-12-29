@@ -33,6 +33,7 @@
     { "name": "くるくるタワー", "url": "kurukuru-tower/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
     { "name": "ぬりぬりじんとり", "url": "nurinuri-jintori/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
     { "name": "りんごころりん", "url": "ringo-kororin/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "ぴょんぴょんホッピング", "url": "pyonpyon-hopping/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+    { "name": "ぴょんぴょんホッピング", "url": "pyonpyon-hopping/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "ぶらぶらジャングル", "url": "burabura-jungle/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]
 }
