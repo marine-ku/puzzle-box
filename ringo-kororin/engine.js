@@ -31,7 +31,7 @@
     ['つきよの畑', ['yoru'], ['ana', 'karasu'], 'つきよガラス']
   ];
   // 場所がひらくまでに集める実の数
-  const OPEN = [0, 30, 80, 150, 240, 350, 480, 620], TOUR = 8, TIME = 90, PART = 30;
+  const OPEN = [0, 15, 40, 75, 120, 175, 240, 310], TOUR = 8, TIME = 45, PARTS = [13, 32], LAST = 10;
   const EVENTS = { boss: 'カラスのおやぶん', gold: '金りんごタイム', futari: 'ふたりでキャッチ', sky: '天気がかわった' };
   // 「どこまでも」で選べるおまもり：[名前, 説明, いくつまで]
   const CHARMS = {
@@ -44,8 +44,8 @@
   const rand = (st) => { st.rs = (st.rs + 0x6D2B79F5) | 0; let a = st.rs, t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const lerp = (a, b, t) => a + (b - a) * t, hyp = Math.hypot, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-  // ---------- 1回90秒の内容 ----------
-  // 30秒ごとに3つに分かれる。前半は場所のしかけ、まん中は出来事、後半はしかけが増える。種（seed）で毎回変わる
+  // ---------- 1回45秒の内容 ----------
+  // 13秒・32秒で切りかわり、3つに分かれる。前半は場所のしかけ、まん中は出来事、後半はしかけが増える。種（seed）で毎回変わる
   function specTime(place, seed, part, open, first) {
     const rnd = rng(seed + part * 977 + place * 31), tour = place === TOUR, a = rng(seed + 5), order = WORLDS.slice(0, open).map((_, i) => [a(), i]).sort((x, y) => x[0] - y[0]).map((x) => x[1]), world = tour ? order[part % order.length] : place, Q = WORLDS[world], all = []; let ev = '';
     for (let i = 0; i < open; i++) if (i !== world) for (const g of WORLDS[i][1].concat(WORLDS[i][2])) if (!Q[1].includes(g) && !Q[2].includes(g) && !all.includes(g) && g !== 'mushi' && g !== 'futari') all.push(g);
@@ -76,8 +76,8 @@
     const two = st.sp.gims.includes('futari'), x0 = st.chars[0] ? st.chars[0].x : 180; if (st.chars.length === (two ? 2 : 1)) return;
     st.chars = two ? [{ x: Math.min(148, x0), want: 'red' }, { x: Math.max(212, x0 > 180 ? x0 : 260), want: 'green' }] : [{ x: x0, want: null }]; st.chars.forEach((c) => Object.assign(c, { tx: c.x, wait: 4 + rand(st) * 3, warn: 0, dir: 1, walk: 0 }));
   }
-  function setBoss(st) { const n = 3 + Math.round(st.sp.d * 2); st.boss = st.sp.ev === 'boss' ? { hp: n, max: n, x: 180, y: 225, r: 34, ph: rand(st) * 6, hurt: 0, cut: 8, warn: 0, eat: 0, in: 0 } : null; }
-  // 30秒ごとの切りかわり
+  function setBoss(st) { const n = 3 + Math.round(st.sp.d); st.boss = st.sp.ev === 'boss' ? { hp: n, max: n, x: 180, y: 225, r: 34, ph: rand(st) * 6, hurt: 0, cut: 8, warn: 0, eat: 0, in: 0 } : null; }
+  // 途中の切りかわり
   function setPart(st, part) { st.sp = specTime(st.place, st.seed, part, st.open, st.first); st.world = st.sp.world; st.part = part; st.crow = null; setObjs(st); setChars(st); setBoss(st); if (st.boss) st.items = st.items.filter((p) => p.hang > 0 || !BAD[p.k]); }
   function setObjs(st) {
     const sp = st.sp, rnd = rng(sp.seed + 5), used = [], o = st.objs = [], has = (g) => sp.gims.includes(g);
@@ -143,14 +143,14 @@
   }
   function fruit(st) {
     const sp = st.sp; if (sp.gims.includes('futari')) return rand(st) < 0.5 ? 'red' : 'green';
-    const r = rand(st); return st.first && st.t < PART ? 'red' : r < 0.62 ? 'red' : r < 0.8 ? 'green' : r < 0.9 ? 'mikan' : 'momo';
+    const r = rand(st); return st.first && st.t < PARTS[0] ? 'red' : r < 0.62 ? 'red' : r < 0.8 ? 'green' : r < 0.9 ? 'mikan' : 'momo';
   }
   function spawn(st) { let x = 180; for (let q = 0; q < 8; q++) { x = 26 + rand(st) * (W - 52); if (Math.abs(x - st.lastX) > 55) break; } st.lastX = x; const k = pick(st); st.items.push({ id: ++st.id, k, x, y: TOP, vx: 0, vy: 0, r: k === 'gold' ? 13 : R, a: 0, spin: 0, hang: st.fever > 0 ? 0.35 : 1.15, stuck: 0, web: -1, warp: 0 }); }
 
   // ---------- 1こま進める ----------
   function step(st, dt) {
     const ev = [], n = Math.max(1, Math.ceil(dt * 120 - 1e-6)), h = dt / n, sp = st.sp; if (st.status !== 'play') return ev;
-    st.next -= dt; if (st.next <= 0 && st.items.length < 16) { spawn(st); st.next = st.fever > 0 ? 0.32 : (st.boss ? 1.2 : lerp(1.55, 1.08, sp.d)) * (0.75 + rand(st) * 0.5); }
+    st.next -= dt; if (st.next <= 0 && st.items.length < 16) { spawn(st); st.next = st.fever > 0 ? 0.32 : (st.boss ? 1.05 : lerp(1.55, 1.08, sp.d) * (st.mode === 'time' ? 0.86 : 1)) * (0.75 + rand(st) * 0.5); }
     if (st.fever > 0) st.fever = Math.max(0, st.fever - dt); if (st.big > 0) st.big = Math.max(0, st.big - dt);
     if (sp.gims.includes('yuki')) for (let i = st.lines.length - 1; i >= 0; i--) if (st.lines[i].t > 6) ev.push({ t: 'melt', l: st.lines.splice(i, 1)[0] }); for (const l of st.lines) l.t += dt;
     walk(st, dt, ev); crow(st, dt, ev); if (st.boss) boss(st, dt, ev); const cb = (t, p, v, o) => ev.push({ t, x: p.x, y: p.y, v, o, k: p.k });
@@ -164,8 +164,8 @@
       if (!gone) { if (p.sx === undefined || hyp(p.x - p.sx, p.y - p.sy) > 16) { p.sx = p.x; p.sy = p.y; p.still = 0; } else if ((p.still += dt) > 4) { gone = 1; ev.push({ t: 'miss', x: p.x, y: p.y, k: p.k }); } }
       if (gone) st.items.splice(i, 1); if (st.status !== 'play') return ev;
     }
-    st.t += dt; if (st.mode === 'time') { const q = Math.min(2, Math.floor(st.t / PART)); if (q !== st.part && st.left > 6) { const b = st.boss; setPart(st, q); ev.push({ t: 'part', part: q, fled: !!b }); } if (!st.last && st.left <= 15) { st.last = 1; ev.push({ t: 'last' }); } }
-    if ((st.left -= dt) <= 0) { st.left = 0; st.status = 'over'; ev.push({ t: 'over' }); } else if (st.left > 15) st.last = 0; return ev;
+    st.t += dt; if (st.mode === 'time') { const q = PARTS.filter((a) => st.t >= a).length; if (q !== st.part && st.left > 4) { const b = st.boss; setPart(st, q); ev.push({ t: 'part', part: q, fled: !!b }); } if (!st.last && st.left <= LAST) { st.last = 1; ev.push({ t: 'last' }); } }
+    if ((st.left -= dt) <= 0) { st.left = 0; st.status = 'over'; ev.push({ t: 'over' }); } else if (st.left > LAST) st.last = 0; return ev;
   }
   const near = (st, x) => st.chars.reduce((a, c) => (Math.abs(c.x - x) < Math.abs(a.x - x) ? c : a));
   function walk(st, dt, ev) {
@@ -182,7 +182,7 @@
     const twin = charm(st, 'twin') && rand(st) < 0.12 * charm(st, 'twin') ? 2 : 1; st.catches++; st.chain++; st.best = Math.max(st.best, st.chain); const mul = Math.min(3, 1 + Math.floor(st.chain / 8)); e.n = (p.k === 'gold' ? 50 : 10) * mul * twin * (st.last ? 2 : 1); st.tally[p.k] = (st.tally[p.k] || 0) + twin; e.mul = mul; e.twin = twin; st.score += e.n; if (p.k === 'gold') { st.gold++; st.coin += 3; } if (st.catches % 3 === 0) st.coin++;
     if (st.mode === 'endless') { e.plus = Math.max(0.35, lerp(4, 1.7, Math.min(1, (st.lv - 1) / 11)) - Math.max(0, st.lv - 12) * 0.12) + 0.35 * charm(st, 'time') + (p.k === 'gold' ? 2 : 0); st.left = Math.min(60, st.left + e.plus); }
     ev.push(e);
-    if (st.chain % (charm(st, 'fever') ? 8 : 10) === 0 && st.fever <= 0) startFever(st, ev);
+    if (st.chain % (charm(st, 'fever') ? 6 : 8) === 0 && st.fever <= 0) startFever(st, ev);
     if (st.mode === 'endless' && st.catches >= st.lv * RUN_UP) { st.lv++; ev.push({ t: 'level', lv: st.lv }); }
   }
   function startFever(st, ev) { st.fever = 4.5 + 2 * charm(st, 'fever'); st.next = 0; ev.push({ t: 'fever' }); }
@@ -201,7 +201,7 @@
     if (B.warn > 0) { B.warn -= dt; if (B.warn <= 0) { const l = st.lines.shift(); if (l) ev.push({ t: 'cutline', l }); B.cut = lerp(11, 7.5, st.sp.d); } } else if ((B.cut -= dt) <= 0) { if (st.lines.length) { B.warn = 1.4; ev.push({ t: 'aim' }); } else B.cut = 2; }
   }
   function hitBoss(st, p, ev) {
-    const B = st.boss, d = hyp(p.x - B.x, p.y - B.y); if (d > B.r + p.r) return 0; if (p.k === 'iga') { if (B.hurt > 0) return 1; B.hp--; B.hurt = 1.1; B.warn = 0; ev.push({ t: 'hit', x: p.x, y: p.y, hp: B.hp }); if (B.hp <= 0) { st.boss = null; st.beat++; st.coin += 10; const n = 300 * (st.last ? 2 : 1); st.score += n; ev.push({ t: 'beat', x: B.x, y: B.y, n }); startFever(st, ev); } return 1; }
+    const B = st.boss, d = hyp(p.x - B.x, p.y - B.y); if (d > B.r + p.r) return 0; if (p.k === 'iga') { if (B.hurt > 0) return 1; B.hp--; B.hurt = 1.1; B.warn = 0; ev.push({ t: 'hit', x: p.x, y: p.y, hp: B.hp }); if (B.hp <= 0) { st.boss = null; st.beat++; st.coin += 10; const n = 150 * (st.last ? 2 : 1); st.score += n; ev.push({ t: 'beat', x: B.x, y: B.y, n }); startFever(st, ev); } return 1; }
     if (p.k === 'mushi') return 0; B.eat = 0.5; ev.push({ t: 'eat', x: p.x, y: p.y, k: p.k }); return 1;
   }
 
@@ -215,7 +215,7 @@
   }
   function revive(st) { st.status = 'play'; st.left = 25; st.ext++; st.items = st.items.filter((p) => p.hang > 0); }
   // 星：点数で1〜3つ
-  const GOALS = [[300, 1000, 2200], [300, 900, 2000], [200, 800, 1700], [200, 700, 1500], [300, 900, 2000], [200, 700, 1500], [250, 800, 1700], [200, 700, 1500], [200, 700, 1500]], goalsOf = (place) => GOALS[place], starsOf = (place, score) => goalsOf(place).filter((q) => score >= q).length;
+  const GOALS = [[100, 400, 900], [100, 350, 800], [100, 350, 800], [80, 250, 600], [100, 350, 800], [80, 300, 700], [80, 300, 700], [80, 250, 600], [80, 300, 700]], goalsOf = (place) => GOALS[place], starsOf = (place, score) => goalsOf(place).filter((q) => score >= q).length;
 
   // ---------- 自動で遊ぶ（クリアできるかを確かめる用。人に近づけるため、考える間とねらいのずれを入れる） ----------
   function fate(st, it, lines, T) { const p = { ...it }, h = 1 / 60; let t = st.t; if (p.hang > 0) { t += p.hang; p.hang = 0; } for (let i = 0; i < 60 * (T || 7); i++) { const y0 = p.y; move(st, p, lines, t, h, null); t += h; if (st.boss) { const ph = st.boss.ph + (t - st.t) * lerp(0.62, 0.95, st.sp.d), bx = W / 2 + Math.sin(ph) * 112; if (hyp(p.x - bx, p.y - 232) < st.boss.r + p.r - 3) return 9; } const c = inBasket(st, p, y0); if (c >= 0) return c; if (p.y > GROUND) return -1; } return -1; }
@@ -227,5 +227,5 @@
     if (!best) return null; const j = o.miss === undefined ? 7 : o.miss; return fitLine(st, best[0] + (r() - 0.5) * j * 2, best[1] + (r() - 0.5) * j * 2, best[2] + (r() - 0.5) * j * 2, best[3] + (r() - 0.5) * j * 2);
   }
 
-  root.Engine = { TAU, W, H, TOP, RIM, GROUND, R, LT, HALF, FRUITS, BAD, HELP, GIMMICKS, GI, WORLDS, OPEN, TOUR, TIME, PART, EVENTS, CHARMS, RUN_UP, MINUS, rng, lerp, clamp, specTime, specRun, openOf, newTime, newEndless, maxLines, maxLen, half, windAt, windSoon, segsAt, fitLine, addLine, rubLine, step, offers, levelUp, pack, unpack, valid, revive, goalsOf, starsOf, bot, fate };
+  root.Engine = { TAU, W, H, TOP, RIM, GROUND, R, LT, HALF, FRUITS, BAD, HELP, GIMMICKS, GI, WORLDS, OPEN, TOUR, TIME, LAST, EVENTS, CHARMS, RUN_UP, MINUS, rng, lerp, clamp, specTime, specRun, openOf, newTime, newEndless, maxLines, maxLen, half, windAt, windSoon, segsAt, fitLine, addLine, rubLine, step, offers, levelUp, pack, unpack, valid, revive, goalsOf, starsOf, bot, fate };
 })(typeof window === 'undefined' ? module.exports : window);

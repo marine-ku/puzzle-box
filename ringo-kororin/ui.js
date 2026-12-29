@@ -3,7 +3,7 @@
   'use strict';
   let restT = 0;   // 音がしばらく鳴らないときは、音の装置を休ませる
   const E = window.Engine, $ = (id) => document.getElementById(id), KEY = 'ringo-kororin-v1', TAU = Math.PI * 2;
-  const fresh = () => ({ v: 1, sound: true, mode: 'time', place: 0, best: {}, told: {}, games: { time: null, endless: null }, coin: 0, have: { 0: 1 }, skin: 0, haveL: { 0: 1 }, pen: 0, pace: 1, endless: { best: 0, plays: 0, lv: 0, count: 0 }, stats: { plays: 0, catches: 0, gold: 0, chain: 0, boss: 0, lines: 0, crow: 0, bads: 0 }, at: 0 });
+  const fresh = () => ({ v: 1, rule: E.TIME, sound: true, mode: 'time', place: 0, best: {}, told: {}, games: { time: null, endless: null }, coin: 0, have: { 0: 1 }, skin: 0, haveL: { 0: 1 }, pen: 0, pace: 1, endless: { best: 0, plays: 0, lv: 0, count: 0 }, stats: { plays: 0, catches: 0, gold: 0, chain: 0, boss: 0, lines: 0, crow: 0, bads: 0 }, at: 0 });
   let save = fresh(), st = null, busy = false;
 
   // ---------- 保存 ----------
@@ -12,6 +12,7 @@
   function persist() { syncCur(); if (ready) save.at = Date.now(); localSave(); if (ready) cloudQueue(); }
   function localSave() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* 保存できなくても遊べる */ } }
   function merge(s) {
+    if (s.rule !== E.TIME) s = Object.assign({}, s, { rule: E.TIME, best: {}, games: Object.assign({}, s.games, { time: null }) });   /* 1回の時間が変わったら、場所ごとの記録は新しく取り直す */
     const out = Object.assign(fresh(), s); if (!PACES[out.pace]) out.pace = 1;
     for (const k of ['endless', 'stats', 'games', 'best', 'told', 'have', 'haveL']) out[k] = Object.assign(fresh()[k], s[k] || {});
     if (!out.have[out.skin] || !SKINS[out.skin]) out.skin = 0; if (!out.haveL[out.pen] || !PENS[out.pen]) out.pen = 0;
@@ -193,7 +194,7 @@
     for (let i = melts.length - 1; i >= 0; i--) { const m = melts[i]; m.t += dt * 3.2; if (m.t >= 1) { melts.splice(i, 1); continue; } ctx.save(); ctx.translate(0, m.t * m.t * 26); drawLine(ctx, m.s, save.pen, 1 - m.t); ctx.restore(); }
     const full = st.lines.length >= E.maxLines(st); st.lines.forEach((l, i) => { const q = l.t < 0.14 && !calm ? 0.6 + l.t / 0.14 * 0.4 : 1, a = st.sp.gims.includes('yuki') && l.t > 4 ? 0.45 + 0.4 * Math.abs(Math.cos(l.t * 5)) : 1, s = l.s, mx = (s[0] + s[2]) / 2, my = (s[1] + s[3]) / 2; drawLine(ctx, q < 1 ? [mx + (s[0] - mx) * q, my + (s[1] - my) * q, mx + (s[2] - mx) * q, my + (s[3] - my) * q] : s, save.pen, (full && i === 0 ? 0.55 : 1) * a); if (full && i === 0) { ctx.setLineDash([5, 7]); path(ctx, [[s[0], s[1]], [s[2], s[3]]], '#fff', 2); ctx.setLineDash([]); } if (B && B.warn > 0 && i === 0) { ctx.globalAlpha = 0.5 + 0.5 * Math.sin(clock * 18); path(ctx, [[mx - 12, my - 12], [mx + 12, my + 12]], '#ff3f55', 5); path(ctx, [[mx + 12, my - 12], [mx - 12, my + 12]], '#ff3f55', 5); ctx.globalAlpha = 1; } });
     if (B) { bossPic(ctx, B.x, B.y, B.r, st.world, B, clock); if (B.warn > 0) label(ctx, '線をねらっています', B.x < 180 ? Math.max(82, B.x) : Math.min(278, B.x), B.y - 54, 13, '#ffd23f'); }
-    st.chars.forEach((c, i) => { joys[i] = Math.max(0, joys[i] - dt * 3.5); chara(ctx, c.x, E.GROUND, save.skin === 0 && i ? 1 : i ? 0 : save.skin, E.half(st), { t: clock, walk: c.walk, d: c.dir, want: c.want, joy: Math.sin(joys[i] * Math.PI), fill: Math.ceil(st.mode === 'endless' ? (st.catches % E.RUN_UP) / 2.5 : st.catches / 5) }); if (c.warn > 0) bubble(ctx, E.clamp(c.x + 47, 24, 336), E.GROUND - 52, c.dir); });
+    st.chars.forEach((c, i) => { joys[i] = Math.max(0, joys[i] - dt * 3.5); chara(ctx, c.x, E.GROUND, save.skin === 0 && i ? 1 : i ? 0 : save.skin, E.half(st), { t: clock, walk: c.walk, d: c.dir, want: c.want, joy: Math.sin(joys[i] * Math.PI), fill: Math.ceil(st.mode === 'endless' ? (st.catches % E.RUN_UP) / 2.5 : st.catches / 3) }); if (c.warn > 0) bubble(ctx, E.clamp(c.x + 47, 24, 336), E.GROUND - 52, c.dir); });
     for (const p of st.items) drawItem(p); if (st.crow) crowPic(ctx, st.crow.x, st.crow.y, st.crow.d, clock, st.crow.has);
     if (st.sp.gims.includes('yoru')) night(); if (drag && drag.s) { const s = drag.s, ok = Math.hypot(s[2] - s[0], s[3] - s[1]) >= 24; drawLine(ctx, s, save.pen, ok ? 0.72 : 0.35); for (const [a, b] of [[0, 1], [2, 3]]) { O(ctx, s[a], s[b], 7, 7, '#fff'); O(ctx, s[a], s[b], 4, 4, '#e8574e'); } }
     for (const p of parts) { ctx.globalAlpha = Math.max(0, 1 - p.t / p.max); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r + p.t * 6); rr(ctx, -3.4, -2.6, 6.8, 5.2, 1.6, p.c); ctx.restore(); } ctx.globalAlpha = 1; front();
@@ -210,7 +211,7 @@
     const mul = Math.min(3, 1 + Math.floor(st.chain / 8)) * (st.last ? 2 : 1); if (live(st) && (st.chain >= 3 || mul > 1)) label(ctx, (st.chain >= 3 ? st.chain + 'れんぞく　' : '') + (mul > 1 ? '点数' + mul + 'ばい' : ''), 180, 108, 15, st.last ? '#ff9f6a' : '#ffe14a');
     const ws = E.windSoon(st); if (ws && live(st)) { ctx.globalAlpha = 0.6 + 0.4 * Math.sin(clock * 9); for (const q of [-46, 0, 46]) arrowPic(ctx, 180 + q, 150, 15, ws > 0 ? 0 : Math.PI, '#fff'); ctx.globalAlpha = 1; label(ctx, '風がふきます', 180, 178, 14); }
     for (const p of pops) { const q = p.t / 1; ctx.globalAlpha = Math.min(1, 2.4 - q * 2.4); label(ctx, p.s, E.clamp(p.x, 24 + p.s.length * p.k * 6.5, 336 - p.s.length * p.k * 6.5), p.y - q * 34, 16 * p.k * (calm ? 1 : Math.min(1, 0.6 + p.t * 5)), p.c || '#fff'); } ctx.globalAlpha = 1;
-    if (canPlay() && st.first && !st.lines.length && st.t < 25 && !(drag && drag.s)) { const t = calm ? 0.7 : (clock * 0.55) % 1.25, q = Math.min(1, t), c = st.chars[0].x, a = [c > 180 ? 90 : 270, 270], b = [c > 180 ? 205 : 155, 335]; ctx.setLineDash([7, 8]); path(ctx, [a, [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q]], '#fff', 5); ctx.setLineDash([]); const X = a[0] + (b[0] - a[0]) * q, Y = a[1] + (b[1] - a[1]) * q; O(ctx, X, Y, 15, 15, '#3a2348'); O(ctx, X, Y, 12, 12, '#fff'); label(ctx, 'なぞると、線が引けます', 180, 400, 18); label(ctx, 'りんごをカゴまで転がしましょう', 180, 426, 15); }
+    if (canPlay() && st.first && !st.lines.length && st.t < 15 && !(drag && drag.s)) { const t = calm ? 0.7 : (clock * 0.55) % 1.25, q = Math.min(1, t), c = st.chars[0].x, a = [c > 180 ? 90 : 270, 270], b = [c > 180 ? 205 : 155, 335]; ctx.setLineDash([7, 8]); path(ctx, [a, [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q]], '#fff', 5); ctx.setLineDash([]); const X = a[0] + (b[0] - a[0]) * q, Y = a[1] + (b[1] - a[1]) * q; O(ctx, X, Y, 15, 15, '#3a2348'); O(ctx, X, Y, 12, 12, '#fff'); label(ctx, 'なぞると、線が引けます', 180, 400, 18); label(ctx, 'りんごをカゴまで転がしましょう', 180, 426, 15); }
     if (paused && canPlay()) { ctx.fillStyle = 'rgba(30,20,60,.5)'; ctx.fillRect(-OX / Z, -OY / Z, W / Z, H / Z); label(ctx, 'とまっています', 180, 270, 26); label(ctx, 'さわると、つづきから動きます', 180, 304, 16); }
   }
 
@@ -341,7 +342,7 @@
       <h2>りんごころりん</h2>
       <p class="sub">線を引いて、実をカゴまで転がそう</p>
       <div class="btns">
-        <button type="button" class="${cur === 'time' ? 'main' : ''}" data-a="time">${on ? 'つづきから' : '90秒であそぶ'}<small>${placeName(pl)}${on ? `・のこり${Math.ceil(tg.left)}秒` : save.best[pl] ? '・さいこう ' + fmtN(save.best[pl]) + '点' : ''}</small></button>
+        <button type="button" class="${cur === 'time' ? 'main' : ''}" data-a="time">${on ? 'つづきから' : `${E.TIME}秒であそぶ`}<small>${placeName(pl)}${on ? `・のこり${Math.ceil(tg.left)}秒` : save.best[pl] ? '・さいこう ' + fmtN(save.best[pl]) + '点' : ''}</small></button>
         ${on ? '<div class="row two"><button type="button" data-a="retime">はじめから</button><button type="button" data-a="places">場所をえらぶ</button></div>' : `<button type="button" data-a="places">場所をえらぶ<small>${openN()}か所へ行けます・星 ${starSum()}</small></button>`}
         <button type="button" class="${cur === 'endless' ? 'main' : ''}" data-a="endless">とまらない収穫祭${eg ? '　つづきから' : ''}<small>${save.endless.plays ? 'さいこう ' + fmtN(save.endless.best) + '点' : '集めるほど時間がのびます'}</small></button>
         ${eg ? '<button type="button" data-a="rerun">収穫祭をはじめから</button>' : ''}
@@ -365,14 +366,14 @@
       <ul>
         <li>画面を<b>なぞると、線が引けます</b>。木から落ちてくる実が線の上を転がるので、カゴまで運びましょう。</li>
         <li>途中でやり直したいときは、メニューの<b>「はじめから」</b>を押してください。</li>
-        <li>時間は<b>90秒</b>です。たくさん集めて、点数をのばしましょう。30秒ごとに、しかけや天気が変わります。</li>
+        <li>時間は<b>${E.TIME}秒</b>です。たくさん集めて、点数をのばしましょう。途中で2回、しかけや天気が変わります。</li>
         <li>線は<b>3本まで</b>です。新しく引くと、いちばん古い線（うすい線）が消えます。</li>
         <li>線は、なぞった長さだけ引けます。短い線も、画面のはばの半分をこえる長い線も引けます。</li>
         <li>線を<b>軽くさわる</b>と、その線だけ消せます。</li>
         <li>キャラクターは、ときどき歩きます。歩く前に、向きの矢印が出ます。</li>
         <li><b>毛虫といがぐり</b>がカゴに入ると<b>50点の減点</b>です。線でよそへ流しましょう。</li>
-        <li>ハズレを入れずに続けると、点数が3ばいまでふえます。10こごとに<b>実の雨</b>もふります。</li>
-        <li>さいごの15秒は<b>点数2ばい</b>です。</li>
+        <li>ハズレを入れずに続けると、点数が3ばいまでふえます。8こごとに<b>実の雨</b>もふります。</li>
+        <li>さいごの${E.LAST}秒は<b>点数2ばい</b>です。</li>
       </ul>
       <h3>落ちてくるもの</h3>
       <div class="menu">${[['red', '実', '10点'], ['gold', '金りんご', '50点'], ['mushi', '毛虫', '減点'], ['iga', 'いがぐり', '減点'], ['big', '大きなカゴ', '12秒'], ['clock', '時計', '時間がのびる'], ['rain', '実の雨', 'たくさんふる']].map(([k, a, b]) => `<div><span data-fruit="${k}:44"></span><b>${a}</b>${b}</div>`).join('')}</div>
@@ -388,19 +389,19 @@
   }
   function showPlaces() {
     const one = (p) => { const ok = isOpen(p), b = save.best[p] || 0; return `<button type="button" data-a="go" data-p="${p}" class="${p === save.place ? 'cur' : ''}" ${ok ? '' : 'disabled'}><span data-world="${p === E.TOUR ? 'tour' : p}:116:76:${ok ? 0 : 1}"></span><b>${placeName(p)}</b><small>${ok ? `<span class="st3">${stars3(b ? E.starsOf(p, b) : 0)}</span><br>${b ? 'さいこう ' + fmtN(b) + '点' : 'まだ遊んでいません'}` : `あと${fmtN(needOf(p))}こ集めると<br>行けます`}</small></button>`; };
-    dialog(`<h2>場所をえらぶ</h2><p class="sub">実の落ち方やしかけは、遊ぶたびに変わります。<br>これまでに集めた実 ${fmtN(save.stats.catches)}こ</p><div class="worlds">${E.WORLDS.map((_, i) => one(i)).join('')}${one(E.TOUR)}</div><p class="sub">おまかせツアーは、30秒ごとに場所が変わります</p><div class="btns"><button type="button" class="main" data-a="back">もどる</button></div>`,
+    dialog(`<h2>場所をえらぶ</h2><p class="sub">実の落ち方やしかけは、遊ぶたびに変わります。<br>これまでに集めた実 ${fmtN(save.stats.catches)}こ</p><div class="worlds">${E.WORLDS.map((_, i) => one(i)).join('')}${one(E.TOUR)}</div><p class="sub">おまかせツアーは、途中で2回場所が変わります</p><div class="btns"><button type="button" class="main" data-a="back">もどる</button></div>`,
       { back: () => showMenu(menuFirst), go: (b) => { const p = +b.dataset.p; shut(); persist(); begin(newT(p)); } });
   }
   // はじめての遊び方・はじめて出るしかけは、始める前に1つずつ紹介する
   function intro() {
     const sp = st.sp, kk = st.boss ? 'k_boss' : 'k_' + sp.kind, ok = (key) => ({ ok: () => { save.told[key] = 1; persist(); if (!intro()) { close(); if (st.t < 1) toast(startText()); } } }), btn = '<div class="btns"><button type="button" class="main" data-a="ok">わかった</button></div>';
     if (!save.told[kk]) {
-      const M = { k_time: ['90秒でたくさん<br>集めよう', '画面をなぞると線が引けます。落ちてくる実を転がして、<b>カゴに入れましょう</b>。線は3本までで、新しく引くと古い線が消えます。', 'red'], k_boss: [E.WORLDS[sp.world][3], '実を食べる、カラスのおやぶんです。<b>いがぐりを線で転がして</b>ぶつけると、おいはらえます。ときどき線をこわしに来ます。', ''], k_run: ['とまらない収穫祭', `実をカゴに入れると、<b>時間が少しのびます</b>。${E.RUN_UP}こ集めるごとに、おまもりを1つ選べます。`, 'gold'] }[kk];
+      const M = { k_time: [E.TIME + '秒でたくさん<br>集めよう', '画面をなぞると線が引けます。落ちてくる実を転がして、<b>カゴに入れましょう</b>。線は3本までで、新しく引くと古い線が消えます。', 'red'], k_boss: [E.WORLDS[sp.world][3], '実を食べる、カラスのおやぶんです。<b>いがぐりを線で転がして</b>ぶつけると、おいはらえます。ときどき線をこわしに来ます。', ''], k_run: ['とまらない収穫祭', `実をカゴに入れると、<b>時間が少しのびます</b>。${E.RUN_UP}こ集めるごとに、おまもりを1つ選べます。`, 'gold'] }[kk];
       dialog(`<p><span class="new">${kk === 'k_boss' ? 'あらわれました' : 'あそびかた'}</span></p><div class="art">${kk === 'k_boss' ? `<span data-boss="${sp.world}:130"></span>` : `<span data-fruit="${M[2]}:84"></span>`}</div><h2>${M[0]}</h2><p>${M[1]}</p>${btn}`, ok(kk)); return true; }
     const k = sp.gims.find((g) => !save.told[g]); if (!k) return false; const g = E.GIMMICKS[E.GI[k]]; dialog(`<p><span class="new">新しいしかけ</span></p><div class="art"><span data-gim="${k}:120"></span></div><h2>${g[1]}</h2><p>${g[2]}</p>${btn}`, ok(k)); return true;
   }
-  const startText = () => (st.mode === 'time' ? placeName(st.place) + '　90秒！' : '時間がなくなるまで集めよう');
-  // 30秒ごとの切りかわり
+  const startText = () => (st.mode === 'time' ? placeName(st.place) + '　' + E.TIME + '秒！' : '時間がなくなるまで集めよう');
+  // 途中の切りかわり
   function part(e) {
     drag = null; melts = []; const sp = st.sp; if (back0 !== st.world) dress(); snd(e.fled ? 'crow' : 'tool'); persist(); if (intro()) return;
     toast(e.fled ? 'おやぶんは帰りました' : (sp.ev === 'gold' ? '金りんごタイム！' : sp.ev === 'futari' ? 'ふたりでキャッチ！' : sp.ev === 'boss' ? 'カラスのおやぶんが来た！' : sp.ev === 'sky' ? '天気がかわった！' : st.place === E.TOUR ? sp.name : 'しかけが変わりました'));
