@@ -10,6 +10,7 @@
 //   - 画面の上に、トップページへ戻るバーが出ているか
 //   - 最終更新の日時が、トップページ・せつめいのページ・ゲームのバーに出ているか
 //   - ページを開いたときにエラーが出ないか
+//   - 続けてタップしたときに、画面が拡大しないようにしてあるか
 //   - ログインした状態で、ゲームが保存場所（SiteCloud.open）を開くか。保存名がゲームどうしでかぶっていないか
 // 本物の Firebase にはつながず、cloud.js をにせもの（メモリに保存するだけ）に差しかえて確かめる。
 const http = require('http');
@@ -61,8 +62,18 @@ const server = http.createServer((req, res) => {
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
   // 外のサイト（フォントなど）には取りに行かない
   await page.route((url) => !url.href.startsWith(base), (r) => r.abort());
+  // 続けてタップしたときに画面が拡大しないか（touch-action と、iPhone 向けの touchend の対策）
+  const zooms = (name) => page.evaluate(() => {
+    const auto = [...document.querySelectorAll('body, body *')].filter((x) => getComputedStyle(x).touchAction === 'auto').length;
+    const tap = () => { const e = new Event('touchend', { bubbles: true, cancelable: true }); e.touches = []; document.body.dispatchEvent(e); return e.defaultPrevented; };
+    tap(); return { auto, stops: tap() };
+  }).then((z) => {
+    if (z.auto) problems.push(`${name} に、touch-action のない所が ${z.auto} こあります（続けてタップすると拡大します）`);
+    if (!z.stops) problems.push(`${name} に、続けてタップしたときの拡大を止める touchend の対策がありません（marine-ku/Claude の GAMES.md を見てください）`);
+  });
   await page.goto(base);
   await page.waitForTimeout(300);
+  await zooms('トップページ');
   if (errs.length) problems.push('トップページでエラー: ' + errs.join(' / '));
   for (const img of await page.$$eval('img', (xs) => xs.filter((x) => !x.naturalWidth).map((x) => x.getAttribute('src')))) problems.push('トップページの画像が読めません: ' + img);
 
@@ -72,6 +83,7 @@ const server = http.createServer((req, res) => {
   // せつめいのページ（guide/）に、どのゲームもあるか。開いて、写真が読めるか
   errs.length = 0;
   await page.goto(base + 'guide/');
+  await zooms('せつめいのページ');
   const told = await page.$$eval('.game', (xs) => xs.map((x) => [x.id, x.querySelector('a.play').getAttribute('href')]));
   const listed = await page.$$eval('.list a', (xs) => xs.map((x) => x.getAttribute('href').slice(1)));
   for (const g of games) {
@@ -115,6 +127,7 @@ const server = http.createServer((req, res) => {
     const nav = await page.evaluate(() => { const a = document.querySelector('.site-nav a'), app = document.getElementById('app'); return { home: a && a.getAttribute('href'), fits: !app || Math.round(app.getBoundingClientRect().bottom) <= innerHeight }; });
     if (nav.home !== '../') problems.push(`${g} に、トップページへ戻るバーが出ていません`);
     if (!nav.fits) problems.push(`${g} の画面が、トップページへ戻るバーの分だけ下にはみ出しています（#app の高さを確かめてください）`);
+    await zooms(g);
     if (!opens.length) console.log(`  注意: ${g} はログインして保存する仕組み（SiteCloud.open）を使っていません`);
     for (const n of new Set(opens)) (names[n] = names[n] || []).push(g);
     console.log(`${g}: 保存名 ${opens.length ? [...new Set(opens)].join(', ') : '（なし）'}`);

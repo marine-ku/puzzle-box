@@ -105,6 +105,12 @@
     panel.innerHTML = `<div class="stars" aria-label="星${s}つ">${'★'.repeat(s)}<i>${'★'.repeat(3 - s)}</i></div><p><b>${show.sec.toFixed(1)}秒</b>　${more}</p>${show.fresh ? `<p>あたらしいおどり「${DANCE[show.k].n}」</p>` : ''}${skins.map((i) => `<p>着せかえ「${G3.skin(i)[0]}」が使えます</p>`).join('')}${S.n === 8 && show.was < now ? '<p>「れんぞくチャレンジ」が遊べます（メニュー）</p>' : ''}<div class="btns"><button type="button" data-a="again">もう一度</button><button type="button" class="main" data-a="next">つぎへ</button></div>`;
     panel.hidden = false; for (let i = 0; i < s; i++) setTimeout(() => snd('star', i), 60 + i * 130); drawnAt = 0;
   }
+  // iPhone：同じところを続けてタップしても、画面が拡大しないようにする（2回目のタップはボタンを押したことにする）
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', (e) => {
+    const now = e.timeStamp, quick = now - lastTouchEnd < 400; lastTouchEnd = now; if (!quick || !e.cancelable || e.touches.length || e.target.closest('input,textarea,select')) return;
+    e.preventDefault(); if (e.target !== cv && !e.target.closest('button:disabled')) e.target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+  }, { passive: false });
   panel.addEventListener('click', (e) => { const q = e.target.closest('[data-a]'); if (!q) return; snd('tap'); if (q.dataset.a === 'next') begin(S.n + 1); else if (q.dataset.a === 'again') begin(S.n); });
   function startRun() { run = { k: 0, left: E.RUN.first, rec: false, warn: 9 }; save.runs++; shut(); begin(E.RUN.level(0), { run: true, seed: 1 + Math.floor(Math.random() * 1e6) }); toast('時間がなくなるまで、どんどんそろえましょう'); }
   function endRun() { phase = 'over'; snd('over'); persist(); cloudNow(); aim = [...S.g]; st.p = [...S.g]; ask(`<h2>${run.k}回 そろいました</h2>${run.rec ? '<p><b>新記録です！</b></p>' : ''}<p class="sub">いちばんの記録　${save.best}回</p><div class="btns"><button type="button" class="main" data-a="re">もう一度</button><button type="button" data-a="st">ステージにもどる</button><button type="button" data-a="menu">メニュー</button></div>`, { re: startRun, st: () => { shut(); begin(save.cur); }, menu: () => { shut(); begin(save.cur); showMenu(false); } }); }

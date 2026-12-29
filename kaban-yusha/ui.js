@@ -295,6 +295,12 @@
       <div class="btns">${mx.map((m, i) => `<button type="button" class="mix" data-p="mix" data-n="${i}"><span data-i="item:${m.to.id}:${m.to.s}:32"></span>合体して「${I[m.to.id].n}${m.to.s > 1 ? ' ' + '★'.repeat(m.to.s) : ''}」にする</button>`).join('')}${it ? `<button type="button" data-p="turn">回す</button>${inBag ? '<button type="button" data-p="out">外に出す</button>' : '<button type="button" data-p="in">かばんへ</button>'}<button type="button" data-p="sell">売る +${E.sellPrice(g, it)}</button>` : `<button type="button" data-p="turn">回す</button><button type="button" data-p="lock">${o.lock ? 'とりおきをやめる' : 'とりおき'}</button><button type="button" class="main" data-p="buy" ${g.coin < p ? 'disabled' : ''}>買う ${p}コイン</button>`}</div>`;
     fill(panel); panel.hidden = false; panel.scrollTop = 0;
   }
+  // iPhone：同じところを続けてタップしても、画面が拡大しないようにする（2回目のタップはボタンを押したことにする）
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', (e) => {
+    const now = e.timeStamp, quick = now - lastTouchEnd < 400; lastTouchEnd = now; if (!quick || !e.cancelable || e.touches.length || e.target.closest('input,textarea,select')) return;
+    e.preventDefault(); if (e.target !== cv && !e.target.closest('button:disabled')) e.target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+  }, { passive: false });
   panel.addEventListener('click', (e) => {
     const q = e.target.closest('[data-p]'); if (!q || !sel) return; const a = q.dataset.p, it = sel.it;
     if (a === 'close') unselect(); else if (a === 'sell') sellIt(it);

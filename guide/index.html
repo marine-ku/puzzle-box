@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
 <style>
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;touch-action:manipulation}
 body{margin:0;font:16px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;background:#1d1233;color:#fff4e6}
 .bar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;gap:10px;padding:calc(6px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));background:#1d1233}
 .bar a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:#ffffff1f;color:#fff;font-weight:800;font-size:14px;text-decoration:none;white-space:nowrap}
@@ -435,6 +435,18 @@ html:not(.js) .step,html:not(.js) .back{display:none}
   }
   addEventListener('hashchange', show);
   show();
+</script>
+<script>
+  // 同じところを続けてタップしても、画面が拡大しないようにする（2回目のタップは、そこを押したことにする）。指で動かしたとき（スクロール）は何もしない
+  (() => {
+    let last = 0, from = null;
+    document.addEventListener('touchstart', (e) => { const t = e.touches[0]; from = [t.clientX, t.clientY]; }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      const now = e.timeStamp, quick = now - last < 400, t = e.changedTouches && e.changedTouches[0]; last = now;
+      if (!quick || !e.cancelable || e.touches.length || (t && from && Math.hypot(t.clientX - from[0], t.clientY - from[1]) > 10)) return;
+      e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+    }, { passive: false });
+  })();
 </script>
 </body>
 </html>
