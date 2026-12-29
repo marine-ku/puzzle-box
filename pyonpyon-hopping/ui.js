@@ -3,7 +3,7 @@
   'use strict';
   let restT = 0;   // 音がしばらく鳴らないときは、音の装置を休ませる
   const E = window.Engine, $ = (id) => document.getElementById(id), KEY = 'pyonpyon-hopping-v1', TAU = Math.PI * 2;
-  const fresh = () => ({ v: 1, sound: true, mode: 'climb', best: 0, bestT: {}, told: {}, games: { climb: null, time: null }, coin: 0, have: { 0: 1 }, skin: 0, haveL: { 0: 1 }, pen: 0, pace: 1, medal: {}, stats: { plays: 0, lands: 0, justs: 0, chain: 0, berry: 0, coins: 0, wing: 0, hits: 0, rocket: 0, tplays: 0 } });
+  const fresh = () => ({ v: 1, sound: true, mode: 'climb', best: 0, bestT: {}, told: {}, met: {}, games: { climb: null, time: null }, coin: 0, have: { 0: 1 }, skin: 0, haveL: { 0: 1 }, pen: 0, pace: 1, medal: {}, stats: { plays: 0, lands: 0, justs: 0, chain: 0, berry: 0, coins: 0, wing: 0, hits: 0, rocket: 0, tplays: 0 } });
   let save = fresh(), st = null, busy = false;
 
   // ---------- 保存 ----------
@@ -115,6 +115,7 @@
 
   // ---------- 乗れる物の絵（中央が x=0、乗る面が y=0） ----------
   const face = (g, y, z) => { for (const s of [-1, 1]) { O(g, s * 7 * z, y, 1.9 * z, 2.7 * z, '#33233f'); O(g, s * 12 * z, y + 4 * z, 2.6 * z, 1.6 * z, 'rgba(255,110,140,.55)'); } g.strokeStyle = '#33233f'; g.lineWidth = 1.4 * z; g.lineCap = 'round'; g.beginPath(); g.arc(0, y + 2 * z, 3 * z, 0.35, Math.PI - 0.35); g.stroke(); };
+  const TAG = { awa: 74, fusen: 78, kinoko: 64, rocket: 100, kasa: 64, kujira: 66, hoshi: 56 };   // はじめての物につける名札の位置
   const MOSS = ['#7cc45a', '#4fa86a', '#ffffff', '#ffc06a', '#8a9a7a', '#ffffff', '#8f9af0', '#d58af5', '#ffb3d5', '#6fe8c0', '#f3e7b4', '#ff8fb8'];   // 丸太の上のかざりは、場所の色に合わせる
   function ridePic(g, k, w, ride, look) {
     const h = w / 2;
@@ -181,22 +182,25 @@
     const p = st.p; camNow = st.cam; const x0 = -OX / Z, x1 = E.W + OX / Z, y0 = -OY / Z, y1 = (H - OY) / Z, mid = camNow + 320, zn = E.zoneOf(mid), into = (mid - zn * E.ZONE) / 320;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; const a = zoneLook(zn); if (into < 1 && zn) { ctx.drawImage(sky(zn - 1), 0, 0); ctx.globalAlpha = Math.max(0, into); ctx.drawImage(sky(zn), 0, 0); ctx.globalAlpha = 1; } else ctx.drawImage(sky(zn), 0, 0);
     const sx = shake > 0 && !calm ? Math.sin(clock * 70) * shake * 5 : 0; ctx.setTransform(dpr * Z, 0, 0, dpr * Z, (OX + sx) * dpr, OY * dpr);
-    // 遠くの飾り。カメラより、ゆっくり動く
-    const dc = camNow * 0.4, k0 = Math.floor((dc - 80) / 150); for (let k = k0; k < k0 + 6 + (y1 - y0 > 700 ? 2 : 0); k++) { if (k < 2) continue; const y = E.VIEW - (k * 150 + hash(k) * 70 - dc), look = zoneLook(E.zoneOf(Math.max(0, camNow + E.VIEW - y))), kind = Math.floor(hash(k + 500) * 3), side = look === 1 ? (k % 2 ? x0 + 8 : x1 - 8) : x0 + hash(k + 900) * (x1 - x0); put(stamp('d' + look + kind, 150, 130, (g) => decoPic(g, look, kind)), side, y); }
+    // 遠くの飾り。カメラより、ゆっくり動く。乗れる物とまぎれないように、うすく描く
+    const dc = camNow * 0.4, k0 = Math.floor((dc - 80) / 150); for (let k = k0; k < k0 + 6 + (y1 - y0 > 700 ? 2 : 0); k++) { if (k < 2) continue; const y = E.VIEW - (k * 150 + hash(k) * 70 - dc), look = zoneLook(E.zoneOf(Math.max(0, camNow + E.VIEW - y))), kind = Math.floor(hash(k + 500) * 3), side = look === 1 ? (k % 2 ? x0 + 8 : x1 - 8) : x0 + hash(k + 900) * (x1 - x0); ctx.globalAlpha = look === 1 ? 0.75 : 0.42; put(stamp('d' + look + kind, 150, 130, (g) => decoPic(g, look, kind)), side, y); } ctx.globalAlpha = 1;
     if (st.start === 0 && camNow < 520) ground(ctx, Y(0), x0, x1);
     // 高さの目もり
     for (let m = Math.ceil(camNow / 500) * 50; m * 10 < camNow + 700; m += 50) if (m > 0) { const y = Y(m * 10); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x0, y, 26 - x0, 2); put(stamp('m' + m, 70, 24, (g) => label(g, m + 'm', 0, 0, 13, '#fff', 'rgba(40,40,80,.55)')), 32, y - 11); }
     const best = st.mode === 'climb' ? save.best * 10 : maxT() * 10 + st.base; if (best > st.base + 200 && best > camNow - 20 && best < camNow + 720) { const y = Y(best); ctx.fillStyle = '#ffe14a'; for (let x = x0; x < x1; x += 18) ctx.fillRect(x, y - 1.5, 10, 3); put(stamp('best', 130, 26, (g) => label(g, 'さいこう記録', 0, 0, 14, '#ffe14a')), 302, y - 13); }
     // 乗れる物
+    // この場所で新しく出た物のうち、いちばん近い1つにだけ、名札をつける
+    const zt = E.zoneAt(st, st.high), nk = zt.fresh ? zt.rides[0] : ''; let tag = null; if (nk && !(save.met[nk] > 1)) for (const o of st.objs) if (o.k === nk && o.y > p.y - 60 && (!tag || o.y < tag.y)) tag = o;
     for (const o of st.objs) { const y = Y(o.y); if (y < y0 - 90 || y > y1 + 20 || o.k === 'jimen') continue; if (o.k === 'shima') { island(ctx, o.x, y, o.w); continue; }
       const q = bounce[o.id] || 0, dip = Math.sin(q * 9) * q * 8, B = SHOW[o.k], on = o.ride > 0 && (o.k === 'tissue' || (o.k === 'rocket' && o.ride > 0.35)); let dx = 0; if ((o.k === 'awa' && o.ride) || (o.k === 'kujira' && o.ride > 0.9) || (o.k === 'rocket' && o.ride && o.ride < 0.5) || (o.k === 'fusen' && o.ride > 2)) dx = Math.sin(clock * 60) * 1.4;
       if (o.k === 'happa' || o.k === 'kasa' || o.k === 'ufo') { ctx.save(); ctx.translate(o.x, y + dip); ctx.rotate(o.k === 'happa' ? Math.cos(o.t * 1.15 + o.ph) * 0.12 : o.k === 'kasa' ? Math.cos(o.t * 1.7 + o.ph) * 0.13 : Math.cos(o.t * 2 + o.ph) * 0.07); put(stamp('r' + o.k, B + 34, 200, (g) => ridePic(g, o.k, B)), 0, 0, o.w / B); ctx.restore(); } else if (o.k === 'hoshi' && o.vx > 0) { ctx.save(); ctx.translate(o.x, y + dip); ctx.scale(-1, 1); put(stamp('rhoshi', B + 34, 200, (g) => ridePic(g, o.k, B)), 0, 0, o.w / B); ctx.restore(); } else put(stamp('r' + o.k + (on ? 1 : 0) + (o.k === 'maruta' ? a : ''), B + 34, 200, (g) => ridePic(g, o.k, B, on, a)), o.x + dx, y + dip, o.w / B);
       if (o.k === 'fune') for (const s of [-1, 1]) { const l = 15 * Math.abs(Math.sin(clock * 24 + s)); path(ctx, [[o.x + s * (o.w / 2 + 2), y + 3], [o.x + s * (o.w / 2 + 2), y - 9]], '#7a4a34', 2.6); path(ctx, [[o.x + s * (o.w / 2 + 2) - l, y - 10], [o.x + s * (o.w / 2 + 2) + l, y - 10]], 'rgba(255,255,255,.9)', 3); }
-      ctx.globalAlpha = 1; if (q) { const n = q - dt; if (n > 0) bounce[o.id] = n; else delete bounce[o.id]; } }
+      ctx.globalAlpha = 1; if (o === tag) { const q0 = E.RIDES[o.k]; put(stamp('tag' + o.k, 150, 50, (g) => { label(g, q0[0], 0, -8, 14, '#fff'); label(g, q0[4], 0, 9, 12.5, '#ffe14a'); }), E.clamp(o.x, 58, 302), y + (TAG[o.k] || 48)); }
+      if (q) { const n = q - dt; if (n > 0) bounce[o.id] = n; else delete bounce[o.id]; } }
     for (const i of st.items) { const y = Y(i.y); if (y < y0 - 30 || y > y1 + 30) continue; const f = Math.sin(clock * 3 + i.x) * 2.5; if (i.k === 'coin') put(stamp('coin', 30, 30, (g) => itemPic(g, 'coin', 10)), i.x, y + f, 0.35 + 0.65 * Math.abs(Math.cos(clock * 2.6 + i.x))); else { O(ctx, i.x, y + f, 23 + Math.sin(clock * 4) * 1.5, 23 + Math.sin(clock * 4) * 1.5, 'rgba(255,255,255,.42)'); put(stamp(i.k, 60, 54, (g) => itemPic(g, i.k, 15)), i.x, y + f); } }
     for (const f of st.foes) { const y = Y(f.y); if (f.k === 'karasu') { if (f.x < 0 || f.x > E.W) O(ctx, f.x < 0 ? 12 : 348, y, 9, 9, '#ff5d6e'); crowPic(ctx, f.x, y, f.d, f.t || 0, 0.92); } else { ctx.save(); ctx.translate(f.x, y); if (f.k === 'inseki') ctx.scale(f.d, 1); foePic(ctx, f.k, f.t || 0, f.z); ctx.restore(); if (y < y0 + 4 && f.k !== 'kaminari') { ctx.fillStyle = '#ff5d6e'; ctx.beginPath(); ctx.moveTo(f.x - 9, y0 + 8); ctx.lineTo(f.x + 9, y0 + 8); ctx.lineTo(f.x, y0 + 22); ctx.fill(); } } }
     // とどく高さの目じるし
-    if (p.on && p.charge > 0) { const v = E.lerp(300, E.topV(st), p.charge) * (p.boost ? 1.22 : 1), g = 900 * (E.zoneAt(st, p.y).foes.includes('karui') ? 0.72 : 1), ty = Math.max(y0 + 26, Y(p.y + v * v / 2 / g)); ctx.fillStyle = 'rgba(255,255,255,.75)'; for (let y = Y(p.y) - 84; y > ty + 12; y -= 15) { ctx.beginPath(); ctx.arc(p.x, y, 2.4, 0, TAU); ctx.fill(); } const c = p.charge >= 1 ? '#ffe14a' : '#fff'; path(ctx, [[p.x - 13, ty + 9], [p.x, ty], [p.x + 13, ty + 9]], '#3a2348', 8); path(ctx, [[p.x - 13, ty + 9], [p.x, ty], [p.x + 13, ty + 9]], c, 4.4); }
+    if (p.on && p.charge > 0) { const v = E.lerp(300, E.topV(st), p.charge) * (p.boost ? 1.22 : 1), g = 900 * (E.foesAt(st, p.y).includes('karui') ? 0.72 : 1), ty = Math.max(y0 + 26, Y(p.y + v * v / 2 / g)); ctx.fillStyle = 'rgba(255,255,255,.75)'; for (let y = Y(p.y) - 84; y > ty + 12; y -= 15) { ctx.beginPath(); ctx.arc(p.x, y, 2.4, 0, TAU); ctx.fill(); } const c = p.charge >= 1 ? '#ffe14a' : '#fff'; path(ctx, [[p.x - 13, ty + 9], [p.x, ty], [p.x + 13, ty + 9]], '#3a2348', 8); path(ctx, [[p.x - 13, ty + 9], [p.x, ty], [p.x + 13, ty + 9]], c, 4.4); }
     // キャラクター
     const py = Y(p.y), far = p.on ? 0 : E.clamp((p.want - p.x) * 0.012, -0.32, 0.32); lean += (far - lean) * Math.min(1, dt * 12); if (p.warp > 0 || p.boost || p.vy > 720) { trail.push([p.x, p.y, 0]); } for (let i = trail.length - 1; i >= 0; i--) { const q = trail[i]; q[2] += dt; if (q[2] > 0.45) { trail.splice(i, 1); continue; } O(ctx, q[0], Y(q[1]) - 24, 11 * (1 - q[2] * 2), 11 * (1 - q[2] * 2), p.warp > 0 ? ['#ff8fa8', '#ffe14a', '#8fe0ff'][i % 3] : 'rgba(255,240,150,.5)'); }
     if (live(st) || p.y > st.cam - 45) { if (p.warp > 0) { ctx.save(); ctx.translate(p.x, py - 40); ctx.scale(1.4, 1.4); itemPic(ctx, 'wing', 20); ctx.restore(); } if (st.guard > 0) { ctx.strokeStyle = 'rgba(140,230,255,.85)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(p.x, py - 36, 31, 41, 0, 0, TAU); ctx.stroke(); } if (!(p.safe > 0 && Math.sin(clock * 34) > 0.35)) chara(ctx, p.x, py, save.skin, save.pen, { c: p.charge, up: p.on ? 0 : p.vy > 0 ? 1 : 0.3, a: p.stun > 0 ? Math.sin(clock * 18) * 0.4 : lean, d: Math.abs(p.want - p.x) > 3 ? p.dir : 0, t: clock, stun: p.stun > 0 }); if (p.charge > 0) { rr(ctx, p.x - 23, py + 7, 46, 9, 4.5, '#3a2348'); rr(ctx, p.x - 21, py + 9, 42 * p.charge, 5, 2.5, p.charge >= 1 ? '#ffe14a' : '#7fe08a'); } if (p.boost && p.on) star(ctx, p.x + 24, py - 66, 8, '#ffe14a', '#8a6410'); }
@@ -257,12 +261,12 @@
   function onEvents(ev) {
     for (const e of ev) {
       const y = e.y === undefined ? 0 : Y(e.y);
-      if (e.t === 'land' && !save.told[e.k]) save.told[e.k] = 1; if (e.t === 'jump') { snd('jump', e.c + (e.s ? 0.4 : 0)); chips(e.x, y, e.s ? 16 : 5, e.s ? ['#ffe14a', '#fff'] : '#fff'); if (e.s) say('スーパージャンプ！', e.x, y - 118, 1.15, '#ffe14a'); }
+      if (e.t === 'land' && E.RIDES[e.k]) { save.told[e.k] = 1; if (!(save.met[e.k] > 1)) save.met[e.k] = (save.met[e.k] || 0) + 1; } if (e.t === 'jump') { snd('jump', e.c + (e.s ? 0.4 : 0)); chips(e.x, y, e.s ? 16 : 5, e.s ? ['#ffe14a', '#fff'] : '#fff'); if (e.s) say('スーパージャンプ！', e.x, y - 118, 1.15, '#ffe14a'); }
       else if (e.t === 'land') { const o = st.objs.find((q) => q.id === st.p.on); if (o) bounce[o.id] = 0.35; if (e.k === 'rocket') snd('rocket'); if (e.just) { snd('just', e.n); chips(e.x, y, 10, ['#ffe14a', RC[e.k]]); say('ぴったり！' + (e.n > 1 ? e.n : ''), e.x, y - 78, 1.05, '#ffe14a'); save.stats.justs++; save.stats.chain = Math.max(save.stats.chain, e.n); } else { snd('land'); chips(e.x, y, 4, RC[e.k]); } if (e.k === 'rocket') save.stats.rocket++; hud(); }
       else if (e.t === 'spring') { snd('spring'); bounce[e.id] = 0.4; } else if (e.t === 'spout') { snd('spring'); chips(e.x, y, 26, ['#bfe9ff', '#ffffff', '#7fc8f5']); say('ぷしゅー！', e.x, y - 90, 1.3, '#bfe9ff'); } else if (e.t === 'full') snd('full'); else if (e.t === 'coin') { snd('coin'); chips(e.x, y, 5, ['#ffcf38', '#fff']); save.stats.coins++; hud(); } else if (e.t === 'berry') { snd('berry'); save.stats.berry++; chips(e.x, y, 20, ['#ff4a5e', '#fff', '#5cb544']); say('いちごパワー！', e.x, y - 40, 1.4, '#ffc0cc'); } else if (e.t === 'wing' && e.x !== undefined) { snd('wing'); say('天使のはね', e.x, y - 40, 1.15, '#d5f0ff'); } else if (e.t === 'wing') { snd('wing'); save.stats.wing++; toast('天使のはねで、もどってきた！'); }
       else if (e.t === 'fell') { snd('miss'); toast('落ちちゃった！　−5秒'); tickS = 0; hud(); } else if (e.t === 'gone') { snd('miss'); chips(e.x, y, 12, [RC[e.k], '#fff']); } else if (e.t === 'slip') { snd('miss'); say('つるっ', e.x, y - 60, 1.1, '#cdefff'); } else if (e.t === 'twice') { snd('jump', 0.8); chips(e.x, y, 12, ['#8fe0ff', '#fff']); }
       else if (e.t === 'hit') { snd(e.k === 'kaminari' ? 'zap' : 'hit'); shake = 0.6; save.stats.hits++; chips(e.x, y, 14, ['#ffe14a', '#fff']); say('いたっ！', e.x, y - 40, 1.25, '#ff9fa8'); if (navigator.vibrate) try { navigator.vibrate(50); } catch (q) { /* なくてもよい */ } } else if (e.t === 'guard') { snd('tool'); say('バリア！', e.x, y - 40, 1.2, '#aef0ff'); } else if (e.t === 'zap') snd('zap'); else if (e.t === 'karasu') snd('crow');
-      else if (e.t === 'zone') { snd('tool'); page(); toast(`${fmtN(e.z * E.ZONE / 10)}m　${E.zone(st, e.z).name}`); persist(); } else if (e.t === 'over') fail(e.why);
+      else if (e.t === 'foe') { save.told[e.k] = 1; if (!save.met[e.k]) { save.met[e.k] = 1; toast(FOE1[e.k]); } } else if (e.t === 'zone') { snd('tool'); page(); toast(`${fmtN(e.z * E.ZONE / 10)}m　${E.zone(st, e.z).name}`); persist(); } else if (e.t === 'over') fail(e.why);
     }
   }
 
@@ -331,11 +335,14 @@
   const coinHtml = () => `<p class="coin">コイン <b>${fmtN(save.coin)}</b></p>`;
 
   // ---------- メダル：[名前, 内容, 今の数, 目標, もらえるコイン] ----------
-  const MEDALS = [['空への一歩', '200mにとどく', () => save.best, 200, 20], ['あらしの上へ', '600mにとどく', () => save.best, 600, 30], ['うちゅうへ', '1,000mにとどく', () => save.best, 1000, 50], ['まだ見ぬ国', '1,400mにとどく', () => save.best, 1400, 80], ['空のぼうけん家', '2,000mにとどく', () => save.best, 2000, 120], ['どこまでも', '4,000mにとどく', () => save.best, 4000, 250], ['はやのぼり', '60秒で300mのぼる', () => maxT(), 300, 30], ['もっとはやく', '60秒で500mのぼる', () => maxT(), 500, 60], ['いなずまジャンパー', '60秒で700mのぼる', () => maxT(), 700, 120], ['ぴったり！', '「ぴったり」を20回', () => save.stats.justs, 20, 20], ['ねらいのたつじん', '「ぴったり」を200回', () => save.stats.justs, 200, 80], ['れんぞくぴったり', '「ぴったり」を8回つづける', () => save.stats.chain, 8, 60], ['いちごずき', 'いちごを10こ取る', () => save.stats.berry, 10, 30], ['いちごばたけ', 'いちごを60こ取る', () => save.stats.berry, 60, 100], ['コインあつめ', 'コインを100まい拾う', () => save.stats.coins, 100, 30], ['おかねもち', 'コインを1,000まい拾う', () => save.stats.coins, 1000, 150], ['乗りつぎ名人', '500回乗る', () => save.stats.lands, 500, 60], ['空のたび人', '3,000回乗る', () => save.stats.lands, 3000, 200], ['ロケットひこうし', 'ロケットに10回乗る', () => save.stats.rocket, 10, 80], ['おしゃれさん', 'きせかえを8つそろえる', () => Object.keys(save.have).length + Object.keys(save.haveL).length - 2, 8, 80]];
+  const FOE1 = { toge: 'とげとげの実に注意！', karasu: 'カラスに注意！', kaminari: 'かみなり雲の真下に注意！', kaze: '強い風がふきます', inseki: 'いん石に注意！', karui: '体が軽くなります' };
+  const MEDALS = [['空への一歩', '200mにとどく', () => save.best, 200, 20], ['あおい空へ', '600mにとどく', () => save.best, 600, 30], ['ゆうやけ空へ', '1,000mにとどく', () => save.best, 1000, 50], ['あらしの中へ', '1,400mにとどく', () => save.best, 1400, 80], ['オーロラのもとへ', '2,000mにとどく', () => save.best, 2000, 120], ['どこまでも', '4,000mにとどく', () => save.best, 4000, 250], ['はやのぼり', '60秒で300mのぼる', () => maxT(), 300, 30], ['もっとはやく', '60秒で500mのぼる', () => maxT(), 500, 60], ['いなずまジャンパー', '60秒で700mのぼる', () => maxT(), 700, 120], ['ぴったり！', '「ぴったり」を20回', () => save.stats.justs, 20, 20], ['ねらいのたつじん', '「ぴったり」を200回', () => save.stats.justs, 200, 80], ['れんぞくぴったり', '「ぴったり」を8回つづける', () => save.stats.chain, 8, 60], ['いちごずき', 'いちごを10こ取る', () => save.stats.berry, 10, 30], ['いちごばたけ', 'いちごを60こ取る', () => save.stats.berry, 60, 100], ['コインあつめ', 'コインを100まい拾う', () => save.stats.coins, 100, 30], ['おかねもち', 'コインを1,000まい拾う', () => save.stats.coins, 1000, 150], ['乗りつぎ名人', '500回乗る', () => save.stats.lands, 500, 60], ['空のたび人', '3,000回乗る', () => save.stats.lands, 3000, 200], ['ロケットひこうし', 'ロケットに10回乗る', () => save.stats.rocket, 10, 80], ['おしゃれさん', 'きせかえを8つそろえる', () => Object.keys(save.have).length + Object.keys(save.haveL).length - 2, 8, 80]];
   const maxT = () => Math.max(0, ...Object.values(save.bestT)), ready2 = () => MEDALS.filter((m, i) => !save.medal[i] && m[2]() >= m[3]).length;
   function claim() { const out = []; MEDALS.forEach((m, i) => { if (!save.medal[i] && m[2]() >= m[3]) { save.medal[i] = 1; save.coin += m[4]; out.push(m); } }); return out; }
 
   let menuFirst = true;
+  // トップページ（いちごおもちゃ箱）へ。サイトの外（Claude の中など）では、新しいタブで開く
+  const homeBtn = () => `<a class="home" ${document.querySelector('.site-nav') ? 'href="../"' : 'href="https://marine-ku.github.io/puzzle-box/" target="_blank" rel="noopener"'}>いちごおもちゃ箱にもどる</a>`;
   function showMenu(first) {
     menuFirst = first; const cur = st.mode, g = (m) => (cur === m ? (live(st) && st.t > 0 ? st : null) : save.games[m]), c = g('climb'), t = g('time'), can = SKINS.some((s, i) => !save.have[i] && s[1] <= save.coin) || STICKS.some((s, i) => !save.haveL[i] && s[1] <= save.coin);
     dialog(`
@@ -351,6 +358,7 @@
         <p class="pace" id="paceL">ゲームの速さ</p>
         <div class="row" role="group" aria-labelledby="paceL">${PACES.map((q, i) => `<button type="button" class="${save.pace === i ? 'main' : ''}" aria-pressed="${save.pace === i}" data-a="pace" data-n="${i}">${q[0]}</button>`).join('')}</div>
         ${accountBtn()}
+        ${homeBtn()}
       </div>`,
     { climb: () => switchMode('climb'), time: () => switchMode('time'), reclimb: () => { keepRun(c); restart('climb'); }, retime: () => restart('time'), pace: (b) => { save.pace = +b.dataset.n; persist(); const y = card.scrollTop; showMenu(menuFirst); card.scrollTop = y; }, skins: showSkins, medals: showMedals, help: showHelp, account: () => accountAct() });
   }
@@ -368,8 +376,8 @@
         <li>空中でさわったままにすると、乗ったときに、すぐ力をためはじめます。</li>
         <li>画面の下まで落ちると、おしまいです（はじめに、1回だけもどれる<b>天使のはね</b>をもっています）。乗った物も落ちていくので、早めに次へとびましょう。</li>
         <li>まん中に乗ると<b>ぴったり</b>。3回つづけると、次が<b>スーパージャンプ</b>になります。</li>
-        <li>高くのぼるほど、<b>100mごとに景色が変わり、むずかしい物が出てきます</b>。空は、どこまでも続きます。</li>
-        <li>200mごとに、<b>パワーを1つ</b>えらべます。</li>
+        <li>高くのぼるほど、<b>250mごとに景色が変わり、新しい物が1つずつ出てきます</b>。空は、どこまでも続きます。</li>
+        <li>そのたびに、<b>パワーを1つ</b>えらべます。</li>
         <li>${E.TIME}秒チャレンジは、落ちてもおしまいになりません。時間が5秒へります。</li>
         <li>途中でやり直すときは、メニューの<b>「はじめから」</b>を押してください。</li>
       </ul>
@@ -395,8 +403,8 @@
   }
   // 新しい場所に着いたら：はじめて出る物の紹介と、パワー選び
   function powerUp() {
-    const g = st, z = g.zone, of = E.offers(g), Q = E.zone(g, z), nw = Q.rides.concat(Q.foes).filter((k) => !save.told[k]); if (!of.length) { g.pend = 0; return; } snd('win'); nw.forEach((k) => { save.told[k] = 1; });
-    dialog(`<p><span class="new">${fmtN(z * E.ZONE / 10)}m</span></p><div class="art"><span data-world="${z}:220:92"></span></div><h2>${Q.name}</h2>${nw.length ? `<div class="gims">${nw.map((k) => `<div><span data-kind="${k}:56"></span><p><b>${(E.RIDES[k] || E.FOES[k])[0]}</b>${(E.RIDES[k] || E.FOES[k])[1]}</p></div>`).join('')}</div>` : ''}<h3>パワーを1つ、えらびましょう</h3><div class="btns charms">${of.map((k) => `<button type="button" data-a="pick" data-k="${k}">${E.POWERS[k][0]}${g.powers[k] && E.POWERS[k][2] < 9 ? `（${g.powers[k] + 1}こめ）` : ''}<small>${E.POWERS[k][1]}</small></button>`).join('')}</div>`, { pick: (b) => { E.give(g, b.dataset.k); snd('tool'); close(); persist(); if (g.pend) powerUp(); else toast(E.POWERS[b.dataset.k][0]); } });
+    const g = st, z = g.zone, of = E.offers(g), Q = E.zone(g, z), nw = Q.fresh ? [Q.rides[0]] : []; if (!of.length) { g.pend = 0; return; } snd('win'); nw.forEach((k) => { save.told[k] = 1; });
+    dialog(`<p><span class="new">${fmtN(z * E.ZONE / 10)}m</span></p><div class="art"><span data-world="${z}:220:92"></span></div><h2>${Q.name}</h2>${nw.length ? `<p class="sub">ここから出てくる物</p><div class="gims">${nw.map((k) => `<div><span data-kind="${k}:56"></span><p><b>${(E.RIDES[k] || E.FOES[k])[0]}</b>${(E.RIDES[k] || E.FOES[k])[1]}</p></div>`).join('')}</div>` : ''}<h3>パワーを1つ、えらびましょう</h3><div class="btns charms">${of.map((k) => `<button type="button" data-a="pick" data-k="${k}">${E.POWERS[k][0]}${g.powers[k] && E.POWERS[k][2] < 9 ? `（${g.powers[k] + 1}こめ）` : ''}<small>${E.POWERS[k][1]}</small></button>`).join('')}</div>`, { pick: (b) => { E.give(g, b.dataset.k); snd('tool'); close(); persist(); if (g.pend) powerUp(); else toast(E.POWERS[b.dataset.k][0]); } });
   }
   function burst(n) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = 60 + Math.random() * 240; parts.push({ x: 180, y: 300, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 190, t: 0, max: 1 + Math.random() * 0.6, c: ['#ff5d6e', '#ffd23f', '#6fd3f2', '#8fdc6a', '#c58af0', '#fff'][i % 6], r: Math.random() * 6 }); } }
   async function fail(why) {
@@ -405,7 +413,7 @@
     save.games[g.mode] = null; if (!can) take(); else persist(); await sleep(why === 'fall' ? 700 : 1000); busy = false; const got = can ? [] : claim(); if (got.length) persist(); const ch = Object.keys(g.powers).map((k) => E.POWERS[k][0] + (g.powers[k] > 1 ? '×' + g.powers[k] : '')).join('・');
     dialog(`<h2>${T ? 'そこまで！' : 'おしまい'}</h2><div class="art"><span data-ani="${save.skin}:96"></span></div><p class="score">${fmtN(m)}<small>m</small></p><p class="sub">「${E.zone(g, g.zone).name}」まで のぼりました</p>${rec ? '<p><span class="new">さいこう記録です</span></p>' : `<p class="sub">さいこう ${fmtN(old)}m</p>`}
       <div class="nums"><div><span>乗った数</span><b>${lands}</b></div><div><span>ぴったり</span><b>${g.justs}</b></div><div><span>コイン</span><b>+${add}</b></div></div>${ch ? `<p class="sub">パワー：${ch}</p>` : ''}${got.length ? `<div class="got"><span class="md on">★</span><span>メダル${got.length > 1 ? got.length + 'こ' : ''}　<b>＋${got.reduce((a, q) => a + q[4], 0)}コイン</b><br><small>${got.map((q) => q[0]).join('・')}</small></span></div>` : ''}
-      <div class="btns">${can ? '<button type="button" class="main" data-a="more">ここからつづける<small>1回だけ使えます</small></button>' : ''}<button type="button" class="${can ? '' : 'main'}" data-a="again">${can ? 'はじめから' : 'もう一度'}</button><button type="button" data-a="menu">メニュー</button></div>`,
+      <div class="btns">${can ? '<button type="button" class="main" data-a="more">ここからつづける<small>1回だけ使えます</small></button>' : ''}<button type="button" class="${can ? '' : 'main'}" data-a="again">${can ? 'はじめから' : 'もう一度'}</button><button type="button" data-a="menu">メニュー</button>${homeBtn()}</div>`,
     { more: () => { E.revive(g); close(); persist(); }, again: () => { take(); shut(); begin(newG(g.mode)); }, menu: () => { take(); begin(newG(g.mode), true); showMenu(false); } });
   }
 

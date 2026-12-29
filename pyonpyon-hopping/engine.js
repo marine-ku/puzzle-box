@@ -2,21 +2,24 @@
 // 高さ y は上が大きい。10 で 1m
 (function (root) {
   'use strict';
-  const W = 360, VIEW = 600, SEE = 290, ZONE = 1000, HARD = 22000, G = 900, R = 13, TIME = 60, TAU = Math.PI * 2;
+  const W = 360, VIEW = 600, SEE = 290, ZONE = 2500, HARD = 30000, G = 900, R = 13, TIME = 60, TAU = Math.PI * 2;
   // 乗れる物：[名前, 説明, はば, 落ちる速さの倍率]
   const RIDES = {
-    maruta: ['まるた', 'まっすぐ落ちます。', 80, 1], tissue: ['ティッシュの箱', '乗ると、ずんずん沈みます。早めにとびましょう。', 76, 0.8], kasa: ['かさ', 'ゆらゆら、ゆれながら落ちます。', 80, 0.55], happa: ['大きなはっぱ', '左右に大きく流れながら落ちます。', 80, 0.9], kinoko: ['はねるきのこ', '乗ると、ためなくても大きくはねます。', 62, 0.9],
-    kumo: ['くも', '横に動きます。画面のはしで向きを変えます。', 88, 0.55], zabuton: ['ざぶとん', 'ふかふかで、力が2ばい早くたまります。', 80, 1], awa: ['シャボン玉', '乗ると、すぐにわれます。', 66, 0.6], fusen: ['ふうせん', '乗ると上へのぼり、しばらくするとわれます。', 66, 0.7], fune: ['プロペラ船', '上へ下へ、ふわふわ動きます。', 82, 0.35],
-    iwa: ['おもい岩', '速く落ちます。乗ったら急ぎましょう。', 78, 2], koori: ['こおり', 'つるつるすべって、はしから落ちそうになります。', 90, 1], hoshi: ['ながれ星', 'ななめに速く流れていきます。', 70, 1.1], kujira: ['空とぶくじら', '乗って待つと、しおをふいて高くとばしてくれます。', 118, 0.45], ufo: ['ユーフォー', 'くるくると、円をえがいて動きます。', 78, 0.5], rocket: ['ロケット', '乗ると、ぐーんと空へ運んでくれます。', 60, 0.6], donut: ['ドーナツ', '回って、細くなったり太くなったりします。', 88, 0.8]
+    maruta: ['まるた', 'まっすぐ落ちます。', 80, 1, 'まっすぐ'], tissue: ['ティッシュの箱', '乗ると、ずんずん沈みます。早めにとびましょう。', 76, 0.8, '乗ると沈む'], kasa: ['かさ', 'ゆらゆら、ゆれながら落ちます。', 80, 0.55, 'ゆれる'], happa: ['大きなはっぱ', '左右に大きく流れながら落ちます。', 80, 0.9, '大きくゆれる'], kinoko: ['はねるきのこ', '乗ると、ためなくても大きくはねます。', 62, 0.9, 'はねる'],
+    kumo: ['くも', '横に動きます。画面のはしで向きを変えます。', 88, 0.55, '横に動く'], zabuton: ['ざぶとん', 'ふかふかで、力が2ばい早くたまります。', 80, 1, '早くたまる'], awa: ['シャボン玉', '乗ると、すぐにわれます。', 66, 0.6, 'すぐわれる'], fusen: ['ふうせん', '乗ると上へのぼり、しばらくするとわれます。', 66, 0.7, '上へのぼる'], fune: ['プロペラ船', '上へ下へ、ふわふわ動きます。', 82, 0.35, '上へ下へ'],
+    iwa: ['おもい岩', '速く落ちます。乗ったら急ぎましょう。', 78, 2, '速く落ちる'], koori: ['こおり', 'つるつるすべって、はしから落ちそうになります。', 90, 1, 'すべる'], hoshi: ['ながれ星', 'ななめに速く流れていきます。', 70, 1.1, 'ななめに流れる'], kujira: ['空とぶくじら', '乗って待つと、しおをふいて高くとばしてくれます。', 118, 0.45, '待つと とばす'], ufo: ['ユーフォー', 'くるくると、円をえがいて動きます。', 78, 0.5, '円をえがく'], rocket: ['ロケット', '乗ると、ぐーんと空へ運んでくれます。', 60, 0.6, '空へ運ぶ'], donut: ['ドーナツ', '回って、細くなったり太くなったりします。', 88, 0.8, '細くなる']
   };
   // じゃまをする物・天気
   const FOES = { toge: ['とげとげの実', '当たると、はじかれます。'], karasu: ['カラス', '横から飛んできます。当たると、はじかれます。'], kaminari: ['かみなり雲', 'ぴかっと光ったあと、下にかみなりを落とします。'], inseki: ['いんせき', 'ななめに速く落ちてきます。'], kaze: ['つよい風', '矢印の向きへ流されます。'], karui: ['うちゅう', '体が軽くなり、高く長くとべます。'] };
-  // 100m ごとの場所：[名前, 乗れる物, じゃまをする物, 景色の番号]。下はやさしい物だけで、高くなるほど、むずかしい物に入れかわる
+  // 250m ごとの場所：[名前, 乗れる物, じゃまをする物, 景色の番号]。何が何だか分からなくならないように、
+  // 新しく出る乗れる物は、1つの場所に1つだけ（いつも先頭）。一度に出るのは3種まで。じゃまをする物の新しい顔は、場所のまん中から出る。
+  // 下はやさしい物だけで、高くなるほど、むずかしい物に入れかわる
   const ZONES = [
-    ['のはら', ['maruta', 'zabuton', 'kasa'], [], 0], ['森の上', ['kinoko', 'maruta', 'kasa', 'zabuton'], [], 1], ['あおい空', ['tissue', 'kinoko', 'kasa', 'zabuton'], ['toge'], 2], ['にじの空', ['kumo', 'tissue', 'fusen', 'kasa'], ['karasu'], 8], ['ゆうやけ空', ['kumo', 'fusen', 'kujira', 'happa'], ['karasu', 'toge'], 3], ['あらし', ['happa', 'tissue', 'fune', 'kumo'], ['kaminari'], 4],
-    ['ゆきの空', ['fune', 'koori', 'happa', 'kumo'], ['toge', 'kaze'], 5], ['ほしぞら', ['awa', 'koori', 'fune', 'kujira'], ['karasu', 'toge'], 6], ['オーロラ', ['hoshi', 'awa', 'koori', 'fune'], ['toge', 'kaze'], 9], ['月のそば', ['ufo', 'hoshi', 'awa', 'rocket'], ['inseki', 'karui'], 10], ['うちゅう', ['iwa', 'ufo', 'hoshi', 'koori', 'rocket'], ['inseki', 'karui'], 7], ['おかしの国', ['donut', 'iwa', 'ufo', 'awa'], ['karasu', 'kaminari'], 11]
+    ['のはら', ['maruta', 'zabuton', 'kasa'], [], 0], ['森の上', ['kinoko', 'maruta', 'kasa'], [], 1], ['あおい空', ['kumo', 'kinoko', 'zabuton'], ['toge'], 2], ['にじの空', ['tissue', 'kumo', 'kasa'], ['toge'], 8], ['ゆうやけ空', ['fusen', 'tissue', 'kumo'], ['karasu'], 3], ['あらし', ['happa', 'fusen', 'kinoko'], ['kaminari'], 4],
+    ['ゆきの空', ['koori', 'happa', 'tissue'], ['toge', 'kaze'], 5], ['ほしぞら', ['hoshi', 'koori', 'kumo'], ['karasu'], 6], ['オーロラ', ['kujira', 'hoshi', 'happa'], ['toge', 'kaze'], 9], ['月のそば', ['ufo', 'kujira', 'fusen'], ['inseki'], 10], ['うちゅう', ['rocket', 'ufo', 'koori'], ['inseki', 'karui'], 7], ['おかしの国', ['donut', 'hoshi', 'kinoko'], ['karasu', 'toge'], 11]
   ];
-  const TOUGH = ['awa', 'koori', 'hoshi', 'ufo', 'iwa', 'donut'];   // むずかしい物。12こ目より先の場所は、おもにこの中から出る
+  const LATER = ['fune', 'awa', 'iwa'];   // 13こ目からの場所で、1つずつ新しく出る物
+  const TOUGH = ['awa', 'koori', 'hoshi', 'ufo', 'iwa', 'donut'];   // むずかしい物。そのあとの場所は、おもにこの中から出る
   // その先の場所：空の色と景色を組み合わせて、名前も自動でつける
   const TINTS = ['ももいろ', 'みずいろ', 'わかばいろ', 'レモンいろ', 'ふじいろ', 'あかねいろ', 'こんいろ', 'エメラルド', 'ぶどういろ', 'みかんいろ'], LANDS = { 1: '森', 2: '雲', 8: 'にじ', 5: '雪', 6: '星', 9: 'オーロラ', 10: '月', 7: 'わく星', 11: 'おかし' };
   // 休けいの島でえらべるパワー：[名前, 説明, いくつまで]
@@ -30,11 +33,13 @@
   const pw = (st, k) => st.powers[k] || 0, zoneOf = (y) => Math.max(0, Math.floor(y / ZONE));
   // z 番目の場所。12こ目のあとも、景色・空の色・乗れる物の組み合わせを毎回変えて、どこまでも続ける（むずかしさには上限をつける）
   function zone(st, z) {
-    const N = ZONES.length, d = Math.min(1, z * ZONE / HARD); if (z < N) return { look: ZONES[z][3], tint: -1, name: ZONES[z][0], rides: ZONES[z][1], foes: ZONES[z][2], d };
-    const r = rng(st.seed + z * 977), L = Object.keys(LANDS), look = +L[(z * 2 + st.seed) % L.length], tint = (z * 3 + Math.floor(st.seed / 9)) % 10, A = Object.keys(RIDES), rides = [], F = ['toge', 'karasu', 'kaminari', 'inseki', 'kaze'], foes = []; while (rides.length < 5) { const B = rides.length < 4 ? TOUGH : A, k = B[Math.floor(r() * B.length)]; if (!rides.includes(k)) rides.push(k); } while (foes.length < 2) { const k = F[Math.floor(r() * F.length)]; if (!foes.includes(k)) foes.push(k); } if (look === 7 || look === 10) foes.push('karui');
-    return { look, tint, name: TINTS[tint] + 'の' + LANDS[look] + 'の国', rides, foes, d };
+    const N = ZONES.length, d = Math.min(1, z * ZONE / HARD); if (z < N) return { look: ZONES[z][3], tint: -1, name: ZONES[z][0], rides: ZONES[z][1], foes: ZONES[z][2], fresh: z > 0, d };
+    const r = rng(st.seed + z * 977), L = Object.keys(LANDS), look = +L[(z * 2 + st.seed) % L.length], tint = (z * 3 + Math.floor(st.seed / 9)) % 10, wait = LATER.slice(z - N + 1), A = Object.keys(RIDES).filter((k) => !wait.includes(k)), T = TOUGH.filter((k) => !wait.includes(k)), rides = LATER[z - N] ? [LATER[z - N]] : [], F = ['toge', 'karasu', 'kaminari', 'inseki', 'kaze'], foes = []; while (rides.length < 4) { const B = rides.length < 3 ? T : A, k = B[Math.floor(r() * B.length)]; if (!rides.includes(k)) rides.push(k); } while (foes.length < 2) { const k = F[Math.floor(r() * F.length)]; if (!foes.includes(k)) foes.push(k); } if (look === 7 || look === 10) foes.push('karui');
+    return { look, tint, name: TINTS[tint] + 'の' + LANDS[look] + 'の国', rides, foes, fresh: z - N < LATER.length, d };
   }
-  const zoneAt = (st, y) => { const z = zoneOf(y); if (!st.zc || st.zc.z !== z) st.zc = Object.assign({ z }, zone(st, z)); return st.zc; };
+  const zoneAt = (st, y) => { const z = zoneOf(y); if (!st.zc || st.zc.z !== z) { const q = zone(st, z), old = z ? zone(st, z - 1).foes : []; st.zc = Object.assign({ z, old: q.foes.filter((k) => old.includes(k)) }, q); } return st.zc; };
+  // いま出てくる、じゃまをする物・天気。はじめての物は、場所のまん中をすぎてから
+  const foesAt = (st, y) => { const q = zoneAt(st, y); return y - q.z * ZONE > ZONE / 2 ? q.foes : q.old; };
 
   // ---------- はじまり ----------
   function make(mode, seed, start) {
@@ -42,15 +47,15 @@
     st.objs.push({ id: ++st.id, k: start ? 'shima' : 'jimen', x: 180, y, w: 420, f: 0, t: 0, ride: 0, ph: 0 }); st.p.on = st.id; st.top = y + 30; fill(st); return st;
   }
   const newGame = (mode, seed, start) => make(mode, seed, start || 0);
-  const topV = (st) => 690 * (1 + 0.09 * pw(st, 'spring')), chargeT = (st) => 0.62 * (1 - 0.22 * pw(st, 'quick')), grav = (st) => G * (zoneAt(st, st.p.y).foes.includes('karui') ? 0.72 : 1);
+  const topV = (st) => 690 * (1 + 0.09 * pw(st, 'spring')), chargeT = (st) => 0.62 * (1 - 0.22 * pw(st, 'quick')), grav = (st) => G * (foesAt(st, st.p.y).includes('karui') ? 0.72 : 1);
   const fallOf = (st, y) => lerp(21, 54, zoneAt2(st, y)) * (1 - 0.18 * pw(st, 'soft'));
   const zoneAt2 = (st, y) => { return Math.min(1, Math.max(0, y) / HARD); };
 
   // 上のほうに、乗れる物・コイン・いちごをならべておく
   function fill(st) {
     while (st.top < st.cam + VIEW + 330) {
-      const d = zoneAt2(st, st.top), gap = lerp(62, 100, d) * (0.8 + rand(st) * 0.4); st.top += gap; st.n++; const z = zone(st, zoneOf(st.top)); let x = 0; for (let q = 0; q < 12; q++) { x = 46 + rand(st) * (W - 92); const a = Math.abs(x - st.lastX); if (a > 50 && a < 210) break; } st.lastX = x;
-      let k = 'maruta'; for (let q = 0; q < 4; q++) { k = z.rides[Math.floor(rand(st) * z.rides.length)]; if (k !== st.lastK && !(k === 'rocket' && rand(st) < 0.5)) break; } st.lastK = k; const s = rand(st) < 0.5 ? 1 : -1; if (k === 'kujira') x = clamp(x, 66, W - 66); const B = RIDES[k], w = B[2] * lerp(1.12, 0.8, d) * (1 + 0.18 * pw(st, 'wide'));
+      const d = zoneAt2(st, st.top), gap = lerp(74, 102, d) * (0.85 + rand(st) * 0.3); st.top += gap; st.n++; const zi = zoneOf(st.top), z = zone(st, zi), first = z.fresh && zi !== st.lz; st.lz = zi; let x = 0; for (let q = 0; q < 12; q++) { x = 46 + rand(st) * (W - 92); const a = Math.abs(x - st.lastX); if (a > 50 && a < 210) break; } st.lastX = x;
+      let k = 'maruta'; for (let q = 0; q < 4; q++) { k = z.rides[Math.floor(rand(st) * z.rides.length)]; if (k !== st.lastK && !(k === 'rocket' && rand(st) < 0.5)) break; } if (first) k = z.rides[0]; st.lastK = k; const s = rand(st) < 0.5 ? 1 : -1; if (k === 'kujira') x = clamp(x, 66, W - 66); const B = RIDES[k], w = B[2] * lerp(1.12, 0.8, d) * (1 + 0.18 * pw(st, 'wide'));
       st.objs.push({ id: ++st.id, k, x, x0: x, y: st.top, w, w0: w, vx: s * lerp(0.75, 1.3, d) * (k === 'kumo' ? 38 + rand(st) * 26 : k === 'hoshi' ? 72 : 0), f: B[3] * (0.8 + rand(st) * 0.45), t: 0, ride: 0, ph: rand(st) * 6 });
       const q = rand(st), ix = clamp(x + (rand(st) - 0.5) * 60, 24, W - 24); if (q < 0.035 + 0.02 * pw(st, 'berry')) st.items.push({ k: 'berry', x: ix, y: st.top + 62 }); else if (q < 0.4) { const n = q < 0.12 ? 3 : 1; for (let i = 0; i < n; i++) st.items.push({ k: 'coin', x: clamp(ix + (i - (n - 1) / 2) * 26, 16, W - 16), y: st.top + 54 }); } else if (q < 0.415) st.items.push({ k: 'wing', x: ix, y: st.top + 58 });
     }
@@ -63,8 +68,8 @@
     if (o.k === 'kasa') o.x = clamp(o.x0 + Math.sin(o.t * 1.7 + o.ph) * 30, o.w / 2, W - o.w / 2); else if (o.k === 'happa') o.x = clamp(o.x0 + Math.sin(o.t * 1.15 + o.ph) * 74, o.w / 2, W - o.w / 2); else if (o.k === 'ufo') o.x = clamp(o.x0 + Math.sin(o.t * 2 + o.ph) * 38, o.w / 2, W - o.w / 2); else if (o.vx) { o.x += o.vx * h; if (o.x < o.w / 2 + 4) o.vx = Math.abs(o.vx); else if (o.x > W - o.w / 2 - 4) o.vx = -Math.abs(o.vx); } else if (o.k === 'donut') o.w = o.w0 * (0.74 + 0.26 * Math.cos(o.t * 1.7 + o.ph));
     if ((o.k === 'awa' && o.ride > 0.95) || (o.k === 'fusen' && o.ride > 2.8) || (o.k === 'rocket' && o.ride > 1.9)) o.gone = 1;
   }
-  const windAt = (st) => { const z = zoneAt(st, st.p.y); if (!z.foes.includes('kaze')) return 0; const p = st.t % 8, dir = Math.floor(st.t / 8 + st.seed) % 2 ? 1 : -1; return p > 4 && p < 7 ? dir * 75 * Math.min(1, (p - 4) * 3, (7 - p) * 3) : 0; };
-  const windSoon = (st) => { const z = zoneAt(st, st.p.y), p = st.t % 8; return z.foes.includes('kaze') && p > 2.7 && p <= 4 ? (Math.floor(st.t / 8 + st.seed) % 2 ? 1 : -1) : 0; };
+  const windAt = (st) => { if (!foesAt(st, st.p.y).includes('kaze')) return 0; const p = st.t % 8, dir = Math.floor(st.t / 8 + st.seed) % 2 ? 1 : -1; return p > 4 && p < 7 ? dir * 75 * Math.min(1, (p - 4) * 3, (7 - p) * 3) : 0; };
+  const windSoon = (st) => { const p = st.t % 8; return foesAt(st, st.p.y).includes('kaze') && p > 2.7 && p <= 4 ? (Math.floor(st.t / 8 + st.seed) % 2 ? 1 : -1) : 0; };
 
   // ---------- 1こま進める。inp：{ hold: 押しているか, dx: 左右に動いた量, tap: 空中で軽くタップしたか } ----------
   function step(st, dt, inp) {
@@ -87,7 +92,7 @@
         if (p.warp > 0) { p.warp -= h; p.vy = 640; p.y += p.vy * h; if (p.warp <= 0) p.vy = 420; }
         else { const y0 = p.y; p.vy -= grav(st) * h; const lim = -520 * (1 - 0.24 * pw(st, 'chute')); if (p.vy < lim) p.vy = lim; p.y += p.vy * h; if (p.vy < 0 && p.stun <= 0.25) land(st, y0, h, ev); }
       }
-      pickUp(st, h, ev); if (p.y > st.high) st.high = p.y; const z = zoneOf(st.high + 1); if (z > st.zone) { st.zone = z; if (z % 2 === 0) st.pend++; ev.push({ t: 'zone', z }); if (st.mode === 'time') st.pend = 0; }
+      pickUp(st, h, ev); if (p.y > st.high) st.high = p.y; const z = zoneOf(st.high + 1); if (z > st.zone) { st.zone = z; st.pend++; ev.push({ t: 'zone', z }); if (st.mode === 'time') st.pend = 0; } if (st.fz !== st.zone && st.high - st.zone * ZONE > ZONE / 2) { st.fz = st.zone; const q = zoneAt(st, st.high); for (const k of q.foes) if (!q.old.includes(k)) ev.push({ t: 'foe', k }); }
       const want = p.y - SEE; if (want > st.cam) st.cam += (want - st.cam) * Math.min(1, 7 * h);
       if (p.y < st.cam - 45) { if (st.wing > 0) { st.wing--; back(st); ev.push({ t: 'wing' }); } else if (st.mode === 'time') { st.falls++; st.left = Math.max(0.01, st.left - 5); back(st); ev.push({ t: 'fell' }); } else { st.status = 'over'; ev.push({ t: 'over', why: 'fall' }); return ev; } }
     }
@@ -105,7 +110,7 @@
     const p = st.p, m = pw(st, 'magnet'); for (let i = st.items.length - 1; i >= 0; i--) { const a = st.items[i], dx = p.x - a.x, dy = p.y + 30 - a.y, d = hyp(dx, dy); if (m && d < 70 + 45 * m) { a.x += dx / d * 260 * h; a.y += dy / d * 260 * h; } if (d < 30) { st.items.splice(i, 1); if (a.k === 'coin') st.coin += pw(st, 'coin') ? 2 : 1; else if (a.k === 'berry') { st.berry++; p.warp = 0.85; p.on = 0; p.charge = 0; p.stun = 0; p.dj = 0; } else st.wing++; ev.push({ t: a.k, x: a.x, y: a.y }); } }
   }
   function foes(st, h, ev) {
-    const z = zoneAt(st, st.cam + 300), list = z.foes.filter((k) => k !== 'kaze' && k !== 'karui'); if (list.length && (st.foeT -= h) <= 0) { const k = list[Math.floor(rand(st) * list.length)], d = rand(st) < 0.5 ? 1 : -1, y = st.cam + VIEW; st.foes.push(k === 'karasu' ? { k, x: d > 0 ? -30 : W + 30, y: st.p.y + 60 + rand(st) * 190, d, r: 15 } : k === 'toge' ? { k, x: 30 + rand(st) * (W - 60), y: y + 40, r: 14 } : k === 'inseki' ? { k, x: rand(st) * W, y: y + 40, d, r: 16 } : { k, x: 50 + rand(st) * (W - 100), y: st.cam + 440 + rand(st) * 90, r: 24, z: 0 }); st.foeT = lerp(4.6, 2.9, z.d) * (0.7 + rand(st) * 0.6); if (k === 'karasu') ev.push({ t: 'karasu' }); }
+    const z = zoneAt(st, st.cam + 300), list = foesAt(st, st.cam + 300).filter((k) => k !== 'kaze' && k !== 'karui'); if (list.length && (st.foeT -= h) <= 0) { const k = list[Math.floor(rand(st) * list.length)], d = rand(st) < 0.5 ? 1 : -1, y = st.cam + VIEW; st.foes.push(k === 'karasu' ? { k, x: d > 0 ? -30 : W + 30, y: st.p.y + 60 + rand(st) * 190, d, r: 15 } : k === 'toge' ? { k, x: 30 + rand(st) * (W - 60), y: y + 40, r: 14 } : k === 'inseki' ? { k, x: rand(st) * W, y: y + 40, d, r: 16 } : { k, x: 50 + rand(st) * (W - 100), y: st.cam + 440 + rand(st) * 90, r: 24, z: 0 }); st.foeT = lerp(4.6, 2.9, z.d) * (0.7 + rand(st) * 0.6); if (k === 'karasu') ev.push({ t: 'karasu' }); }
     const p = st.p; for (let i = st.foes.length - 1; i >= 0; i--) {
       const f = st.foes[i]; f.t = (f.t || 0) + h; if (f.k === 'karasu') { f.x += f.d * 95 * h; f.y += Math.sin(f.t * 3) * 14 * h; } else if (f.k === 'toge') f.y -= 105 * h; else if (f.k === 'inseki') { f.y -= 170 * h; f.x += f.d * 60 * h; } else { f.y -= 18 * h; const q = f.t % 3.4; f.z = q > 2.7 && q < 3.05 ? 2 : q > 1.7 && q <= 2.7 ? 1 : 0; if (f.z === 2 && !f.b) { f.b = 1; ev.push({ t: 'zap', x: f.x, y: f.y }); } if (!f.z) f.b = 0; }
       if (f.y < st.cam - 60 || f.x < -60 || f.x > W + 60) { st.foes.splice(i, 1); continue; }
@@ -136,5 +141,5 @@
     if (a) { const e = a.x + Math.sin(a.id * 7.7) * (o.aim || 0) - p.want; inp.dx = clamp(e, -460 * dt, 460 * dt) * (o.lag || 1); } return inp;
   }
 
-  root.Engine = { TAU, W, VIEW, ZONE, R, TIME, RIDES, FOES, ZONES, POWERS, rng, lerp, clamp, zone, zoneOf, zoneAt, newGame, step, windAt, windSoon, offers, give, revive, meters, topV, pack, unpack, valid, bot };
+  root.Engine = { TAU, W, VIEW, ZONE, R, TIME, RIDES, FOES, ZONES, POWERS, rng, lerp, clamp, zone, zoneOf, zoneAt, foesAt, newGame, step, windAt, windSoon, offers, give, revive, meters, topV, pack, unpack, valid, bot };
 })(typeof window === 'undefined' ? module.exports : window);
