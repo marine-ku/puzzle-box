@@ -35,7 +35,7 @@
   const EVENTS = { boss: 'カラスのおやぶん', gold: '金りんごタイム', futari: 'ふたりでキャッチ', sky: '天気がかわった' };
   // 「どこまでも」で選べるおまもり：[名前, 説明, いくつまで]
   const CHARMS = {
-    line: ['もう1本', '引ける線が1本ふえる', 2], long: ['ながい線', '線を長く引ける', 2], basket: ['大きなカゴ', 'カゴの口が広くなる', 3], magnet: ['すいよせカゴ', '近くの実がカゴによってくる', 2],
+    line: ['もう1本', '引ける線が1本ふえる', 2], long: ['ながい線', '線をもっと長く引ける', 1], basket: ['大きなカゴ', 'カゴの口が広くなる', 3], magnet: ['すいよせカゴ', '近くの実がカゴによってくる', 2],
     gold: ['金のたね', '金りんごがふえる', 3], calm: ['のんびりや', 'キャラがあまり歩かない', 2], slow: ['ふわふわの実', '実がゆっくり落ちる', 2], soft: ['ふかふか地面', '地面に落ちた実が、1回はねる', 1],
     guard: ['虫よけ', '毛虫といがぐりを3回ふせぐ', 9], time: ['ごちそうさま', 'カゴに入れたとき、のびる時間がふえる', 3], fever: ['おまつり', '実の雨が早く来て、長く続く', 2], twin: ['ふたごの実', 'ときどき2こ分になる', 3]
   };
@@ -93,7 +93,7 @@
   function newTime(place, seed, open, first) { const st = base('time', specTime(place, seed, 0, open, first)); return Object.assign(st, { place, seed, open, first: first ? 1 : 0, part: 0 }); }
   const newEndless = (seed) => { const st = base('endless', specRun(seed, 1)); st.seed = seed; st.lv = 1; return st; };
   const charm = (st, k) => st.charms[k] || 0;
-  const maxLines = (st) => 3 + charm(st, 'line'), maxLen = (st) => 150 * (1 + 0.25 * charm(st, 'long')), half = (st) => HALF * (st.sp.gims.includes('futari') ? 0.9 : 1) * (1 + 0.18 * charm(st, 'basket')) * (st.big > 0 ? 1.45 : 1);
+  const maxLines = (st) => 3 + charm(st, 'line'), maxLen = (st) => 280 * (1 + 0.25 * charm(st, 'long')), half = (st) => HALF * (st.sp.gims.includes('futari') ? 0.9 : 1) * (1 + 0.18 * charm(st, 'basket')) * (st.big > 0 ? 1.45 : 1);
 
   // ---------- しかけの形（時間で決まるので、先の動きも計算できる） ----------
   const windAt = (st, t) => { if (!st.sp.gims.includes('kaze')) return 0; const p = t % 9, dir = Math.floor(t / 9 + st.sp.seed) % 2 ? 1 : -1; return p > 5 && p < 8 ? dir * lerp(85, 135, st.sp.d) * Math.min(1, (p - 5) * 3, (8 - p) * 3) : 0; };
@@ -160,6 +160,8 @@
         const y0 = p.y; if (charm(st, 'magnet') && !BAD[p.k] && p.y > RIM - 130 && p.y < RIM) { const c = near(st, p.x); if (Math.abs(c.x - p.x) < 95) p.vx += Math.sign(c.x - p.x) * 170 * charm(st, 'magnet') * h; } move(st, p, st.lines, st.t + q * h, h, cb);
         if (st.boss && hitBoss(st, p, ev)) { gone = 1; break; } const c = inBasket(st, p, y0); if (c >= 0) { gone = 1; caught(st, p, c, ev); } else if (p.y > GROUND - p.r) { if (charm(st, 'soft') && !p.soft && !BAD[p.k]) { p.soft = 1; p.y = GROUND - p.r; p.vy = -Math.sqrt(2 * 330 * 190); p.vx += (near(st, p.x).x - p.x) * 0.35; ev.push({ t: 'kinoko', x: p.x, y: p.y }); } else { gone = 1; ev.push({ t: 'miss', x: p.x, y: GROUND, k: p.k }); } }
       }
+      // 線の谷間にはまって動かない実は、しばらくすると消える（次の実が落ちてこなくなるのを防ぐ）
+      if (!gone) { if (p.sx === undefined || hyp(p.x - p.sx, p.y - p.sy) > 16) { p.sx = p.x; p.sy = p.y; p.still = 0; } else if ((p.still += dt) > 4) { gone = 1; ev.push({ t: 'miss', x: p.x, y: p.y, k: p.k }); } }
       if (gone) st.items.splice(i, 1); if (st.status !== 'play') return ev;
     }
     st.t += dt; if (st.mode === 'time') { const q = Math.min(2, Math.floor(st.t / PART)); if (q !== st.part && st.left > 6) { const b = st.boss; setPart(st, q); ev.push({ t: 'part', part: q, fled: !!b }); } if (!st.last && st.left <= 15) { st.last = 1; ev.push({ t: 'last' }); } }
@@ -221,7 +223,7 @@
   function bot(st, dt, o) {
     o = o || {}; st.think = (st.think || 0) - dt; if (st.think > 0) return null; st.think = o.wait || 0.75; const its = st.items.filter((p) => p.hang < 0.4 && p.y < 420), r = () => rand(st); if (!its.length) return null;
     const val = (L) => its.reduce((a, p) => a + worth(st, p, fate(st, p, L)), 0), now = val(st.lines), keep = st.lines.length >= maxLines(st) ? st.lines.slice(1) : st.lines; let best = null, bv = now + 0.4;
-    for (let q = 0; q < (o.tries === undefined ? 16 : o.tries); q++) { const p = its[Math.floor(r() * its.length)], y = clamp(p.y + 60 + r() * 220, TOP + 40, RIM - 40), a = (r() < 0.5 ? -1 : 1) * (0.25 + r() * 0.7), l = maxLen(st) * (0.6 + r() * 0.4) / 2, x = p.x + (r() - 0.5) * 60, s = fitLine(st, x - Math.cos(a) * l, y - Math.sin(a) * l, x + Math.cos(a) * l, y + Math.sin(a) * l), v = val(keep.concat({ s })); if (v > bv) { bv = v; best = s; } }
+    for (let q = 0; q < (o.tries === undefined ? 16 : o.tries); q++) { const p = its[Math.floor(r() * its.length)], y = clamp(p.y + 60 + r() * 220, TOP + 40, RIM - 40), a = (r() < 0.5 ? -1 : 1) * (0.25 + r() * 0.7), l = lerp(80, maxLen(st), r() * r()) / 2, x = p.x + (r() - 0.5) * 60, s = fitLine(st, x - Math.cos(a) * l, y - Math.sin(a) * l, x + Math.cos(a) * l, y + Math.sin(a) * l), v = val(keep.concat({ s })); if (v > bv) { bv = v; best = s; } }
     if (!best) return null; const j = o.miss === undefined ? 7 : o.miss; return fitLine(st, best[0] + (r() - 0.5) * j * 2, best[1] + (r() - 0.5) * j * 2, best[2] + (r() - 0.5) * j * 2, best[3] + (r() - 0.5) * j * 2);
   }
 
