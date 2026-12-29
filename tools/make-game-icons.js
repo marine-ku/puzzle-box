@@ -634,6 +634,16 @@ const ICONS = {
     apple(100, 88, 50, 0.3); O(196, 178, 54, 13, '#5a3a1c'); apple(178, 170, 21, -0.2); apple(214, 172, 21, 0.3);
     for (const [n, c] of [[0, '#8f5a2a'], [5, '#d99a54']]) { g.fillStyle = c; g.beginPath(); g.moveTo(140 + n, 180); g.lineTo(252 - n, 180); g.lineTo(236 - n, 238 - n); g.quadraticCurveTo(196, 252 - n, 156 + n, 238 - n); g.fill(); } for (let i = -2; i < 3; i++) L([[196 + i * 21, 194], [196 + i * 16, 232]], 'rgba(0,0,0,.14)', 6);
     g.beginPath(); g.ellipse(196, 180, 56, 13, 0, 0, Math.PI); g.lineCap = 'round'; g.strokeStyle = '#8f5a2a'; g.lineWidth = 13; g.stroke(); g.strokeStyle = '#eab26a'; g.lineWidth = 7; g.stroke();
+  },
+  // ぴょんぴょんホッピング：雲の上の丸太から、ホッピングでとび上がるうさぎ
+  'pyonpyon-hopping': function (g, N) {
+    const TAU = Math.PI * 2, O = (x, y, a, b, c, t) => { g.beginPath(); g.ellipse(x, y, a, b, t || 0, 0, TAU); g.fillStyle = c; g.fill(); }, L = (p, c, w) => { g.beginPath(); p.forEach(([x, y]) => g.lineTo(x, y)); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
+    const q = g.createLinearGradient(0, 0, 0, N); q.addColorStop(0, '#4fb0f5'); q.addColorStop(1, '#d6f2ff'); g.fillStyle = q; g.fillRect(0, 0, N, N); for (const [x, y, z] of [[34, 60, 1], [222, 128, 1.1], [16, 178, 0.8]]) for (const [a, b, r] of [[-26, 5, 16], [-4, -6, 23], [20, 0, 18], [2, 9, 20]]) O(x + a * z, y + b * z, r * z, r * z * 0.8, 'rgba(255,255,255,.85)');
+    L([[70, 232], [196, 232]], '#7d4f28', 42); L([[70, 228], [196, 228]], '#b57b45', 34); L([[84, 222], [160, 222]], '#d39c62', 5); O(200, 229, 18, 21, '#7d4f28'); O(200, 228, 14, 17, '#efcf9a'); O(200, 228, 7, 9, '#d3a566');
+    g.save(); g.translate(130, 209); g.rotate(0.1); g.scale(0.92, 0.92); const S = []; for (let i = 0; i <= 8; i++) S.push([i % 2 ? 15 : -15, -4 - i * 5]); L(S, '#5b6478', 10); L(S, '#dfe6f2', 5); L([[0, -48], [0, -112]], '#33304a', 24); L([[0, -48], [0, -112]], '#f2505e', 16);
+    L([[-30, -50], [30, -50]], '#33304a', 18); L([[-30, -50], [30, -50]], '#f2505e', 11); for (const s of [-1, 1]) O(s * 22, -62, 16, 11, '#ffb0c4'); L([[0, -72], [0, -84]], '#ff9fb8', 48); L([[0, -58], [0, -104]], '#33304a', 20); L([[0, -58], [0, -104]], '#f2505e', 13);
+    for (const s of [-1, 1]) { O(s * 21, -186, 13, 30, '#ffd3de', s * 0.16); O(s * 21, -185, 10.5, 27, '#fff4f6', s * 0.16); O(s * 21, -183, 5, 18, '#ffb0c4', s * 0.16); } O(0, -134, 48, 45, '#ffd3de'); O(0, -136, 46, 43, '#fff4f6'); L([[-34, -98], [34, -98]], '#33304a', 16); L([[-34, -98], [34, -98]], '#f2505e', 9); for (const s of [-1, 1]) O(s * 33, -98, 10, 10, '#fff4f6');
+    for (const s of [-1, 1]) { O(s * 17, -138, 6, 8.6, '#33233f'); O(s * 17 + 2, -141, 2.2, 3, '#fff'); O(s * 31, -126, 7, 4.6, '#ffa9be'); } g.strokeStyle = '#33233f'; g.lineWidth = 3.6; g.beginPath(); g.arc(0, -127, 7, 0.3, Math.PI - 0.3); g.stroke(); g.restore();
   }
 };
 
