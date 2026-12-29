@@ -332,14 +332,21 @@
       <p class="sub">線を引いて、実をカゴまで転がそう</p>
       <div class="btns">
         <button type="button" class="${cur === 'time' ? 'main' : ''}" data-a="time">${on ? 'つづきから' : '90秒であそぶ'}<small>${placeName(pl)}${on ? `・のこり${Math.ceil(tg.left)}秒` : save.best[pl] ? '・さいこう ' + fmtN(save.best[pl]) + '点' : ''}</small></button>
-        <button type="button" data-a="places">場所をえらぶ<small>${openN()}か所へ行けます・星 ${starSum()}</small></button>
+        ${on ? '<div class="row two"><button type="button" data-a="retime">はじめから</button><button type="button" data-a="places">場所をえらぶ</button></div>' : `<button type="button" data-a="places">場所をえらぶ<small>${openN()}か所へ行けます・星 ${starSum()}</small></button>`}
         <button type="button" class="${cur === 'endless' ? 'main' : ''}" data-a="endless">とまらない収穫祭${eg ? '　つづきから' : ''}<small>${save.endless.plays ? 'さいこう ' + fmtN(save.endless.best) + '点' : '集めるほど時間がのびます'}</small></button>
+        ${eg ? '<button type="button" data-a="rerun">収穫祭をはじめから</button>' : ''}
         <div class="row"><button type="button" data-a="skins">きせかえ${can ? '<small>買えます</small>' : ''}</button><button type="button" data-a="gims">しかけ</button><button type="button" data-a="help">あそびかた</button></div>
         <p class="pace" id="paceL">実の落ちる速さ</p>
         <div class="row" role="group" aria-labelledby="paceL">${PACES.map((q, i) => `<button type="button" class="${save.pace === i ? 'main' : ''}" aria-pressed="${save.pace === i}" data-a="pace" data-n="${i}">${q[0]}</button>`).join('')}</div>
         ${accountBtn()}
       </div>`,
-    { time: () => switchMode('time'), endless: () => switchMode('endless'), pace: (b) => { save.pace = +b.dataset.n; persist(); const y = card.scrollTop; showMenu(menuFirst); card.scrollTop = y; }, places: showPlaces, skins: showSkins, gims: showGims, help: showHelp, account: () => accountAct() });
+    { time: () => switchMode('time'), retime: () => { shut(); persist(); begin(newT(pl)); }, rerun: askRerun, endless: () => switchMode('endless'), pace: (b) => { save.pace = +b.dataset.n; persist(); const y = card.scrollTop; showMenu(menuFirst); card.scrollTop = y; }, places: showPlaces, skins: showSkins, gims: showGims, help: showHelp, account: () => accountAct() });
+  }
+  // 収穫祭は長く続くので、やめる前に1度たしかめる。そこまでの点数とコインは残す
+  function askRerun() {
+    const g = st.mode === 'endless' ? st : E.unpack(save.games.endless);
+    dialog(`<h2>はじめからに<br>しますか？</h2><p class="sub">いまの収穫祭は、ここで終わりになります。<br>点数 ${fmtN(g.score)}点とコイン ${g.coin}まいは残ります。</p><div class="btns"><button type="button" class="main" data-a="yes">はじめから</button><button type="button" data-a="back">やめておく</button></div>`,
+      { back: () => showMenu(menuFirst), yes: () => { save.endless.best = Math.max(save.endless.best, g.score); save.endless.lv = Math.max(save.endless.lv, g.lv); save.endless.count = Math.max(save.endless.count, g.catches); save.endless.plays++; save.coin += g.coin; persist(); shut(); begin(newE()); cloudNow(); } });
   }
   function switchMode(m) { if (st.mode === m && live(st)) { if (!intro()) close(); return; } persist(); const g = save.games[m]; shut(); begin(g ? E.unpack(g) : m === 'endless' ? newE() : newT(save.place)); }
   function showHelp() {
@@ -347,6 +354,7 @@
       <h2>あそびかた</h2>
       <ul>
         <li>画面を<b>なぞると、線が引けます</b>。木から落ちてくる実が線の上を転がるので、カゴまで運びましょう。</li>
+        <li>途中でやり直したいときは、メニューの<b>「はじめから」</b>を押してください。</li>
         <li>時間は<b>90秒</b>です。たくさん集めて、点数をのばしましょう。30秒ごとに、しかけや天気が変わります。</li>
         <li>線は<b>3本まで</b>です。新しく引くと、いちばん古い線（うすい線）が消えます。</li>
         <li>線は、なぞった長さだけ引けます。短い線も、画面のはばの半分をこえる長い線も引けます。</li>
@@ -371,7 +379,7 @@
   function showPlaces() {
     const one = (p) => { const ok = isOpen(p), b = save.best[p] || 0; return `<button type="button" data-a="go" data-p="${p}" class="${p === save.place ? 'cur' : ''}" ${ok ? '' : 'disabled'}><span data-world="${p === E.TOUR ? 'tour' : p}:116:76:${ok ? 0 : 1}"></span><b>${placeName(p)}</b><small>${ok ? `<span class="st3">${stars3(b ? E.starsOf(p, b) : 0)}</span><br>${b ? 'さいこう ' + fmtN(b) + '点' : 'まだ遊んでいません'}` : `あと${fmtN(needOf(p))}こ集めると<br>行けます`}</small></button>`; };
     dialog(`<h2>場所をえらぶ</h2><p class="sub">実の落ち方やしかけは、遊ぶたびに変わります。<br>これまでに集めた実 ${fmtN(save.stats.catches)}こ</p><div class="worlds">${E.WORLDS.map((_, i) => one(i)).join('')}${one(E.TOUR)}</div><p class="sub">おまかせツアーは、30秒ごとに場所が変わります</p><div class="btns"><button type="button" class="main" data-a="back">もどる</button></div>`,
-      { back: () => showMenu(menuFirst), go: (b) => { const p = +b.dataset.p; if (st.mode === 'time' && live(st) && st.place === p && st.t > 0) { if (!intro()) close(); return; } shut(); persist(); begin(newT(p)); } });
+      { back: () => showMenu(menuFirst), go: (b) => { const p = +b.dataset.p; shut(); persist(); begin(newT(p)); } });
   }
   // はじめての遊び方・はじめて出るしかけは、始める前に1つずつ紹介する
   function intro() {
