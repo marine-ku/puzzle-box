@@ -2,7 +2,7 @@
 // 高さ y は上が大きい。10 で 1m
 (function (root) {
   'use strict';
-  const W = 360, VIEW = 600, SEE = 290, ZONE = 2500, HARD = 30000, G = 900, R = 13, TIME = 60, TAU = Math.PI * 2;
+  const W = 360, VIEW = 600, SEE = 290, ZONE = 2500, HARD = 30000, G = 900, R = 13, TIME = 60, WINGS = 3, TAU = Math.PI * 2;
   // 乗れる物：[名前, 説明, はば, 落ちる速さの倍率]
   const RIDES = {
     maruta: ['まるた', 'まっすぐ落ちます。', 80, 1, 'まっすぐ'], tissue: ['ティッシュの箱', '乗ると、ずんずん沈みます。早めにとびましょう。', 76, 0.8, '乗ると沈む'], kasa: ['かさ', 'ゆらゆら、ゆれながら落ちます。', 80, 0.55, 'ゆれる'], happa: ['大きなはっぱ', '左右に大きく流れながら落ちます。', 80, 0.9, '大きくゆれる'], kinoko: ['はねるきのこ', '乗ると、ためなくても大きくはねます。', 62, 0.9, 'はねる'],
@@ -24,8 +24,8 @@
   const TINTS = ['ももいろ', 'みずいろ', 'わかばいろ', 'レモンいろ', 'ふじいろ', 'あかねいろ', 'こんいろ', 'エメラルド', 'ぶどういろ', 'みかんいろ'], LANDS = { 1: '森', 2: '雲', 8: 'にじ', 5: '雪', 6: '星', 9: 'オーロラ', 10: '月', 7: 'わく星', 11: 'おかし' };
   // 休けいの島でえらべるパワー：[名前, 説明, いくつまで]
   const POWERS = {
-    spring: ['つよいバネ', '高くとべる', 3], quick: ['はやためバネ', '早くためられる', 2], wide: ['大きな足場', '乗れる物が大きくなる', 2], soft: ['ふわふわ空気', '物の落ち方がゆっくりになる', 2], wing: ['天使のはね', '落ちても1回もどってこられる', 9], magnet: ['じしゃく', 'コインといちごが近よってくる', 2],
-    chute: ['パラシュート', '自分の落ち方がゆっくりになる', 2], berry: ['いちごびより', 'いちごがふえる', 3], coin: ['コイン2ばい', 'コインが2ばいもらえる', 1], just: ['ぴったり名人', '「ぴったり」が出やすくなる', 2], guard: ['バリア', 'じゃまをする物を3回ふせぐ', 9], twice: ['もう1回ジャンプ', '空中で軽くタップすると、1回だけとべる', 1]
+    spring: ['つよいバネ', '高くとべる', 3], quick: ['はやためバネ', '早くためられる', 2], wide: ['大きな足場', '乗れる物が大きくなる', 2], soft: ['ふわふわ空気', '物の落ち方がゆっくりになる', 2], wing: ['天使のはね', '落ちても1回もどってこられる（3つまで持てる）', 2], magnet: ['じしゃく', 'コインといちごが近よってくる', 2],
+    chute: ['パラシュート', '自分の落ち方がゆっくりになる', 2], berry: ['いちごびより', 'いちごがふえる', 2], coin: ['コイン2ばい', 'コインが2ばいもらえる', 1], just: ['ぴったり名人', '「ぴったり」が出やすくなる', 2], guard: ['バリア', 'じゃまをする物を3回ふせぐ', 2], twice: ['もう1回ジャンプ', '空中で軽くタップすると、1回だけとべる', 1]
   };
   const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), hyp = Math.hypot;
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -48,16 +48,19 @@
   }
   const newGame = (mode, seed, start) => make(mode, seed, start || 0);
   const topV = (st) => 690 * (1 + 0.09 * pw(st, 'spring')), chargeT = (st) => 0.62 * (1 - 0.22 * pw(st, 'quick')), grav = (st) => G * (foesAt(st, st.p.y).includes('karui') ? 0.72 : 1);
-  const fallOf = (st, y) => lerp(21, 54, zoneAt2(st, y)) * (1 - 0.18 * pw(st, 'soft'));
+  // 3,000mから先（over：1,000mごとに1）は、落ちる速さなどが少しずつ上がり続ける。どんなに上手でも、いつかは終わるように
+  const over = (y) => Math.max(0, y - HARD) / 10000;
+  const fallOf = (st, y) => lerp(21, 54, zoneAt2(st, y)) * (1 + 0.2 * over(y)) * (1 - 0.18 * pw(st, 'soft'));
   const zoneAt2 = (st, y) => { return Math.min(1, Math.max(0, y) / HARD); };
 
   // 上のほうに、乗れる物・コイン・いちごをならべておく
   function fill(st) {
     while (st.top < st.cam + VIEW + 330) {
       const d = zoneAt2(st, st.top), gap = lerp(74, 102, d) * (0.85 + rand(st) * 0.3); st.top += gap; st.n++; const zi = zoneOf(st.top), z = zone(st, zi), first = z.fresh && zi !== st.lz; st.lz = zi; let x = 0; for (let q = 0; q < 12; q++) { x = 46 + rand(st) * (W - 92); const a = Math.abs(x - st.lastX); if (a > 50 && a < 210) break; } st.lastX = x;
-      let k = 'maruta'; for (let q = 0; q < 4; q++) { k = z.rides[Math.floor(rand(st) * z.rides.length)]; if (k !== st.lastK && !(k === 'rocket' && rand(st) < 0.5)) break; } if (first) k = z.rides[0]; st.lastK = k; const s = rand(st) < 0.5 ? 1 : -1; if (k === 'kujira') x = clamp(x, 66, W - 66); const B = RIDES[k], w = B[2] * lerp(1.12, 0.8, d) * (1 + 0.18 * pw(st, 'wide'));
+      let k = 'maruta'; for (let q = 0; q < 4; q++) { k = z.rides[Math.floor(rand(st) * z.rides.length)]; if (k !== st.lastK && !(k === 'rocket' && rand(st) < 0.5)) break; } if (first) k = z.rides[0]; st.lastK = k; const s = rand(st) < 0.5 ? 1 : -1; if (k === 'kujira') x = clamp(x, 66, W - 66); const B = RIDES[k], w = B[2] * lerp(1.12, 0.8, d) * Math.max(0.7, 1 - 0.05 * over(st.top)) * (1 + 0.18 * pw(st, 'wide'));
       st.objs.push({ id: ++st.id, k, x, x0: x, y: st.top, w, w0: w, vx: s * lerp(0.75, 1.3, d) * (k === 'kumo' ? 38 + rand(st) * 26 : k === 'hoshi' ? 72 : 0), f: B[3] * (0.8 + rand(st) * 0.45), t: 0, ride: 0, ph: rand(st) * 6 });
-      const q = rand(st), ix = clamp(x + (rand(st) - 0.5) * 60, 24, W - 24); if (q < 0.035 + 0.02 * pw(st, 'berry')) st.items.push({ k: 'berry', x: ix, y: st.top + 62 }); else if (q < 0.4) { const n = q < 0.12 ? 3 : 1; for (let i = 0; i < n; i++) st.items.push({ k: 'coin', x: clamp(ix + (i - (n - 1) / 2) * 26, 16, W - 16), y: st.top + 54 }); } else if (q < 0.415) st.items.push({ k: 'wing', x: ix, y: st.top + 58 });
+      const q = rand(st), ix = clamp(x + (rand(st) - 0.5) * 60, 24, W - 24); const rare = Math.max(0.12, 1 - Math.max(0, st.top - 10000) / 40000);   // いちごとはねは、高い所ほど少ない
+      if (q < (0.035 + 0.015 * pw(st, 'berry')) * rare) st.items.push({ k: 'berry', x: ix, y: st.top + 62 }); else if (q < 0.4) { const n = q < 0.12 ? 3 : 1; for (let i = 0; i < n; i++) st.items.push({ k: 'coin', x: clamp(ix + (i - (n - 1) / 2) * 26, 16, W - 16), y: st.top + 54 }); } else if (q < 0.4 + 0.015 * rare && st.wing < WINGS) st.items.push({ k: 'wing', x: ix, y: st.top + 58 });
     }
   }
   // 物の動き
@@ -107,10 +110,10 @@
     if (o.k === 'kinoko') { p.on = 0; p.vy = topV(st) * 1.16; ev.push({ t: 'spring', x: o.x, y: o.y, id: o.id }); }
   }
   function pickUp(st, h, ev) {
-    const p = st.p, m = pw(st, 'magnet'); for (let i = st.items.length - 1; i >= 0; i--) { const a = st.items[i], dx = p.x - a.x, dy = p.y + 30 - a.y, d = hyp(dx, dy); if (m && d < 70 + 45 * m) { a.x += dx / d * 260 * h; a.y += dy / d * 260 * h; } if (d < 30) { st.items.splice(i, 1); if (a.k === 'coin') st.coin += pw(st, 'coin') ? 2 : 1; else if (a.k === 'berry') { st.berry++; p.warp = 0.85; p.on = 0; p.charge = 0; p.stun = 0; p.dj = 0; } else st.wing++; ev.push({ t: a.k, x: a.x, y: a.y }); } }
+    const p = st.p, m = pw(st, 'magnet'); for (let i = st.items.length - 1; i >= 0; i--) { const a = st.items[i], dx = p.x - a.x, dy = p.y + 30 - a.y, d = hyp(dx, dy); if (m && d < 70 + 45 * m) { a.x += dx / d * 260 * h; a.y += dy / d * 260 * h; } if (d < 30) { st.items.splice(i, 1); if (a.k === 'coin') st.coin += pw(st, 'coin') ? 2 : 1; else if (a.k === 'berry') { st.berry++; p.warp = 0.85; p.on = 0; p.charge = 0; p.stun = 0; p.dj = 0; } else st.wing = Math.min(WINGS, st.wing + 1); ev.push({ t: a.k, x: a.x, y: a.y }); } }
   }
   function foes(st, h, ev) {
-    const z = zoneAt(st, st.cam + 300), list = foesAt(st, st.cam + 300).filter((k) => k !== 'kaze' && k !== 'karui'); if (list.length && (st.foeT -= h) <= 0) { const k = list[Math.floor(rand(st) * list.length)], d = rand(st) < 0.5 ? 1 : -1, y = st.cam + VIEW; st.foes.push(k === 'karasu' ? { k, x: d > 0 ? -30 : W + 30, y: st.p.y + 60 + rand(st) * 190, d, r: 15 } : k === 'toge' ? { k, x: 30 + rand(st) * (W - 60), y: y + 40, r: 14 } : k === 'inseki' ? { k, x: rand(st) * W, y: y + 40, d, r: 16 } : { k, x: 50 + rand(st) * (W - 100), y: st.cam + 440 + rand(st) * 90, r: 24, z: 0 }); st.foeT = lerp(4.6, 2.9, z.d) * (0.7 + rand(st) * 0.6); if (k === 'karasu') ev.push({ t: 'karasu' }); }
+    const z = zoneAt(st, st.cam + 300), list = foesAt(st, st.cam + 300).filter((k) => k !== 'kaze' && k !== 'karui'); if (list.length && (st.foeT -= h) <= 0) { const k = list[Math.floor(rand(st) * list.length)], d = rand(st) < 0.5 ? 1 : -1, y = st.cam + VIEW; st.foes.push(k === 'karasu' ? { k, x: d > 0 ? -30 : W + 30, y: st.p.y + 60 + rand(st) * 190, d, r: 15 } : k === 'toge' ? { k, x: 30 + rand(st) * (W - 60), y: y + 40, r: 14 } : k === 'inseki' ? { k, x: rand(st) * W, y: y + 40, d, r: 16 } : { k, x: 50 + rand(st) * (W - 100), y: st.cam + 440 + rand(st) * 90, r: 24, z: 0 }); st.foeT = lerp(4.6, 2.9, z.d) * Math.max(0.6, 1 - 0.05 * over(st.cam)) * (0.7 + rand(st) * 0.6); if (k === 'karasu') ev.push({ t: 'karasu' }); }
     const p = st.p; for (let i = st.foes.length - 1; i >= 0; i--) {
       const f = st.foes[i]; f.t = (f.t || 0) + h; if (f.k === 'karasu') { f.x += f.d * 95 * h; f.y += Math.sin(f.t * 3) * 14 * h; } else if (f.k === 'toge') f.y -= 105 * h; else if (f.k === 'inseki') { f.y -= 170 * h; f.x += f.d * 60 * h; } else { f.y -= 18 * h; const q = f.t % 3.4; f.z = q > 2.7 && q < 3.05 ? 2 : q > 1.7 && q <= 2.7 ? 1 : 0; if (f.z === 2 && !f.b) { f.b = 1; ev.push({ t: 'zap', x: f.x, y: f.y }); } if (!f.z) f.b = 0; }
       if (f.y < st.cam - 60 || f.x < -60 || f.x > W + 60) { st.foes.splice(i, 1); continue; }
@@ -118,15 +121,15 @@
     }
   }
   // 休けいの島でえらぶパワー
-  function offers(st) { const all = Object.keys(POWERS).filter((k) => pw(st, k) < POWERS[k][2]), out = [], r = rng(st.seed + st.zone * 613 + st.pend * 97); while (out.length < 3 && all.length) out.push(all.splice(Math.floor(r() * all.length), 1)[0]); return out; }
-  function give(st, k) { st.powers[k] = pw(st, k) + 1; if (k === 'guard') st.guard += 3; if (k === 'wing') st.wing++; st.pend = Math.max(0, st.pend - 1); }
+  function offers(st) { const all = Object.keys(POWERS).filter((k) => pw(st, k) < POWERS[k][2] && !(k === 'wing' && st.wing >= WINGS)), out = [], r = rng(st.seed + st.zone * 613 + st.pend * 97); while (out.length < 3 && all.length) out.push(all.splice(Math.floor(r() * all.length), 1)[0]); return out; }
+  function give(st, k) { st.powers[k] = pw(st, k) + 1; if (k === 'guard') st.guard += 3; if (k === 'wing') st.wing = Math.min(WINGS, st.wing + 1); st.pend = Math.max(0, st.pend - 1); }
   const meters = (st) => Math.floor((st.high - st.base) / 10);
 
   // ---------- 保存。つづきは、小さな島の上から始める ----------
   const KEEP = ['t', 'left', 'high', 'base', 'coin', 'berry', 'lands', 'justs', 'wing', 'guard', 'zone', 'pend', 'falls', 'ext', 'start', 'seed', 'rs'];
   function pack(st) { const g = { v: 1, mode: st.mode, powers: st.powers, cam: Math.round(st.cam) }; for (const k of KEEP) g[k] = Math.round((st[k] || 0) * 100) / 100; return g; }
   const valid = (g) => !!(g && g.v === 1 && (g.mode === 'climb' || (g.mode === 'time' && g.left > 0)) && g.high >= g.base && g.start >= 0);
-  function unpack(g) { const st = newGame(g.mode, g.seed, g.start); for (const k of KEEP) if (typeof g[k] === 'number') st[k] = g[k]; st.powers = Object.assign({}, g.powers); st.zone = zoneOf(st.high + 1); if (g.t <= 0) return st; st.cam = g.cam; const y = g.cam + 210; st.objs = [{ id: ++st.id, k: 'shima', x: 180, y, w: 190, f: 0, t: 0, ride: 1, ph: 0 }]; st.items = []; st.p.y = y; st.p.on = st.id; st.top = y + 20; fill(st); return st; }
+  function unpack(g) { const st = newGame(g.mode, g.seed, g.start); for (const k of KEEP) if (typeof g[k] === 'number') st[k] = g[k]; st.powers = Object.assign({}, g.powers); st.wing = Math.min(WINGS, st.wing); for (const k of Object.keys(st.powers)) st.powers[k] = POWERS[k] ? Math.min(POWERS[k][2], st.powers[k]) : 0; st.zone = zoneOf(st.high + 1); if (g.t <= 0) return st; st.cam = g.cam; const y = g.cam + 210; st.objs = [{ id: ++st.id, k: 'shima', x: 180, y, w: 190, f: 0, t: 0, ride: 1, ph: 0 }]; st.items = []; st.p.y = y; st.p.on = st.id; st.top = y + 20; fill(st); return st; }
 
   // ---------- 自動で遊ぶ（確かめる用） ----------
   function bot(st, dt, o) {

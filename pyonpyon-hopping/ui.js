@@ -378,11 +378,12 @@
         <li>まん中に乗ると<b>ぴったり</b>。3回つづけると、次が<b>スーパージャンプ</b>になります。</li>
         <li>高くのぼるほど、<b>250mごとに景色が変わり、新しい物が1つずつ出てきます</b>。空は、どこまでも続きます。</li>
         <li>そのたびに、<b>パワーを1つ</b>えらべます。</li>
+        <li>3,000mから先は、のぼるほど落ちる速さが上がり、いちごもめったに出ません。</li>
         <li>${E.TIME}秒チャレンジは、落ちてもおしまいになりません。時間が5秒へります。</li>
         <li>途中でやり直すときは、メニューの<b>「はじめから」</b>を押してください。</li>
       </ul>
       <h3>取るといいもの</h3>
-      <div class="menu">${[['coin', 'コイン', 'きせかえに使う'], ['berry', 'いちご', '空へひとっとび'], ['wing', '天使のはね', '1回たすかる']].map(([k, a, b]) => `<div><span data-item="${k}:44"></span><b>${a}</b>${b}</div>`).join('')}</div>
+      <div class="menu">${[['coin', 'コイン', 'きせかえに使う'], ['berry', 'いちご', '空へひとっとび'], ['wing', '天使のはね', '1回たすかる（3つまで）']].map(([k, a, b]) => `<div><span data-item="${k}:44"></span><b>${a}</b>${b}</div>`).join('')}</div>
       <h3>乗れるもの</h3><div class="gims">${Object.entries(E.RIDES).map(one).join('')}</div>
       <h3>気をつけるもの</h3><div class="gims">${Object.entries(E.FOES).map(one).join('')}</div>
       <div class="btns"><button type="button" class="main" data-a="back">もどる</button></div>`, { back: () => showMenu(menuFirst) });
@@ -404,7 +405,7 @@
   // 新しい場所に着いたら：はじめて出る物の紹介と、パワー選び
   function powerUp() {
     const g = st, z = g.zone, of = E.offers(g), Q = E.zone(g, z), nw = Q.fresh ? [Q.rides[0]] : []; if (!of.length) { g.pend = 0; return; } snd('win'); nw.forEach((k) => { save.told[k] = 1; });
-    dialog(`<p><span class="new">${fmtN(z * E.ZONE / 10)}m</span></p><div class="art"><span data-world="${z}:220:92"></span></div><h2>${Q.name}</h2>${nw.length ? `<p class="sub">ここから出てくる物</p><div class="gims">${nw.map((k) => `<div><span data-kind="${k}:56"></span><p><b>${(E.RIDES[k] || E.FOES[k])[0]}</b>${(E.RIDES[k] || E.FOES[k])[1]}</p></div>`).join('')}</div>` : ''}<h3>パワーを1つ、えらびましょう</h3><div class="btns charms">${of.map((k) => `<button type="button" data-a="pick" data-k="${k}">${E.POWERS[k][0]}${g.powers[k] && E.POWERS[k][2] < 9 ? `（${g.powers[k] + 1}こめ）` : ''}<small>${E.POWERS[k][1]}</small></button>`).join('')}</div>`, { pick: (b) => { E.give(g, b.dataset.k); snd('tool'); close(); persist(); if (g.pend) powerUp(); else toast(E.POWERS[b.dataset.k][0]); } });
+    dialog(`<p><span class="new">${fmtN(z * E.ZONE / 10)}m</span></p><div class="art"><span data-world="${z}:220:92"></span></div><h2>${Q.name}</h2>${z * E.ZONE === 30000 ? '<p>ここから先は、のぼるほど、落ちる速さがどんどん上がります。</p>' : ''}${nw.length ? `<p class="sub">ここから出てくる物</p><div class="gims">${nw.map((k) => `<div><span data-kind="${k}:56"></span><p><b>${(E.RIDES[k] || E.FOES[k])[0]}</b>${(E.RIDES[k] || E.FOES[k])[1]}</p></div>`).join('')}</div>` : ''}<h3>パワーを1つ、えらびましょう</h3><div class="btns charms">${of.map((k) => `<button type="button" data-a="pick" data-k="${k}">${E.POWERS[k][0]}${g.powers[k] && E.POWERS[k][2] < 9 ? `（${g.powers[k] + 1}こめ）` : ''}<small>${E.POWERS[k][1]}</small></button>`).join('')}</div>`, { pick: (b) => { E.give(g, b.dataset.k); snd('tool'); close(); persist(); if (g.pend) powerUp(); else toast(E.POWERS[b.dataset.k][0]); } });
   }
   function burst(n) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = 60 + Math.random() * 240; parts.push({ x: 180, y: 300, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 190, t: 0, max: 1 + Math.random() * 0.6, c: ['#ff5d6e', '#ffd23f', '#6fd3f2', '#8fdc6a', '#c58af0', '#fff'][i % 6], r: Math.random() * 6 }); } }
   async function fail(why) {
