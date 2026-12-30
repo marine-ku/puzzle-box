@@ -85,7 +85,7 @@
   function begin(n, o) {
     o = o || {}; mode = o.run ? 'run' : 'stage'; S = E.make(n, o.seed); st = E.begin(S); lit = S.ms.map((m, i) => (st.ok[i] ? 1 : 0)); pop = S.ms.map(() => 0); order = S.ms.map((m, i) => i).sort((a, b) => S.ms[a].x - S.ms[b].x || a - b); sec = 0; hint = 0; started = false; phase = 'play'; show = null; panel.hidden = true; parts = []; went = true; aim = [...st.p];
     if (o.keep) { st.p = o.keep.p.map((q) => cl(+q || 0, 0, 1)); aim = [...st.p]; sec = +o.keep.sec || 0; hint = o.keep.hint || 0; started = sec > 0; S.ms.forEach((m, i) => { st.a[i] = E.want(S, i, st.p, 0); st.ok[i] = E.hit(S, i, st.a[i]); }); }
-    if (mode === 'stage') { save.cur = n; persist(); } hud(); drawnAt = 0; if (sheet.hidden) news();
+    if (mode === 'stage') { save.cur = n; persist(); } hud(); drawnAt = 0; if (sheet.hidden && !o.quiet) news();
   }
   function news() {   // はじめて出たモアイや札を、1つずつ知らせる
     if (!S || phase !== 'play') return false; const t = S.ms.map((m) => m.t).find((k) => !save.seen[k] && k !== 'yoko'); if (mode === 'run') return false;
@@ -165,8 +165,6 @@
   function drawTop(now) {
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H); const play = phase === 'play';
     for (const [o, i] of beams) { for (const e of [-1, 1]) { const x = o.x + (Math.sin(o.a) * 0.18 + e * 0.1 * Math.cos(o.a)) * o.h, y = o.y - 0.63 * o.h, l = H * 1.2, a = Math.PI / 2 - Math.sin(o.a) * 1.1 + e * 0.05; cx.strokeStyle = `hsl(${(i * 60 + now * 0.4) % 360} 95% 62%)`; cx.lineCap = 'round'; cx.lineWidth = o.h * 0.06; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); cx.stroke(); cx.strokeStyle = '#fff'; cx.lineWidth = o.h * 0.025; cx.stroke(); } } beams = [];
-    if (play && S.whirl) { const x = px(S.whirl[0]), y = py(S.whirl[1]); cx.lineCap = 'round'; for (const [c, w] of [['#fff', 6.5], ['#e8334a', 3.2]]) { cx.strokeStyle = c; cx.lineWidth = w; cx.beginPath(); for (let a = 0; a < 15; a += 0.3) cx.lineTo(x + Math.cos(a) * a * 1.8, y + Math.sin(a) * a * 1.8); cx.stroke(); } }
-    if (play && S.ring) { const x = px(S.ring[0]), y = py(S.ring[1]); for (const r of [6, 14, 22]) for (const [c, w] of [['#fff', 5.5], ['#2f7fe0', 2.6]]) { cx.strokeStyle = c; cx.lineWidth = w; cx.beginPath(); cx.arc(x, y, r, 0, TAU); cx.stroke(); } }
     if (play) S.ms.forEach((m, i) => {   // 台の前の札。向く方向
       if (!m.to) return; const s = seat(m), w = Math.max(40, s.h * 0.34), h = w * 0.58, x = s.x, y = s.y + s.h * 0.05; rr(x - w / 2, y - h / 2, w, h, 6, st.ok[i] ? '#ffe04a' : '#fff6df', '#5a3a26', 2.5);
       if (Math.abs(m.to) > 3) text('うしろ', x, y + 1, Math.min(14, w * 0.3), '#5a3a26'); else { const g = m.to > 0 ? 1 : -1, z = h * 0.3; cx.fillStyle = '#c23a2c'; cx.beginPath(); cx.moveTo(x + g * w * 0.32, y); cx.lineTo(x, y - z); cx.lineTo(x, y - z * 0.4); cx.lineTo(x - g * w * 0.3, y - z * 0.4); cx.lineTo(x - g * w * 0.3, y + z * 0.4); cx.lineTo(x, y + z * 0.4); cx.lineTo(x, y + z); cx.closePath(); cx.fill(); }
@@ -267,7 +265,7 @@
   async function accountAct() { const c = window.SiteCloud; try { if (c.signedIn()) { await c.signOut(); toast('ログアウトしました'); } else await c.signIn(); } catch (e) { toast('ログインできませんでした'); } }
 
   // ---------- はじまり ----------
-  function open() { const k = save.game; begin(k ? k.n : save.cur, { keep: k }); went = false; }
+  function open() { const k = save.game; begin(k ? k.n : save.cur, { keep: k, quiet: true }); went = false; }   // すぐメニューが重なるので、新しいモアイの説明は「つづきから」を押したときに出す
   function start(data) {
     let s = data && data.save; if (!s) { try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { s = null; } }
     if (s && s.v === 1) save = merge(s); else bootFresh = true; const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ save }));

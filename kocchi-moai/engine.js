@@ -10,12 +10,13 @@
     naname: { n: 'むぎわらモアイ', at: 6, d: '指をななめに動かすと、よく回ります。どのななめかは、モアイによってちがいます。' },
     kaku: { n: 'ロボモアイ', at: 11, d: 'カクッ、カクッと、少しずつ向きを変えます。' },
     omoi: { n: 'こけモアイ', at: 16, d: '体が重くて、おくれて回ります。指を止めて、少し待ってみましょう。' },
-    uzu: { n: 'うずまきモアイ', at: 21, d: '赤いうずのまわりを、指でぐるっと回ると、いっしょに回ります。' },
-    wa: { n: 'ヘッドホンモアイ', at: 31, d: '青い輪のまん中に、指を近づけたり、はなしたりすると回ります。' },
+    uzu: { n: 'うずまきモアイ', at: 21, d: '画面のまん中のまわりを、指でぐるっと回ると、いっしょに回ります。' },
+    wa: { n: 'ヘッドホンモアイ', at: 31, d: '画面のまん中に、指を近づけたり、はなしたりすると回ります。' },
     hazu: { n: 'てれやモアイ', at: 36, d: '指がすぐ近くに来ると、はずかしくて、うしろを向いてしまいます。' },
     tsure: { n: 'まねっこモアイ', at: 43, d: '線でつながったモアイのまねをしながら、自分でも少し回ります。' },
     kima: { n: 'きまぐれモアイ', at: 50, d: 'ひとりでも、ゆらゆら動きます。正面を向いたときをねらいましょう。' }
   };
+  const MID = [0.5, 0.5];   // うずまき・ヘッドホンモアイの、回り方の中心（画面のまん中。印は出さない）
   const ARROW_AT = 26;   // 「向く方向」の札が出はじめるステージ
   const PLACES = ['丘', '浜', '雪', '夜', '火', '海', '雲', '月'];
   const rng = (s) => { let a = (s * 2654435761) >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -36,25 +37,25 @@
     // この面に出す種類を2〜4つにしぼる（面ごとに味がちがうように）
     const pool = []; if (n <= 2) pool.push('yoko'); else { if (fresh) pool.push(fresh); const rest = names.filter((k) => k !== fresh), m = Math.min(names.length, 2 + Math.floor(R() * 2) + (n > 60 ? 1 : 0)); while (pool.length < m && rest.length) pool.push(rest.splice(Math.floor(R() * rest.length), 1)[0]); }
     const lim = { kima: n > 120 ? 2 : 1, hazu: 2, tsure: 3, uzu: 2, wa: 2 }, used = {}, ms = [], speed = 0.6 + Math.min(0.42, n * 0.005);
-    const whirl = far(R, g, 0.34), ring = far(R, g, 0.3), sway = R() * 6;
+    const sway = R() * 6, off = Math.hypot(g[0] - MID[0], g[1] - MID[1]);
     seat.forEach((s, i) => {
       let t = i < pool.length ? pool[i] : pool[Math.floor(R() * pool.length)]; if ((used[t] || 0) >= (lim[t] || 99) || (t === 'tsure' && !ms.some((q) => q.t !== 'tsure' && q.t !== 'kima' && q.t !== 'hazu'))) t = names.length > 2 ? ['yoko', 'tate', 'naname'][Math.floor(R() * 3)] : names[Math.floor(R() * names.length)];
       if (t === 'naname' && n < 6) t = 'tate'; if (t === 'hazu' && Math.hypot(s.x - g[0], s.y - g[1]) < 0.36) t = 'yoko'; used[t] = (used[t] || 0) + 1;
       const m = { t, ...s, to: 0, k: speed * (0.7 + R() * 0.6) * (s.big ? 1.25 : 1) * (R() < 0.5 ? -1 : 1), a: 0, c: null, w: 0 };
       if (t === 'yoko') m.a = 0; else if (t === 'tate') m.a = 90; else m.a = Math.floor(R() * 12) * 30 + 15;
-      if (t === 'uzu') { m.c = whirl; m.k = (Math.hypot(g[0] - whirl[0], g[1] - whirl[1]) > 0.5 && R() < 0.5 ? 3 : 2) * (R() < 0.5 ? -1 : 1); } if (t === 'wa') m.c = ring; if (t === 'kima') m.w = sway;
+      if (t === 'uzu') { m.c = MID; m.k = (off > 0.4 && R() < 0.5 ? 3 : 2) * (R() < 0.5 ? -1 : 1); } if (t === 'wa') m.c = MID; if (t === 'kima') m.w = sway;
       if (t === 'tsure') { const o = ms.map((q, j) => j).filter((j) => ['yoko', 'tate', 'naname', 'kaku', 'omoi'].includes(ms[j].t)); if (!o.length) { m.t = 'naname'; } else { m.on = o[Math.floor(R() * o.length)]; m.k *= 0.55; } }
       ms.push(m);
     });
+    if (off < 0.3 && ms.some((m) => m.c) && !force) return null;   // まん中に近いと、少しの動きで大きく回って合わせにくい
     // 向く方向の札
     if (n >= ARROW_AT && (n < ARROW_AT + 3 || R() < 0.3)) { const q = 1 + Math.floor(R() * Math.max(1, num / 2 - 0.5)); for (let i = 0; i < q; i++) ms[Math.floor(R() * num)].to = [90, -90, 180][Math.floor(R() * 3)] * RAD; }
     // 答えが「線」にならないよう、回り方の向きがちがうモアイを混ぜる
     if (n >= 3 && num > 1) { const v = ms.map((m) => grad(m, ms, g)); let ok = false; for (const a of v) for (const b of v) if (Math.abs(a[0] * b[1] - a[1] * b[0]) > 0.25 * Math.hypot(...a) * Math.hypot(...b)) ok = true; if (!ok && !force) return null; }
-    const S = { n, seed, g, p0, tol, ms, big, place: Math.floor((n - 1) / 10) % PLACES.length, whirl: ms.some((m) => m.t === 'uzu') ? whirl : null, ring: ms.some((m) => m.t === 'wa') ? ring : null, fresh: fresh && n === T[fresh].at ? fresh : null, arrow: ms.some((m) => m.to) };
+    const S = { n, seed, g, p0, tol, ms, big, place: Math.floor((n - 1) / 10) % PLACES.length, fresh: fresh && n === T[fresh].at ? fresh : null, arrow: ms.some((m) => m.to) };
     if (!force) { for (let i = 0; i < 12; i++) { const q = i * TAU / 12, z = i % 2 ? 0.05 : 0; if (solved(S, [p0[0] + Math.cos(q) * z, p0[1] + Math.sin(q) * z], 0)) return null; } }
     return S;
   }
-  function far(R, g, d) { for (let i = 0; i < 40; i++) { const c = [0.15 + R() * 0.7, 0.2 + R() * 0.6]; if (Math.hypot(c[0] - g[0], c[1] - g[1]) > d) return c; } return [g[0] < 0.5 ? 0.85 : 0.15, 0.5]; }
   const lin = (m, p, g) => m.k * ((p[0] - g[0]) * Math.cos(m.a * RAD) + (p[1] - g[1]) * Math.sin(m.a * RAD));
   function turn(m, ms, p, g) {   // 目あての向きから、何回転ずれているか
     if (m.t === 'uzu') return m.k * wrap(Math.atan2(p[1] - m.c[1], p[0] - m.c[0]) - Math.atan2(g[1] - m.c[1], g[0] - m.c[0])) / TAU;
