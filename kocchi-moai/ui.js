@@ -68,13 +68,14 @@
 
   // ---------- 配置 ----------
   let W = 0, H = 0, dpr = 1, PADX = 20, PADY = 24, bgKey = '';
+  const many = () => !!S && S.ms.length > 6, fine = () => Math.min(dpr, many() ? 1.5 : 1.75);   // 体数が多い面は、少しあらく描いて軽くする
   function layout() {
     const r = $('table').getBoundingClientRect(); if (!r.width || !r.height) return; W = r.width; H = r.height; dpr = Math.min(window.devicePixelRatio || 1, 2);
-    for (const c of [cv, bk]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); } if (gl) gl.size(W, H, Math.min(dpr, 1.75)); bgKey = ''; drawnAt = 0;
+    for (const c of [cv, bk]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); } if (gl) gl.size(W, H, fine()); bgKey = ''; drawnAt = 0;
   }
   const px = (p) => PADX + p * (W - PADX * 2), py = (p) => PADY + p * (H - PADY * 2);
   function seat(m) {   // モアイの大きさと足もと
-    const w = W - PADX * 2, few = m.rows === 1 ? 0.5 : m.rows === 2 ? 0.34 : 0.285; let h = Math.min(H * few, w / Math.max(m.of, S.big ? 3 : 1) * 1.14, w * 0.62); if (S.big) h = m.big ? Math.min(H * (m.rows === 3 ? 0.38 : 0.42), w * 0.75) : Math.min(H * (m.rows === 3 ? 0.19 : 0.27), w / m.of * 1.14);
+    const w = W - PADX * 2, few = m.rows === 1 ? 0.5 : m.rows === 2 ? 0.34 : 0.285; let h = Math.min(H * few, w / Math.max(m.of, S.big ? 3 : 1) * 1.14, w * 0.62); if (m.rows === 3) h = Math.min(h, (H - PADY * 2) * 0.285 * 1.02); if (S.big) h = m.big ? Math.min(H * (m.rows === 3 ? 0.38 : 0.42), w * 0.75) : Math.min(H * (m.rows === 3 ? 0.19 : 0.27), w / m.of * 1.14);
     return { x: px(m.x), y: py(m.y) + h * 0.46, h };
   }
   function drawBack() {
@@ -83,7 +84,7 @@
 
   // ---------- 面のはじまりと終わり ----------
   function begin(n, o) {
-    o = o || {}; mode = o.run ? 'run' : 'stage'; S = E.make(n, o.seed); st = E.begin(S); lit = S.ms.map((m, i) => (st.ok[i] ? 1 : 0)); pop = S.ms.map(() => 0); order = S.ms.map((m, i) => i).sort((a, b) => S.ms[a].x - S.ms[b].x || a - b); sec = 0; hint = 0; started = false; phase = 'play'; show = null; panel.hidden = true; parts = []; went = true; aim = [...st.p];
+    o = o || {}; mode = o.run ? 'run' : 'stage'; S = E.make(n, o.seed); if (gl && W) { gl.size(W, H, fine()); if (many()) setTimeout(() => gl.warm(true), 60); } st = E.begin(S); lit = S.ms.map((m, i) => (st.ok[i] ? 1 : 0)); pop = S.ms.map(() => 0); order = S.ms.map((m, i) => i).sort((a, b) => S.ms[a].x - S.ms[b].x || a - b); sec = 0; hint = 0; started = false; phase = 'play'; show = null; panel.hidden = true; parts = []; went = true; aim = [...st.p];
     if (o.keep) { st.p = o.keep.p.map((q) => cl(+q || 0, 0, 1)); aim = [...st.p]; sec = +o.keep.sec || 0; hint = o.keep.hint || 0; started = sec > 0; S.ms.forEach((m, i) => { st.a[i] = E.want(S, i, st.p, 0); st.ok[i] = E.hit(S, i, st.a[i]); }); }
     if (mode === 'stage') { save.cur = n; persist(); } hud(); drawnAt = 0; if (sheet.hidden && !o.quiet) news();
   }
@@ -157,7 +158,7 @@
     if (!gl) return; const turn = Math.floor((S.n - 1) / 80); gl.clear(A.amb(S.place, turn)); const base = A.P[S.place].base, t = show ? Math.max(0, show.t - 0.3) : 0, d = show && phase === 'show' && show.t > 0.3 ? DANCE[show.k] : null;
     S.ms.forEach((m, i) => {
       const s = seat(m), q = d ? d.f(order.indexOf(i), show.l < 1 ? t * 1.6 : t, S.ms.length) : {}, on = lit[i] > 0.5, b = phase === 'play' ? Math.sin(pop[i] * 9) * pop[i] * 0.09 : 0;
-      const o = { x: s.x + (q.dx || 0) * s.h, y: s.y, h: s.h, a: st.a[i] + (q.a || 0), z: 0.55 - m.r * 0.4, t: q.bare && !(q.keep && m.t !== 'tsure') ? null : m.t, skin: skinAt(i), lit: lit[i] * (0.85 + flash * 0.15), base, smile: on, mouth: q.mouth, extra: q.extra, body: q.body, roll: q.roll, up: q.up, sx: (q.sx || 1) * (1 + b), sy: (q.sy || 1) * (1 - b) };
+      const o = { x: s.x + (q.dx || 0) * s.h, y: s.y, h: s.h, a: st.a[i] + (q.a || 0), z: 0.55 - m.r * 0.4, t: q.bare && !(q.keep && m.t !== 'tsure') ? null : m.t, skin: skinAt(i), lite: many() && !m.big, lit: lit[i] * (0.85 + flash * 0.15), base, smile: on, mouth: q.mouth, extra: q.extra, body: q.body, roll: q.roll, up: q.up, sx: (q.sx || 1) * (1 + b), sy: (q.sy || 1) * (1 - b) };
       gl.draw(o); if (q.smoke && Math.random() < 0.6) parts.push({ x: s.x + (Math.random() - 0.5) * s.h * 0.4, y: s.y - (q.up || 0) * s.h, vx: (Math.random() - 0.5) * 90, vy: 40, g: 0, t: 0, l: 0.7, r: 9, c: '#ffffffb0', puff: 1 }); if (q.beam) beams.push([o, i]);
     });
   }
@@ -190,7 +191,7 @@
   // 説明やメニューに出す、モアイの絵（立体の画面で1回描いて写す）
   const pics = new Map();
   function pic(t, z, skin) {
-    const k = `${t}|${z}|${skin}`; let c = pics.get(k); if (!c) { c = document.createElement('canvas'); c.width = c.height = z * 2; if (gl && !gl.lost) { const w = $('stone'); gl.size(z, z, 2); gl.clear(); gl.draw({ x: z / 2, y: z * 0.89, h: z * (t === 'yoko' ? 0.76 : 0.63), a: -0.35, z: 0, t, skin, lit: 0.25, base: '#d3bd8d' }); c.getContext('2d').drawImage(w, 0, 0); gl.size(W || 10, H || 10, Math.min(dpr, 1.75)); drawnAt = 0; } pics.set(k, c); }
+    const k = `${t}|${z}|${skin}`; let c = pics.get(k); if (!c) { c = document.createElement('canvas'); c.width = c.height = z * 2; if (gl && !gl.lost) { const w = $('stone'); gl.size(z, z, 2); gl.clear(); gl.draw({ x: z / 2, y: z * 0.89, h: z * (t === 'yoko' ? 0.76 : 0.63), a: -0.35, z: 0, t, skin, lit: 0.25, base: '#d3bd8d' }); c.getContext('2d').drawImage(w, 0, 0); gl.size(W || 10, H || 10, fine()); drawnAt = 0; } pics.set(k, c); }
     const o = document.createElement('canvas'); o.width = o.height = z * 2; o.style.cssText = `width:${z}px;height:${z}px;display:block;margin:0 auto`; o.getContext('2d').drawImage(c, 0, 0); return o;
   }
 

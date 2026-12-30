@@ -53,7 +53,7 @@
     for (let k = 1; k < nz; k++) for (let j = 1; j < ny; j++) for (let i = 1; i < nx; i++) { const o = F[at(i, j, k)] < 0; if (o !== F[at(i + 1, j, k)] < 0) quad(id[at(i, j - 1, k - 1)], id[at(i, j, k - 1)], id[at(i, j, k)], id[at(i, j - 1, k)], o); if (o !== F[at(i, j + 1, k)] < 0) quad(id[at(i - 1, j, k - 1)], id[at(i - 1, j, k)], id[at(i, j, k)], id[at(i, j, k - 1)], o); if (o !== F[at(i, j, k + 1)] < 0) quad(id[at(i - 1, j - 1, k)], id[at(i, j - 1, k)], id[at(i, j, k)], id[at(i - 1, j, k)], o); }
     return M;
   }
-  const head = (k) => { look = k; const M = moai(0.024, 0.0105); look = 0; return M; };
+  const head = (k, lite) => { look = k; const M = lite ? moai(0.036, 0.017) : moai(0.024, 0.0105); look = 0; return M; };   // lite=小さく写るとき用の、あらい網（体数が多い面で使う）
 
   // ---------- 種類ごとの、身につける物 ----------
   const SQ = 0.88, sides = [-1, 1];
@@ -121,12 +121,12 @@ k*=mix(amb,vec3(1.),max(e,lit*.6));k+=lit*vec3(.13,.1,.0)*(vm>1.5?1.6:.7);gl_Fra
     }
     init(); cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; }); cv.addEventListener('webglcontextrestored', () => { lost = false; init(); if (api.onback) api.onback(); });
     const tris = (b) => { gl.bindBuffer(gl.ARRAY_BUFFER, b.v); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.i); [[3, 0], [3, 12], [3, 24], [1, 36]].forEach(([n, o], i) => gl.vertexAttribPointer(A[i], n, gl.FLOAT, false, 40, o)); gl.drawElements(gl.TRIANGLES, b.n, gl.UNSIGNED_SHORT, 0); };
-    const face = (n, k) => { if (!raw[n]) raw[n] = head(k); if (!B[n]) B[n] = up(raw[n]); return n; };   // 使うときに作る
+    const face = (n, k, lite) => { if (lite) { n += '_l'; if (!raw[n]) raw[n] = head(k, true); if (!B[n]) B[n] = up(raw[n]); return n; } if (!raw[n]) raw[n] = head(k); if (!B[n]) B[n] = up(raw[n]); return n; };   // 使うときに作る
     const PIT = 0.13, cp = Math.cos(PIT), sp = Math.sin(PIT);
     const rot = (y, z) => { const a = Math.cos(y), b = Math.sin(y), c = Math.cos(z || 0), d = Math.sin(z || 0), m = [a, 0, b, sp * b, cp, -sp * a, -cp * b, sp, cp * a]; const r = [c * m[0] + d * m[3], c * m[1] + d * m[4], c * m[2] + d * m[5], -d * m[0] + c * m[3], -d * m[1] + c * m[4], -d * m[2] + c * m[5], m[6], m[7], m[8]]; return [r[0], r[3], r[6], r[1], r[4], r[7], r[2], r[5], r[8]]; };
     const api = {
       onback: null, get lost() { return lost; },
-      warm() { face('smile', 1); face('sing', 2); },
+      warm(lite) { if (lite) face('head', 0, true); face('smile', 1, lite); face('sing', 2, lite); },
       size(w, h, d) { W = w; H = h; dpr = d; const a = Math.round(w * d), b = Math.round(h * d); if (cv.width !== a || cv.height !== b) { cv.width = a; cv.height = b; } },
       clear(amb) { gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniform2f(U.V, W, H); gl.uniform3fv(U.amb, amb || [1, 1, 1]); },
       // m: { x, y=足もと, h=高さ, a=向き, roll, sx, sy, up=浮く高さ, z=奥ゆき(-0.9〜0.9。小さいほど手前), t=種類, skin, lit, smile=ほほえむ, mouth=歌う, extra:[[名前, 高さのずれ]], base=台の色 or null, body, line }
@@ -136,7 +136,7 @@ k*=mix(amb,vec3(1.),max(e,lit*.6));k+=lit*vec3(.13,.1,.0)*(vm>1.5?1.6:.7);gl_Fra
         const part = (k, oy, R2, Y, SX, SY, hull) => { const b = B[k]; if (!b) return; gl.uniformMatrix3fv(U.R, false, R2); gl.uniform3f(U.T, m.x, Y, m.z); gl.uniform3f(U.S, SX, SY, oy || 0); gl.cullFace(gl.FRONT); gl.uniform1f(U.o, lw); tris(hull ? B[hull] : b); gl.cullFace(gl.BACK); gl.uniform1f(U.o, 0); tris(b); };
         gl.uniform1f(U.cl, 1e5); if (m.base) { gl.uniform3fv(U.bc, hex(m.base)); part('base', 0, rot(0, 0), m.y, m.h, m.h); }
         gl.uniform1f(U.cl, m.body || m.sink ? m.y + m.h * 0.02 : 1e5); if (m.body) part('body', 0, R, y, sx, sy);
-        part(m.mouth ? face('sing', 2) : m.smile ? face('smile', 1) : 'head', 0, R, y, sx, sy, 'hull'); if (m.t) part(m.t, 0, R, y, sx, sy); for (const [k, oy] of m.extra || []) part(k, oy, R, y, sx, sy);
+        part(m.mouth ? face('sing', 2, m.lite) : m.smile ? face('smile', 1, m.lite) : m.lite ? face('head', 0, true) : 'head', 0, R, y, sx, sy, 'hull'); if (m.t) part(m.t, 0, R, y, sx, sy); for (const [k, oy] of m.extra || []) part(k, oy, R, y, sx, sy);
       }
     };
     return api;

@@ -23,9 +23,26 @@
   const wrap = (a) => { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; };
   // 並び方：うしろの列から順に、何体ずつ置くか
   const ROWS = [null, [1], [2], [1, 2], [2, 2], [2, 3], [3, 3], [3, 4], [2, 3, 3], [3, 3, 3], [3, 4, 3], [4, 3, 4], [4, 4, 4]];
-  function seats(n, big) { const f = n - 1, rows = big ? (f > 5 ? [1, f >> 1, f - (f >> 1)] : [1, f]) : ROWS[n], o = []; rows.forEach((c, r) => { for (let i = 0; i < c; i++) o.push({ r, c: i, of: c, rows: rows.length, x: (i + 0.5) / c, y: big && rows.length === 3 ? [0.29, 0.64, 0.86][r] : rows.length === 1 ? 0.6 : 0.34 + 0.46 * r / (rows.length - 1), big: !!big && r === 0 }); }); return o; }
+  function seats(n, big) { const f = n - 1, rows = big ? (f > 5 ? [1, f >> 1, f - (f >> 1)] : [1, f]) : ROWS[n], o = []; rows.forEach((c, r) => { for (let i = 0; i < c; i++) o.push({ r, c: i, of: c, rows: rows.length, x: (i + 0.5) / c, y: big && rows.length === 3 ? [0.29, 0.64, 0.86][r] : rows.length === 1 ? 0.6 : rows.length === 3 ? 0.27 + 0.285 * r : 0.34 + 0.46 * r / (rows.length - 1), big: !!big && r === 0 }); }); return o; }
 
-  function count(n) { if (n < 11) return [0, 1, 2, 2, 3, 3, 3, 3, 4, 4, 5][n]; const w = [-1, -1, 0, 0, 0, 1, 0, 1, 1, 1][(n - 1) % 10]; return Math.max(3, Math.min(10, Math.round(3.6 + (n - 10) * 0.032 + w))); }
+  // 何体出すか。41から先は6体より多く、45・55・65…は10体の「大集合」
+  const crowd = (n) => n > 40 && n % 10 === 5;
+  function count(n) {
+    if (crowd(n)) return 10; if (n > 20) { const w = [-1, 0, 0, 0, 0, -1, 0, 1, 1, 0][(n - 1) % 10]; return Math.max(4, Math.min(10, Math.round((n > 40 ? 6.5 + Math.min(2, (n - 41) * 0.025) : 5) + w))); }
+    if (n < 11) return [0, 1, 2, 2, 3, 3, 3, 3, 4, 4, 5][n]; const w = [-1, -1, 0, 0, 0, 1, 0, 1, 1, 1][(n - 1) % 10]; return Math.max(3, Math.round(3.6 + (n - 10) * 0.032 + w));
+  }
+  // 何種類まぜるか。先へ進むほど多く、いずれ全種類
+  const kinds = (n, num) => Math.min(num, n > 40 ? 5 + Math.floor((n - 41) / 12) + (crowd(n) ? 2 : 0) : n > 30 ? 5 : 4);
+  const BASE = ['yoko', 'tate', 'naname', 'kaku', 'omoi'];
+  // 21から先：1体ずつちがう種類を先にくばり、あまった席だけ、回り方がそれぞれちがう種類でうめる
+  function cast(n, num, names, fresh, seat, g, R) {
+    const rest = names.filter((k) => k !== fresh), o = fresh ? [fresh] : [], m = Math.min(names.length, kinds(n, num)), fill = ['naname', 'kaku', 'omoi', 'naname', 'tsure', 'kaku'].filter((k) => names.includes(k));
+    while (o.length < m && rest.length) o.push(rest.splice(Math.floor(R() * rest.length), 1)[0]);
+    while (o.length < num) { const k = fill[Math.floor(R() * fill.length)]; if (o.filter((q) => q === k).length < (k === 'naname' ? 3 : 2)) o.push(k); }
+    for (let i = num - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+    const swap = (i, j) => { [o[i], o[j]] = [o[j], o[i]]; }, h = o.indexOf('hazu'), far = seat.map((s, i) => i).filter((i) => Math.hypot(seat[i].x - g[0], seat[i].y - g[1]) >= 0.36); if (h >= 0 && !far.includes(h)) { if (far.length) swap(h, far[Math.floor(R() * far.length)]); else o[h] = 'naname'; }   // てれやは、答えの場所から遠い席へ
+    const b = o.findIndex((k) => BASE.includes(k)), t = o.indexOf('tsure'); if (t >= 0 && b > t) swap(t, b); return o;   // まねっこより先に、まねされるモアイを置く
+  }
   // n=ステージ番号。hard=「れんぞく」のときの番号（種類や速さを n と別にする）
   function make(n, seed) {
     for (let k = 0; k < 60; k++) { const s = build(n, (seed || n * 7 + 3) + k * 1009); if (s) return s; } return build(n, seed || n, true);
@@ -36,15 +53,15 @@
     if (Math.hypot(g[0] - p0[0], g[1] - p0[1]) < 0.32 && !force) return null;
     // この面に出す種類を2〜4つにしぼる（面ごとに味がちがうように）
     const pool = []; if (n <= 2) pool.push('yoko'); else { if (fresh) pool.push(fresh); const rest = names.filter((k) => k !== fresh), m = Math.min(names.length, 2 + Math.floor(R() * 2) + (n > 60 ? 1 : 0)); while (pool.length < m && rest.length) pool.push(rest.splice(Math.floor(R() * rest.length), 1)[0]); }
-    const lim = { kima: n > 120 ? 2 : 1, hazu: 2, tsure: 3, uzu: 2, wa: 2 }, used = {}, ms = [], speed = 0.6 + Math.min(0.42, n * 0.005);
+    const plan = n > 20 ? cast(n, num, names, fresh, seat, g, R) : null, lim = { kima: n > 120 ? 2 : 1, hazu: 2, tsure: 3, uzu: 2, wa: 2 }, used = {}, ms = [], speed = 0.6 + Math.min(n > 20 ? 0.26 : 0.42, n * 0.005) - (crowd(n) ? 0.06 : 0);
     const sway = R() * 6, off = Math.hypot(g[0] - MID[0], g[1] - MID[1]);
     seat.forEach((s, i) => {
-      let t = i < pool.length ? pool[i] : pool[Math.floor(R() * pool.length)]; if ((used[t] || 0) >= (lim[t] || 99) || (t === 'tsure' && !ms.some((q) => q.t !== 'tsure' && q.t !== 'kima' && q.t !== 'hazu'))) t = names.length > 2 ? ['yoko', 'tate', 'naname'][Math.floor(R() * 3)] : names[Math.floor(R() * names.length)];
+      let t = plan ? plan[i] : i < pool.length ? pool[i] : pool[Math.floor(R() * pool.length)]; if (!plan && ((used[t] || 0) >= (lim[t] || 99) || (t === 'tsure' && !ms.some((q) => q.t !== 'tsure' && q.t !== 'kima' && q.t !== 'hazu')))) t = names.length > 2 ? ['yoko', 'tate', 'naname'][Math.floor(R() * 3)] : names[Math.floor(R() * names.length)];
       if (t === 'naname' && n < 6) t = 'tate'; if (t === 'hazu' && Math.hypot(s.x - g[0], s.y - g[1]) < 0.36) t = 'yoko'; used[t] = (used[t] || 0) + 1;
       const m = { t, ...s, to: 0, k: speed * (0.7 + R() * 0.6) * (s.big ? 1.25 : 1) * (R() < 0.5 ? -1 : 1), a: 0, c: null, w: 0 };
       if (t === 'yoko') m.a = 0; else if (t === 'tate') m.a = 90; else m.a = Math.floor(R() * 12) * 30 + 15;
       if (t === 'uzu') { m.c = MID; m.k = (off > 0.4 && R() < 0.5 ? 3 : 2) * (R() < 0.5 ? -1 : 1); } if (t === 'wa') m.c = MID; if (t === 'kima') m.w = sway;
-      if (t === 'tsure') { const o = ms.map((q, j) => j).filter((j) => ['yoko', 'tate', 'naname', 'kaku', 'omoi'].includes(ms[j].t)); if (!o.length) { m.t = 'naname'; } else { m.on = o[Math.floor(R() * o.length)]; m.k *= 0.55; } }
+      if (t === 'tsure') { const o = ms.map((q, j) => j).filter((j) => BASE.includes(ms[j].t)); if (!o.length) { m.t = 'naname'; } else { m.on = o[Math.floor(R() * o.length)]; m.k *= 0.55; } }
       ms.push(m);
     });
     if (off < 0.3 && ms.some((m) => m.c) && !force) return null;   // まん中に近いと、少しの動きで大きく回って合わせにくい
@@ -87,6 +104,6 @@
   const stars = (S, sec, hint) => { const [a, b] = par(S); return hint ? 1 : sec <= a ? 3 : sec <= b ? 2 : 1; };
   // れんぞく：k 体目の面。だんだんむずかしく、もらえる時間はへっていくので、必ずいつか終わる
   const RUN = { first: 30, level: (k) => Math.min(260, 3 + Math.floor(k * 1.7 + k * k * 0.08)), bonus: (k) => Math.max(1.2, 11 * Math.pow(0.94, k)) };
-  root.Moai = { T, ARROW_AT, PLACES, make, seats, count, want, hit, solved, begin, step, par, stars, wrap, turn, RUN, NEAR, TAU, RAD };
+  root.Moai = { T, ARROW_AT, PLACES, make, seats, count, crowd, want, hit, solved, begin, step, par, stars, wrap, turn, RUN, NEAR, TAU, RAD };
   if (typeof module !== 'undefined') module.exports = root.Moai;
 })(typeof window === 'undefined' ? globalThis : window);
