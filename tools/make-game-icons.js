@@ -678,6 +678,16 @@ const ICONS = {
     O(100, 122, 27, 21, '#8a7655'); O(158, 122, 27, 21, '#8a7655'); O(100, 128, 24, 17, '#b7a37a'); O(158, 128, 24, 17, '#b7a37a');   // まゆの下のかげ
     P('M76 92Q129 84 182 92Q188 104 180 110Q129 104 78 110Q70 104 76 92Z', '#efe0b8', 6); P('M118 100L140 100L152 152Q152 170 129 170Q106 170 106 152Z', lg(96, 170, '#f3e6c4', '#d8c799'), 6); P('M116 108L142 108L140 98L118 98Z', '#efe0b8', 0);
     P('M100 189Q129 200 158 189Q156 204 129 206Q102 204 100 189Z', '#6d5a3e', 0); for (const [x, y, a] of [[92, 56, 9], [166, 70, 7], [84, 164, 7], [176, 176, 8], [150, 48, 5]]) O(x, y, a, a * 0.6, '#a8956a66');
+  },
+  'gungun-osakana': function (g, N) {
+    const lg = (a, b) => { const q = g.createLinearGradient(0, 0, 0, N); q.addColorStop(0, a); q.addColorStop(1, b); return q; }, O = (x, y, a, b, f, r) => { g.beginPath(); g.ellipse(x, y, a, b, r || 0, 0, Math.PI * 2); g.fillStyle = f; g.fill(); };
+    const P = (d, f, k, w) => { const p = new Path2D(d); g.lineJoin = g.lineCap = 'round'; if (w) { g.strokeStyle = k; g.lineWidth = w; g.stroke(p); } if (f) { g.fillStyle = f; g.fill(p); } return p; };
+    g.fillStyle = lg('#7fdcff', '#1c6cb5'); g.fillRect(0, 0, N, N); for (const x of [18, 96, 178]) P(`M${x} 0L${x + 36} 0L${x + 70} 220L${x - 18} 220Z`, 'rgba(255,255,255,.13)'); for (const [x, c] of [[26, '#e0608c'], [226, '#e88a4c'], [60, '#9a68cc']]) for (const a of [-20, 0, 20]) P(`M${x} 256Q${x} 236 ${x + a} ${a ? 220 : 208}`, null, c, 13);
+    const D = '#8f420c', F = '#ff7a2e', W = 9, tail = 'M62 132Q26 78 10 96Q0 132 10 170Q26 186 62 132Z', fin = 'M80 84Q104 36 146 58L150 80Z', body = 'M212 116C196 66 146 56 110 72C82 84 66 108 52 122L52 142C70 160 86 184 118 192C156 200 194 186 206 160L170 142Z';
+    for (const d of [tail, fin, body]) P(d, '#fff', '#fff', W + 13); for (const d of [tail, fin]) P(d, F, D, W); const b = P(body, '#ff9d2e', D, W); g.save(); g.clip(b); O(136, 192, 92, 40, '#fff0c9'); O(128, 78, 52, 9, 'rgba(255,255,255,.45)', -0.06); g.restore();
+    P('M212 116L170 142L206 160Q190 146 212 116Z', '#a5283a'); P('M104 138Q84 132 78 156Q98 172 112 156Z', F, D, 7); O(164, 100, 18, 19, D); O(164, 100, 14, 15, '#fff'); O(168, 101, 9, 10, '#1d1a26'); O(171, 97, 3.4, 3.4, '#fff');
+    g.save(); g.translate(224, 142); for (const [d, f] of [['M-14 0L-30 -13Q-25 0 -30 13Z', '#4f9a3a'], ['M22 0Q12 -16 -4 -14Q-14 -10 -18 0Q-14 10 -4 14Q12 16 22 0Z', '#a5e06a']]) P(d, f, '#2f5a1c', 7); O(9, -4, 4.6, 5, '#1d1a26'); O(10.5, -5.5, 1.6, 1.6, '#fff'); g.restore();
+    for (const [x, y, r] of [[222, 52, 11], [200, 30, 7], [238, 82, 6]]) { O(x, y, r, r, 'rgba(255,255,255,.35)'); g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.stroke(); }
   }
 };
 

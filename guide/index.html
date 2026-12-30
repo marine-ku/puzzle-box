@@ -59,6 +59,7 @@ a:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 .jungle{background:#2f8a4c}
 .kaban{background:#b8402a}
 .moai{background:#7a6a48}
+.osakana{background:#1f6fae}
 /* 1本ずつ見せる（プログラムが動かないときは、ぜんぶ並ぶ） */
 .js .game{display:none}
 .js.one .game.on{display:grid;min-height:calc(100dvh - 130px)}
@@ -99,6 +100,7 @@ html:not(.js) .step,html:not(.js) .back{display:none}
   <li><a href="#burabura-jungle"><img src="../burabura-jungle-icon.jpg" alt="" width="256" height="256"><span><b>ぶらぶらジャングル</b>つたから、つたへ飛び移る</span></a></li>
   <li><a href="#kaban-yusha"><img src="../kaban-yusha-icon.jpg" alt="" width="256" height="256"><span><b>かばんの勇者</b>道具をかばんに詰めて、旅をする</span></a></li>
   <li><a href="#kocchi-moai"><img src="../kocchi-moai-icon.jpg" alt="" width="256" height="256"><span><b>こっちむいてモアイ</b>回して、全員を正面に向ける</span></a></li>
+  <li><a href="#gungun-osakana"><img src="../gungun-osakana-icon.jpg" alt="" width="256" height="256"><span><b>ぐんぐんおさかな</b>小さい魚を食べて、大きくなる</span></a></li>
 </ul>
 </div>
 
@@ -407,6 +409,19 @@ html:not(.js) .step,html:not(.js) .back{display:none}
       <li>時間内に何回そろえられるかの「れんぞくチャレンジ」や、星をためてふえる着せかえも</li>
     </ul>
     <a class="play moai" href="../kocchi-moai/">あそぶ</a>
+  </div>
+</section>
+<section class="game" id="gungun-osakana" style="background:#17456b">
+  <img src="../gungun-osakana.jpg" loading="lazy" alt="ぐんぐんおさかなの画面。さんごの海で、オレンジ色の魚が小さい魚に向かって泳ぎ、赤いふちの大きな魚が横切っている" width="500" height="1082">
+  <div class="txt">
+    <h2>ぐんぐんおさかな</h2>
+    <p>自分より小さい魚を食べて、大きい魚をよけながら育ちます。90秒で、どこまで大きくなれるでしょうか。</p>
+    <ul>
+      <li>どの魚も、横にまっすぐ泳ぐだけ。赤いふちの魚にぶつかると、少し小さくなる</li>
+      <li>育つと海が広がり、よけていた魚を食べられるようになる。場所は、水たまりから星の海まで8つ</li>
+      <li>得意なことがちがう魚を12種から選べる。暗い海や流れる海など、海のようすも毎回かわる</li>
+    </ul>
+    <a class="play osakana" href="../gungun-osakana/">あそぶ</a>
   </div>
 </section>
 
