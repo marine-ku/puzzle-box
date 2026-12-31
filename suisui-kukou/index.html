@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- BUILD:HEAD-START -->
+<title>すいすい空港</title>
+<meta name="claude:search" content="飛行機から滑走路まで指で線を引いて、ぶつからないように着陸させるゲームです。旅客機・ヘリコプター・水上機など9種類の飛行機と、風・動く船・うずまき風などのしかけがあり、ステージはどこまでも続きます。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<!-- BUILD:HEAD-END -->
+<link rel="stylesheet" href="style.css">
+<meta name="game-updated" content="2026-12-31T16:44+09:00">
+</head>
+<body>
+<!-- BUILD:BODY-START -->
+<div id="app">
+  <header class="hud">
+    <div class="stat lv"><span id="nameL">ステージ</span><b id="name">1</b></div>
+    <div class="stat"><span>着陸</span><b id="cnt">0</b></div>
+    <div class="stat"><span>ハート</span><b id="heart">♥♥♥</b></div>
+    <button type="button" id="menuBtn">メニュー</button>
+  </header>
+  <main class="table" id="table">
+    <canvas id="back" aria-hidden="true"></canvas>
+    <canvas id="board" aria-label="空港の画面。飛行機から滑走路まで、指でなぞって線を引きます"></canvas>
+  </main>
+  <div class="bar"><button type="button" id="stopBtn">とまれ</button><button type="button" id="fastBtn">はやおくり</button></div>
+</div>
+<div class="sheet" id="sheet" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- BUILD:BODY-END -->
+<script src="../firebase-config.js"></script>
+<script src="../cloud.js"></script>
+<script src="../site-nav.js"></script>
+<script src="engine.js"></script>
+<script src="art.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

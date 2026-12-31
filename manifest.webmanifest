@@ -37,6 +37,7 @@
     { "name": "ぶらぶらジャングル", "url": "burabura-jungle/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
     { "name": "かばんの勇者", "url": "kaban-yusha/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
     { "name": "こっちむいてモアイ", "url": "kocchi-moai/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "ぐんぐんおさかな", "url": "gungun-osakana/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+    { "name": "ぐんぐんおさかな", "url": "gungun-osakana/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "すいすい空港", "url": "suisui-kukou/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]
 }

@@ -60,6 +60,7 @@ a:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 .kaban{background:#b8402a}
 .moai{background:#7a6a48}
 .osakana{background:#1f6fae}
+.kukou{background:#2f68b8}
 /* 1本ずつ見せる（プログラムが動かないときは、ぜんぶ並ぶ） */
 .js .game{display:none}
 .js.one .game.on{display:grid;min-height:calc(100dvh - 130px)}
@@ -101,6 +102,7 @@ html:not(.js) .step,html:not(.js) .back{display:none}
   <li><a href="#kaban-yusha"><img src="../kaban-yusha-icon.jpg" alt="" width="256" height="256"><span><b>かばんの勇者</b>道具をかばんに詰めて、旅をする</span></a></li>
   <li><a href="#kocchi-moai"><img src="../kocchi-moai-icon.jpg" alt="" width="256" height="256"><span><b>こっちむいてモアイ</b>回して、全員を正面に向ける</span></a></li>
   <li><a href="#gungun-osakana"><img src="../gungun-osakana-icon.jpg" alt="" width="256" height="256"><span><b>ぐんぐんおさかな</b>小さい魚を食べて、大きくなる</span></a></li>
+  <li><a href="#suisui-kukou"><img src="../suisui-kukou-icon.jpg" alt="" width="256" height="256"><span><b>すいすい空港</b>線を引いて、飛行機をおろす</span></a></li>
 </ul>
 </div>
 
@@ -422,6 +424,19 @@ html:not(.js) .step,html:not(.js) .back{display:none}
       <li>得意なことがちがう魚を12種から選べる。暗い海や流れる海など、海のようすも毎回かわる</li>
     </ul>
     <a class="play osakana" href="../gungun-osakana/">あそぶ</a>
+  </div>
+</section>
+<section class="game" id="suisui-kukou" style="background:#234a73">
+  <img src="../suisui-kukou.jpg" loading="lazy" alt="すいすい空港の画面。上から見た空港に、飛行機から同じ色の滑走路の入り口まで線が引かれている" width="500" height="1082">
+  <div class="txt">
+    <h2>すいすい空港</h2>
+    <p>飛行機から滑走路まで、指で線を引いて着陸させます。飛行機どうしがぶつからないように、順番を考えましょう。</p>
+    <ul>
+      <li>同じ色の滑走路の、矢印がある入り口まで線をつなぐ。線は何度でも引き直せる</li>
+      <li>速いジェット機や2機で飛ぶ「なかよし2機」など、飛行機は9種。わたり鳥、動く船、ひつじの散歩などのしかけも10種</li>
+      <li>ステージは、島から宇宙まで場所を変えながら、終わりなく続く。何機おろせるかの「どこまでも」もある</li>
+    </ul>
+    <a class="play kukou" href="../suisui-kukou/">あそぶ</a>
   </div>
 </section>
 

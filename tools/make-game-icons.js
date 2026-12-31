@@ -688,6 +688,14 @@ const ICONS = {
     P('M212 116L170 142L206 160Q190 146 212 116Z', '#a5283a'); P('M104 138Q84 132 78 156Q98 172 112 156Z', F, D, 7); O(164, 100, 18, 19, D); O(164, 100, 14, 15, '#fff'); O(168, 101, 9, 10, '#1d1a26'); O(171, 97, 3.4, 3.4, '#fff');
     g.save(); g.translate(224, 142); for (const [d, f] of [['M-14 0L-30 -13Q-25 0 -30 13Z', '#4f9a3a'], ['M22 0Q12 -16 -4 -14Q-14 -10 -18 0Q-14 10 -4 14Q12 16 22 0Z', '#a5e06a']]) P(d, f, '#2f5a1c', 7); O(9, -4, 4.6, 5, '#1d1a26'); O(10.5, -5.5, 1.6, 1.6, '#fff'); g.restore();
     for (const [x, y, r] of [[222, 52, 11], [200, 30, 7], [238, 82, 6]]) { O(x, y, r, r, 'rgba(255,255,255,.35)'); g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.stroke(); }
+  },
+  'suisui-kukou': function (g, N) {
+    const P = (d, f, k, w) => { const p = new Path2D(d); g.lineJoin = g.lineCap = 'round'; if (f) { g.fillStyle = f; g.fill(p); } if (w) { g.strokeStyle = k; g.lineWidth = w; g.stroke(p); } }, R = (x, y, w, h, r, f) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = f; g.fill(); }, K = '#26384a';
+    const q = g.createLinearGradient(0, 0, 0, N); q.addColorStop(0, '#5fd0e6'); q.addColorStop(1, '#2f9fcb'); g.fillStyle = q; g.fillRect(0, 0, N, N); for (const [x, y] of [[20, 34], [58, 84], [196, 226], [214, 172]]) P(`M${x} ${y}q8 -7 16 0t16 0`, null, '#ffffff66', 4);
+    g.save(); g.translate(62, 196); g.rotate(-0.62); R(-92, -58, 184, 116, 58, '#ffffff40'); R(-84, -50, 168, 100, 50, '#ffe9b0'); R(-73, -39, 146, 78, 39, '#8fd36c'); R(-66, -25, 132, 50, 9, '#ef4b43'); R(-61, -20, 122, 40, 6, '#5b6674'); for (let i = 0; i < 4; i++) R(38, -15 + i * 8, 15, 5, 1, '#fff'); for (const x of [-50, -24, 2]) R(x, -3, 16, 6, 1, '#fff'); g.restore();   // 島の滑走路
+    P('M112 160Q142 138 152 116', null, '#fff', 17); P('M112 160Q142 138 152 116', null, '#ef4b43', 9);   // 指で引いた線
+    const jet = (c) => { for (const s of [1, -1]) { g.save(); g.scale(1, s); P('M4 -2 L-4 -16.5 Q-5 -18 -7.5 -17.6 L-9 -17.2 L-4.6 -2 Z', c || '#ef4b43', c || K, 1.6); if (!c) { P('M-7.4 -15.6 L-5.8 -16 L-0.8 -4 L-3.2 -4 Z', '#ffffff66'); } R(-3.4, -10, 6.6, 3.6, 1.8, c || K); if (!c) R(-2.6, -9.3, 5, 2.2, 1.1, '#dfe7ee'); P('M-10.5 -1 L-15.5 -7.6 L-17.4 -7.4 L-15.4 -1 Z', c || '#ef4b43', c || K, 1.6); g.restore(); } P('M16.5 0 Q15.4 -4.4 9.5 -4.7 L-10 -4 Q-15.4 -2.2 -17.4 0 Q-15.4 2.2 -10 4 L9.5 4.7 Q15.4 4.4 16.5 0 Z', c || '#fff', c || K, 1.7); if (!c) { P('M-17 0 L-7 -1.1 L-7 1.1 Z', '#b92a27'); P('M12.4 -3 Q14.8 0 12.4 3 L10.2 2.7 Q11.4 0 10.2 -2.7 Z', '#4b9bd6'); for (let x = -6; x < 8; x += 3.4) { R(x, -3.2, 1.7, 1.3, 0.4, '#8fb6d4'); R(x, 1.9, 1.7, 1.3, 0.4, '#8fb6d4'); } } };
+    for (const [x, y, c] of [[180, 106, '#0b223840'], [167, 88, null]]) { g.save(); g.translate(x, y); g.rotate(2.2); g.scale(4.35, 4.35); jet(c); g.restore(); }
   }
 };
 
