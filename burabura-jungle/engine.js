@@ -2,8 +2,8 @@
 (function (root) {
   'use strict';
   const G = 1300, REACH = 42, PICK = 36, RAD = Math.PI / 180, HEARTS = 3, TAU = Math.PI * 2;
-  const AUTO = 40 * RAD, TOP = 66 * RAD, PUSH = 620, UP = 165, DOWN = 230, SPRING = 930, SOON = 0.14, OWN = 0.45;
-  const LANE = [120, 440, 760], WATER = 1190, STORMBACK = 520, KB = 5, SPIN = 2.9, BREAK = 3, LIT = 3.2, DARKT = 1.5;   // KB=竹のかたさ, SPIN=歯車の速さ, BREAK=切れるまでの秒数, LIT/DARKT=光るつた
+  const AUTO = 40 * RAD, TOP = 66 * RAD, PUSH = 620, UP = 165, DOWN = 230, SPRING = 930, BLOOM = 74, SOON = 0.14, OWN = 0.45;
+  const LANE = [120, 440, 760], WATER = 1190, STORMBACK = 520, KB = 5, SPIN = 2.9, BREAK = 3, LIT = 3.2, DARKT = 1.5;   // BLOOM=ゴールの花にさわれる広さ（花の絵と同じくらい）, KB=竹のかたさ, SPIN=歯車の速さ, BREAK=切れるまでの秒数, LIT/DARKT=光るつた
   const ITEMS = {
     hane: ['はね', '空中で、もう一度とべます'],
     tane: ['つたのたね', 'その場に、つたを生やしてつかまります'],
@@ -97,7 +97,8 @@
       if (a.hurt) break; let shut = 0; for (let d = 0; d < st.doors.length; d++) if (!st.doors[d].open && Math.abs(st.doors[d].x - x) < 24) { if (ph === undefined) shut = 1; else a.door = d + 1; } if (shut) break;
       if (vy > 0) for (const q of st.springs) if (Math.abs(q.x - x) < 40 && y + 56 > q.y - 6 && y + 56 - vy * dt <= q.y + 10 && spr < 2) { vy = -SPRING; spr++; a.spr = 1; }
       a.pts.push([Math.round(x), Math.round(y)]);
-      if (Math.abs(st.goal.x - x) < 44 && Math.abs(st.goal.y - y - 20) < 50) { a.hits.push([-1, k, 0]); break; }
+      if (ph === undefined ? hyp(st.goal.x - x, st.goal.y - y - 15) < BLOOM - 8 : Math.abs(st.goal.x - x) < 44 && Math.abs(st.goal.y - y - 20) < 50) {   // 下調べ（ph あり）は、少しきびしめに見る
+        a.hits.push([-1, k, 0]); break; }
       if (k * dt < SOON) continue; for (const v of mv) { const q = anchor(v, t); v.x = q[0]; v.y = q[1]; }
       let b = -1, bd = R0, br = 0; for (let n = 0; n < st.vines.length; n++) { const u = st.vines[n], far = u.l + 60; if (n === i && k * dt < OWN || u.br > 0 || Math.abs(u.x - x) > far || Math.abs(u.y - y) > far || ph === undefined && u.k === 'hikari' && !lit(u, t)) continue; const q = near(u, x, y); if (q[0] < bd) { bd = q[0]; b = n; br = q[1]; } }
       if (b >= 0) { a.hits.push([b, k, br]); break; }
@@ -251,10 +252,26 @@
     if (sp.kind === 'chase') { st.storm = sp.w ? -480 : -330; st.stormV = sp.w || sp.oku ? 36 : 46; } if (sp.lava) { st.lava = st.H + 160; st.lavaV = 30; } st.sp = Object.assign({}, sp); return st;
   }
   function spawn(v, i) { v.th = 0; v.w = 0.9; const r = Math.min(v.l * 0.72, 190); return { on: i || 0, r, x: v.x, y: v.y + r, vx: 0, vy: 0, idle: true, face: 1, inv: 0, air: 0, hang: 0, last: -1, spin: 0, glide: 0, cl: 0, ox: 0, oy: 0, dead: 0, dbl: 1 }; }
+  // ゴールの花の場所を決める：最後のつたから、なぞって大きくゆらさなくても（ふつうのゆれで）とどく所へ、花を寄せる。
+  // ステージの形を決めたあとに花だけを動かすので、つた・実・じゃまの場所は変わらない。のぼるステージは、上へ渡っていく遊びなので、そのまま
+  function goalRate(st) {   // ふつうのゆれで、とどく割合（つたの上・中・下のうち、とどきにくい所を重く見る。いちばんよいつたの分）
+    let top = 0; const o = st.goal; st.vines.forEach((v, i) => {
+      if (v.m || v.go || ['haguruma', 'tsuna', 'take', 'kire', 'hikari'].includes(v.k) || Math.abs(v.x - o.x) > 330 || Math.abs(v.y + v.l - o.y) > 330) return;
+      const R = [0.5, 0.65, 0.8, 0.95].map((f) => { const r = v.l * f; let n = 0, c = 0; for (const d of [1, -1]) for (let k = 0; k < 9; k++) { const th = AUTO * Math.sin((k / 9 * 1.8 - 0.9) * Math.PI / 2), q = pos(v, r, th * d), L = launch(st, v, r, th * d, swingV(r, AUTO, th) * d), a = flight(st, i, q[0], q[1], L.vx, L.vy, 0); n++; if (hyp(q[0] - o.x, q[1] + 30 - o.y) < 62 || hyp(q[0] - o.x, q[1] - o.y) < 62) return -1; if (a.hits.length && a.hits[0][0] === -1) c++; } return c / n; });
+      if (Math.min(...R) < 0) return; top = Math.max(top, Math.min(...R) + R.reduce((p, q) => p + q, 0) / 8);
+    }); return top;
+  }
+  function easyGoal(st) {
+    if (st.kind === 'climb') return; const g = st.goal, v = st.vines.reduce((p, q) => (q.x > p.x ? q : p)); let b = null, bs = -1;
+    for (const dx of [205, 190, 220, 235]) for (const y of [690, 650, 730]) {
+      const x = v.x + dx; if (st.thorns.some((q) => hyp(q.x - x, q.y - y) < 100) || st.foes.some((q) => hyp(q.x - x, q.y - y) < 150) || [...st.fruits, ...st.items, ...st.cages].some((q) => hyp(q.x - x, q.y - y) < 84)) continue;
+      st.goal = { x, y }; const s = goalRate(st); if (s > bs + 0.02) { bs = s; b = st.goal; }
+    } st.goal = b || g;
+  }
   const cache = {}, SEEDS = { 6: 1, 10: 2, 11: 5, 18: 3, 22: 4, 23: 7, 30: 394, 42: 85, 47: 4, 54: 350, 66: 1, 69: 3, 70: 3, 71: 8, 79: 4, 89: 1, 90: 381, 102: 350, 114: 58 };   // SEEDS：下調べ（tools/simulate.js seeds）で見つけた、そのまま使える番号（なければ、その場でさがす）
   function newGame(n, run) {
     const sp = specOf(n, run); if (sp.kind === 'boss') { const st = root.JungleBoss.stage(n, sp, base); st.sp = sp; return st; }
-    const key = n + '_' + (run || ''); if (!cache[key]) { let st = null; const s0 = run ? 0 : SEEDS[n] || 0; for (let k = 0; k < 400 && !st; k++) st = build(n, s0 + k, run); const ks = Object.keys(cache); if (ks.length > 6) delete cache[ks[0]]; cache[key] = JSON.stringify(st); }
+    const key = n + '_' + (run || ''); if (!cache[key]) { let st = null; const s0 = run ? 0 : SEEDS[n] || 0; for (let k = 0; k < 400 && !st; k++) st = build(n, s0 + k, run); easyGoal(st); const ks = Object.keys(cache); if (ks.length > 6) delete cache[ks[0]]; cache[key] = JSON.stringify(st); }
     const st = JSON.parse(cache[key]); if (run) { st.run = run; st.goal.run = 1; } return st;
   }
 
@@ -338,7 +355,7 @@
     if (st.storm !== null) { st.storm += st.stormV * dt * (p.idle ? 0.25 : 1); st.storm = Math.max(st.storm, (p.on >= 0 ? st.vines[p.on].x : p.x - 100) - 780); if (p.x < st.storm) { st.storm = p.x - STORMBACK; hurt(st, ev, 'arashi'); } }
     if (st.lava !== null) { st.lava -= st.lavaV * dt * (p.idle ? 0.2 : 1); st.lava = Math.min(st.lava, p.y + 760); if (p.y + 50 > st.lava) { st.lava = p.y + 380; hurt(st, ev, 'yougan'); if (p.on < 0 && st.status === 'play') p.vy = -760; } }
     if (st.boss) root.JungleBoss.step(st, dt, ev, hurt);
-    else if (hitd({ x: st.goal.x, y: st.goal.y }) < 52) { const left = st.cages.filter((q) => !q.got).length; if (left) { if (!st.needT || T - st.needT > 3) { st.needT = T; ev.push({ t: 'need', n: left }); } } else { st.status = 'win'; ev.push({ t: 'win' }); } }
+    else if (hitd({ x: st.goal.x, y: st.goal.y }) < BLOOM) { const left = st.cages.filter((q) => !q.got).length; if (left) { if (!st.needT || T - st.needT > 3) { st.needT = T; ev.push({ t: 'need', n: left }); } } else { st.status = 'win'; ev.push({ t: 'win' }); } }
   }
   const stars = (st) => (st.status !== 'win' ? 0 : 1 + (st.boss ? st.hits < 2 : st.fruits.every((q) => q.got)) + (st.hits === 0));
 
@@ -351,6 +368,6 @@
     const v = st.vines[d.r]; if (v && v.k === 'rest') { st.rest = d.r; st.p = spawn(v, d.r); } if (st.storm !== null) st.storm = st.p.x - STORMBACK; if (st.lava !== null) st.lava = st.p.y + 420; if (st.boss && d.b > 0) st.boss.hp = d.b; return st;
   }
 
-  const api = { G, REACH, HEARTS, ITEMS, POWERS, setup, offers, WORLDS, PER, MAIN, WATER, LANE, FLOOR: 930, RAD, BREAK, FPER, SEEDS, specOf, pos, near, anchor, lit, windAt, foeAt, foeHit, launch, preview, solve, graph, build, newGame, step, stars, amp, ampOf, pack, unpack, valid, rng, hyp, clamp };
+  const api = { G, REACH, HEARTS, ITEMS, POWERS, setup, offers, WORLDS, PER, MAIN, WATER, LANE, FLOOR: 930, RAD, BREAK, FPER, SEEDS, specOf, pos, near, anchor, lit, windAt, foeAt, foeHit, launch, preview, solve, graph, build, goalRate, newGame, step, stars, amp, ampOf, pack, unpack, valid, rng, hyp, clamp };
   if (typeof module !== 'undefined' && module.exports) { root = globalThis; module.exports = { Engine: api }; } else root.Engine = api;
 })(typeof window !== 'undefined' ? window : globalThis);
