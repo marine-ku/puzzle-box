@@ -61,6 +61,7 @@ a:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 .moai{background:#7a6a48}
 .osakana{background:#1f6fae}
 .kukou{background:#2f68b8}
+.toride{background:#2f7d2b}
 /* 1本ずつ見せる（プログラムが動かないときは、ぜんぶ並ぶ） */
 .js .game{display:none}
 .js.one .game.on{display:grid;min-height:calc(100dvh - 130px)}
@@ -103,6 +104,7 @@ html:not(.js) .step,html:not(.js) .back{display:none}
   <li><a href="#kocchi-moai"><img src="../kocchi-moai-icon.jpg" alt="" width="256" height="256"><span><b>こっちむいてモアイ</b>回して、全員を正面に向ける</span></a></li>
   <li><a href="#gungun-osakana"><img src="../gungun-osakana-icon.jpg" alt="" width="256" height="256"><span><b>ぐんぐんおさかな</b>小さい魚を食べて、大きくなる</span></a></li>
   <li><a href="#suisui-kukou"><img src="../suisui-kukou-icon.jpg" alt="" width="256" height="256"><span><b>すいすい空港</b>線を引いて、飛行機をおろす</span></a></li>
+  <li><a href="#morimori-toride"><img src="../morimori-toride-icon.jpg" alt="" width="256" height="256"><span><b>もりもり砦</b>砦を合体させて、木を守る</span></a></li>
 </ul>
 </div>
 
@@ -437,6 +439,19 @@ html:not(.js) .step,html:not(.js) .back{display:none}
       <li>ステージは、島から宇宙まで場所を変えながら、終わりなく続く。何機おろせるかの「どこまでも」もある</li>
     </ul>
     <a class="play kukou" href="../suisui-kukou/">あそぶ</a>
+  </div>
+</section>
+<section class="game" id="morimori-toride" style="background:#2f5a2c">
+  <img src="../morimori-toride.jpg" loading="lazy" alt="もりもり砦の画面。まがった道を歩いてくる敵を、道のわきの砦がむかえうっている。道の先には、りんごの木がある" width="500" height="1082">
+  <div class="txt">
+    <h2>もりもり砦</h2>
+    <p>道のわきに砦を置いて、敵の波から大きな木を守ります。砦は、指で重ねると合体します。</p>
+    <ul>
+      <li>弓・火・氷・岩・雷・毒の砦を重ねると、15種類の新しい砦に変わる。何ができるかは、重ねる前に見える</li>
+      <li>空を飛ぶ敵、こうらのかたい敵、土にもぐる敵など12種と、ボス8体。相手に合わせて、砦を置きかえて守る</li>
+      <li>ステージは、場所を変えながら終わりなく続く。何回めの波まで守れるかの「どこまでも」もある</li>
+    </ul>
+    <a class="play toride" href="../morimori-toride/">あそぶ</a>
   </div>
 </section>
 

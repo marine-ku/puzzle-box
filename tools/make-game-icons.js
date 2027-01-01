@@ -40,7 +40,7 @@ function sekaiData() {
 }
 // てんてこケーキ屋さん：ゲームの絵（art.js）をそのまま使う
 const cakeData = () => require('fs').readFileSync(require('path').join(__dirname, '..', 'tenteko-cake', 'art.js'), 'utf8');
-const DATA = { 'tsumitsumi-todofuken': tsumitsumiData, 'tsumitsumi-sekai': sekaiData, 'tenteko-cake': cakeData };
+const DATA = { 'morimori-toride': () => fs.readFileSync(path.join(root, 'morimori-toride', 'art.js'), 'utf8'), 'tsumitsumi-todofuken': tsumitsumiData, 'tsumitsumi-sekai': sekaiData, 'tenteko-cake': cakeData };
 
 // ---------- ブラウザの中で描く（N×N の座標で描く） ----------
 const ICONS = {
@@ -696,6 +696,12 @@ const ICONS = {
     P('M112 160Q142 138 152 116', null, '#fff', 17); P('M112 160Q142 138 152 116', null, '#ef4b43', 9);   // 指で引いた線
     const jet = (c) => { for (const s of [1, -1]) { g.save(); g.scale(1, s); P('M4 -2 L-4 -16.5 Q-5 -18 -7.5 -17.6 L-9 -17.2 L-4.6 -2 Z', c || '#ef4b43', c || K, 1.6); if (!c) { P('M-7.4 -15.6 L-5.8 -16 L-0.8 -4 L-3.2 -4 Z', '#ffffff66'); } R(-3.4, -10, 6.6, 3.6, 1.8, c || K); if (!c) R(-2.6, -9.3, 5, 2.2, 1.1, '#dfe7ee'); P('M-10.5 -1 L-15.5 -7.6 L-17.4 -7.4 L-15.4 -1 Z', c || '#ef4b43', c || K, 1.6); g.restore(); } P('M16.5 0 Q15.4 -4.4 9.5 -4.7 L-10 -4 Q-15.4 -2.2 -17.4 0 Q-15.4 2.2 -10 4 L9.5 4.7 Q15.4 4.4 16.5 0 Z', c || '#fff', c || K, 1.7); if (!c) { P('M-17 0 L-7 -1.1 L-7 1.1 Z', '#b92a27'); P('M12.4 -3 Q14.8 0 12.4 3 L10.2 2.7 Q11.4 0 10.2 -2.7 Z', '#4b9bd6'); for (let x = -6; x < 8; x += 3.4) { R(x, -3.2, 1.7, 1.3, 0.4, '#8fb6d4'); R(x, 1.9, 1.7, 1.3, 0.4, '#8fb6d4'); } } };
     for (const [x, y, c] of [[180, 106, '#0b223840'], [167, 88, null]]) { g.save(); g.translate(x, y); g.rotate(2.2); g.scale(4.35, 4.35); jet(c); g.restore(); }
+  },
+  'morimori-toride': function (g, N, src) {   // 絵は、ゲームの art.js をそのまま使う
+    const w = {}; new Function('window', src)(w); const A = w.FortArt, T = { hi: { el: 'hi' }, ko: { el: 'ko' } }, at = (x, y, z, f) => { g.save(); g.translate(x, y); g.scale(z, z); f(); g.restore(); };
+    const q = g.createLinearGradient(0, 0, 0, N); q.addColorStop(0, '#b9e488'); q.addColorStop(1, '#8cc95c'); g.fillStyle = q; g.fillRect(0, 0, N, N);
+    for (const [k, c] of [[86, '#b79a63'], [74, '#e9d2a2']]) { g.beginPath(); g.moveTo(290, 212); g.lineTo(150, 212); g.quadraticCurveTo(108, 212, 108, 170); g.lineTo(108, -20); g.strokeStyle = c; g.lineWidth = k; g.lineJoin = 'round'; g.stroke(); }
+    at(196, 112, 3.5, () => A.tower(g, ['ko'], 1, T)); at(74, 186, 4.9, () => A.tower(g, ['hi'], 1, T)); at(194, 212, 3.5, () => A.monster(g, 'puni'));
   }
 };
 
