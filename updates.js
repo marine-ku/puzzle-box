@@ -104,6 +104,10 @@ window.SITE_UPDATES = {
   "morimori-toride": {
    "at": "2027-01-01T23:58+09:00",
    "note": "新しいゲームを追加しました"
+  },
+  "yurayura-crane": {
+   "at": "2027-01-02T01:22+09:00",
+   "note": "新しいゲームを追加しました"
   }
  }
 };

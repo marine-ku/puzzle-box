@@ -12,7 +12,7 @@
 
 ブラウザ保存（localStorage）のキーは、どのゲームも `<フォルダ名>-v1`。アカウントの保存名（`SiteCloud.open`）は次のとおり（フォルダ名＝保存名）。**新しいゲームは、かぶらない名前にして、ここに足す。**
 
-`amedama-pop`＝`amedama`、`kasane-tile`＝`kasane`、`tsumitsumi-todofuken`＝`tsumitsumi`、`tsumitsumi-sekai`＝`tsumitsumi-sekai`、`purun-block`＝`purun`、`irowake-juice`＝`irowake`、`kuttsuki-hoshi`＝`kuttsuki`、`nyoro-nyoro`＝`nyoro`、`warawara-piyo`＝`warawara`、`omukae-parking`＝`omukae`、`awaawa-suizokukan`＝`awaawa`、`hippari-golf`＝`golf`、`ito-tsunagi`＝`ito`、`pakupaku-hole`＝`hole`、`tenteko-cake`＝`cake`、`kurukuru-tower`＝`tower`、`nurinuri-jintori`＝`jintori`、`ringo-kororin`＝`ringo`、`pyonpyon-hopping`＝`hopping`、`burabura-jungle`＝`jungle`、`kaban-yusha`＝`kaban`、`kocchi-moai`＝`moai`、`gungun-osakana`＝`gungun`、`suisui-kukou`＝`kukou`、`morimori-toride`＝`toride`
+`amedama-pop`＝`amedama`、`kasane-tile`＝`kasane`、`tsumitsumi-todofuken`＝`tsumitsumi`、`tsumitsumi-sekai`＝`tsumitsumi-sekai`、`purun-block`＝`purun`、`irowake-juice`＝`irowake`、`kuttsuki-hoshi`＝`kuttsuki`、`nyoro-nyoro`＝`nyoro`、`warawara-piyo`＝`warawara`、`omukae-parking`＝`omukae`、`awaawa-suizokukan`＝`awaawa`、`hippari-golf`＝`golf`、`ito-tsunagi`＝`ito`、`pakupaku-hole`＝`hole`、`tenteko-cake`＝`cake`、`kurukuru-tower`＝`tower`、`nurinuri-jintori`＝`jintori`、`ringo-kororin`＝`ringo`、`pyonpyon-hopping`＝`hopping`、`burabura-jungle`＝`jungle`、`kaban-yusha`＝`kaban`、`kocchi-moai`＝`moai`、`gungun-osakana`＝`gungun`、`suisui-kukou`＝`kukou`、`morimori-toride`＝`toride`、`yurayura-crane`＝`crane`
 
 ## 新しいゲームを載せる手順
 

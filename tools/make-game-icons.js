@@ -40,7 +40,7 @@ function sekaiData() {
 }
 // てんてこケーキ屋さん：ゲームの絵（art.js）をそのまま使う
 const cakeData = () => require('fs').readFileSync(require('path').join(__dirname, '..', 'tenteko-cake', 'art.js'), 'utf8');
-const DATA = { 'morimori-toride': () => fs.readFileSync(path.join(root, 'morimori-toride', 'art.js'), 'utf8'), 'tsumitsumi-todofuken': tsumitsumiData, 'tsumitsumi-sekai': sekaiData, 'tenteko-cake': cakeData };
+const DATA = { 'yurayura-crane': () => ['phys', 'engine', 'art'].map((f) => fs.readFileSync(path.join(root, 'yurayura-crane', f + '.js'), 'utf8')).join('\n'), 'morimori-toride': () => fs.readFileSync(path.join(root, 'morimori-toride', 'art.js'), 'utf8'), 'tsumitsumi-todofuken': tsumitsumiData, 'tsumitsumi-sekai': sekaiData, 'tenteko-cake': cakeData };
 
 // ---------- ブラウザの中で描く（N×N の座標で描く） ----------
 const ICONS = {
@@ -702,6 +702,13 @@ const ICONS = {
     const q = g.createLinearGradient(0, 0, 0, N); q.addColorStop(0, '#b9e488'); q.addColorStop(1, '#8cc95c'); g.fillStyle = q; g.fillRect(0, 0, N, N);
     for (const [k, c] of [[86, '#b79a63'], [74, '#e9d2a2']]) { g.beginPath(); g.moveTo(290, 212); g.lineTo(150, 212); g.quadraticCurveTo(108, 212, 108, 170); g.lineTo(108, -20); g.strokeStyle = c; g.lineWidth = k; g.lineJoin = 'round'; g.stroke(); }
     at(196, 112, 3.5, () => A.tower(g, ['ko'], 1, T)); at(74, 186, 4.9, () => A.tower(g, ['hi'], 1, T)); at(194, 212, 3.5, () => A.monster(g, 'puni'));
+  },
+  'yurayura-crane': function (g, N, src) {   // 絵は、ゲームの art.js をそのまま使う
+    new Function(src)(); const A = globalThis.CraneArt, E = globalThis.Crane, at = (x, y, z, r, k) => { g.save(); g.translate(x, y); g.rotate(r); g.scale(z, z); A.prize(g, k, E.K); g.restore(); };
+    const q = g.createLinearGradient(0, 0, 0, N); q.addColorStop(0, '#ff9cc0'); q.addColorStop(1, '#ffdbe7'); g.fillStyle = q; g.fillRect(0, 0, N, N);
+    g.beginPath(); g.moveTo(128, -10); g.lineTo(128, 30); g.strokeStyle = A.INK; g.lineWidth = 15; g.stroke(); g.strokeStyle = '#dfe5ee'; g.lineWidth = 7; g.stroke();
+    at(34, 232, 2.3, -0.3, 'kaeru'); at(226, 234, 2.3, 0.25, 'buta');
+    g.save(); g.translate(128, 46); g.scale(2.05, 2.05); A.crane(g, 'futsu', E.CR, 0.06); g.restore(); at(128, 134, 2.1, 0.06, 'kuma');
   }
 };
 
