@@ -42,7 +42,7 @@
   const prizeC = (b) => { const z = sizeOf(b), w = (b.k === 'obako' ? 160 : 108) * z; return stamp(b.k + b.z, w, w, (g) => { g.scale(z, z); A.prize(g, b.k, K, E.big(b)); }); };
   let demoG = null; const demo = () => demoG || (demoG = E.newGame({ n: 1, H: tall() }));
   function drawBack() {
-    const q = G || demo(), t = A.TH[E.PLACES[q.S.place].id]; $('table').style.background = t.d; for (const [c, f] of [[bk, 1], [fr, 0]]) { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(dpr * U, 0, 0, dpr * U, ox * dpr, oy * dpr); g.beginPath(); g.rect(0, -q.H, V, q.H + FLOOR); g.clip(); if (f) A.cabinet(g, q, E); else A.frame(g, q, E); }
+    const q = G || demo(), t = A.TH[E.PLACES[q.S.place].id]; $('table').style.background = t.d; for (const [c, f] of [[bk, 1], [fr, 0]]) { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(dpr * U, 0, 0, dpr * U, ox * dpr, oy * dpr); g.save(); g.beginPath(); g.rect(0, -q.H, V, q.H + FLOOR); g.clip(); if (f) A.cabinet(g, q, E); else A.frame(g, q, E); g.restore(); }
   }
   function text(t, x, y, z, f, o, ow) { cx.font = `800 ${z}px ${FONT}`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; if (o) { cx.lineJoin = 'round'; cx.strokeStyle = o; cx.lineWidth = ow || 4; cx.strokeText(t, x, y); } cx.fillStyle = f || '#fff'; cx.fillText(t, x, y); }
 

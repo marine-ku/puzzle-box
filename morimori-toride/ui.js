@@ -41,7 +41,7 @@
   const foeC = (f) => stamp(f.k + Math.round(f.r), f.r * 4.6, f.r * 4.6, (g) => { g.scale(f.r / 11, f.r / 11); A.monster(g, f.k); });
   const treeC = (n) => stamp('tree' + n + save.fruit, 90, 90, (g) => { g.translate(0, 20); A.tree(g, E.PLACES[G.S.place].id, n, save.fruit); });
   let demoG = null; const demo = () => demoG || (demoG = E.newGame({ n: 9, rows: 15 }));
-  function drawBack() { const g = bk.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, bk.width, bk.height); const q = G || demo(), id = E.PLACES[q.S.place].id; $('table').style.background = A.LAND[id].b; g.setTransform(dpr * U, 0, 0, dpr * U, ox * dpr, oy * dpr); g.beginPath(); g.rect(0, 0, E.VW, q.vh); g.clip(); A.back(g, q, id, E); }
+  function drawBack() { const g = bk.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, bk.width, bk.height); const q = G || demo(), id = E.PLACES[q.S.place].id; $('table').style.background = A.LAND[id].b; g.setTransform(dpr * U, 0, 0, dpr * U, ox * dpr, oy * dpr); const x = ox / U, y = oy / U, a = [g, id, E, -x, -y, E.VW + x, q.vh + y]; A.ground(...a); A.back(g, q, id, E); if (x > 1) A.wild(...a); }
   function text(t, x, y, z, f, o, ow, al) { cx.font = `800 ${z}px ${FONT}`; cx.textAlign = al || 'center'; cx.textBaseline = 'middle'; if (o) { cx.lineJoin = 'round'; cx.strokeStyle = o; cx.lineWidth = ow || 4; cx.strokeText(t, x, y); } cx.fillStyle = f || '#fff'; cx.fillText(t, x, y); }
   const fruitN = () => 1 + Math.floor(total() / 5), fruitAt = (i) => i * 5;   // 木の実は、★5こごとに終わりなくふえる
 
@@ -54,7 +54,7 @@
   const area = (x, y, r, c) => { cx.beginPath(); cx.arc(x, y, r, 0, TAU); cx.fillStyle = c + '2e'; cx.fill(); cx.strokeStyle = c; cx.lineWidth = 2; cx.stroke(); };
   const coming = () => { if (!G.next) return []; const o = []; for (const e of G.next) if (!o.some((q) => q.k === e.k)) o.push({ k: e.k, p: e.p, n: G.next.filter((z) => z.k === e.k).length }); return o.sort((a, b) => (E.B[b.k] ? 1 : 0) - (E.B[a.k] ? 1 : 0)); };
   function draw(now) {
-    cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); if (!G) return; const k = dpr * U, t = now / 1000, sh = shake > 0 ? Math.sin(now * 0.06) * shake * 3 : 0; cx.setTransform(k, 0, 0, k, ox * dpr + sh * dpr, oy * dpr); cx.save(); cx.beginPath(); cx.rect(-1, 0, E.VW + 2, G.vh); cx.clip();
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); if (!G) return; const k = dpr * U, t = now / 1000, sh = shake > 0 ? Math.sin(now * 0.06) * shake * 3 : 0; cx.setTransform(k, 0, 0, k, ox * dpr + sh * dpr, oy * dpr); cx.save(); cx.beginPath(); cx.rect(-ox / U, -oy / U, E.VW + ox / U * 2, G.vh + oy / U * 2); cx.clip();
     for (const p of G.pools) { const c = p.el === 'hi' ? ['#ff8a2a', '#ffd04a'] : ['#b88ae6', '#f3e06a']; cx.globalAlpha = Math.min(0.62, p.t); dot(p.x, p.y, p.r, c[0]); cx.globalAlpha *= 0.8; for (let i = 0; i < 5; i++) dot(p.x + Math.cos(i * 2.4 + t) * p.r * 0.55, p.y + Math.sin(i * 2.4 + t * 1.3) * p.r * 0.5, 4 + Math.sin(t * 5 + i) * 1.6, c[1]); cx.globalAlpha = 1; }
     const held = drag && drag.on ? drag : null, hand = held ? { w: held.w, lv: held.lv, t: held.t } : shop ? { w: [shop], lv: 1 } : null;
     if (hand) holes(hand, held); for (const r of G.rocks) put(stamp('rock', 40, 40, (g) => A.rock(g)), r.i * C + 20, r.j * C + 20); if (G.box) put(stamp('box', 44, 44, (g) => A.box(g)), G.box.i * C + 20, G.box.j * C + 20 + Math.sin(t * 3) * 0.8);
