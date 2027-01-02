@@ -112,7 +112,7 @@
     return { n, place: placeOf(n), f, kinds, waves: waveN(n), boss: n % 5 === 0 ? (n % 10 === 0 ? PLACES[placeOf(n)].boss : pickOf(R, PLACES.slice(0, Math.min(8, Math.ceil(n / 10))).map((p) => p.boss))) : null, fresh: nk && M[nk].at === n ? nk : null };
   }
   function specRun(place, reach, seed) { const R = rng(seed), n = Math.max(8, reach), f = [PLACES[place].mark].filter((k) => F[k].at <= n), o = Object.keys(F).filter((k) => F[k].at <= n && !f.includes(k)); while (f.length < 3 && o.length) f.push(o.splice(Math.floor(R() * o.length), 1)[0]); return { n, place, f, kinds: Object.keys(M).filter((k) => M[k].at <= Math.max(14, n)), waves: 1e9, run: true }; }
-  const TUNE = { a: 1, g: 1.33, rg: 1.32, ra: 3 };
+  const TUNE = { a: 1, g: 1.33, rg: 1.32, ra: 3, fg: 6, fs: 12 };
   const diff = (n) => TUNE.a * (2.4 + 3.7 * (1 - Math.exp(-n / 9)) + Math.min(4.5, n * 0.016) + cl((n - 32) / 15, 0, 1) * 0.5);
   // w 番めの波（1から）。何番めでも、いつも同じ内容になる
   function wave(G, w) {
@@ -137,7 +137,7 @@
     if (has('hika')) for (const k of ['aka', 'ao', 'ki'].slice(0, S.n < 12 ? 2 : 3)) { const q = take(true); G.tiles[key(q[0], q[1])] = k; } if (has('iwa')) for (let i = 0; i < 4 + Math.floor(R() * 3); i++) { const q = take(i < 3); G.rocks.push({ i: q[0], j: q[1], cost: 30 }); } if (has('hako')) { const q = take(true); G.box = { i: q[0], j: q[1], cost: 110 }; } if (has('yoru')) for (let i = 0; i < 2; i++) { const q = take(true); G.lamps.push([q[0], q[1]]); use.add(key(q[0], q[1])); }
     const rs = road.runs.slice(); const zone = (k, v) => { const r = rs.splice(Math.floor(R() * rs.length), 1)[0]; if (!r) return; const a = Math.min(r.a, r.b), b = Math.max(r.a, r.b); for (let i = a + (b - a > 3 ? 1 : 0); i <= b - 1; i++) G.zone[key(i, r.y)] = { k, v, d: Math.sign(r.b - r.a) }; }; if (has('doro')) zone('doro', 0.62); if (has('saka')) zone('saka', 1.5);
     const ln = G.paths.map((p) => p.len); G.hard = cl((Math.min(...ln) * 0.7 + Math.max(...ln) * 0.3) / (rows * 62), 0.64, 1.06) * (has('yoru') ? 0.9 : 1) * (has('ame') ? 0.92 : 1) * cl(cover(G) / 20, 0.8, 1) * (S.kinds.includes('hane') && S.kinds.includes('yuki') ? 0.9 : 1) * (1 - 0.07 * Math.min(4, G.tr));   // 道が短い面・砦がとどきにくい面・しかけが重なる面・やり直しの面は、そのぶん敵を弱くする
-    G.next = wave(G, 1); return G;
+    G.flow = !!o.flow; G.gap = -1; G.gift = 0; G.next = wave(G, 1); return G;
   }
   const lvb = (G, k) => G.boon[k] || 0;
   const costOf = (G, k) => Math.round(T[k].cost * Math.pow(0.88, lvb(G, 'cheap')) / 5) * 5;
@@ -172,9 +172,9 @@
 
   // ---------- 波 ----------
   const canCall = (G) => !G.over && !G.pick && (!G.on || !G.q.length && G.w < G.S.waves);
-  function call(G) {   // 次の波をはじめる。まだ敵がいるうちに呼ぶと、コインがもらえる
-    if (!canCall(G)) return null; if (G.on && boonAt(G)) { G.bn = Math.floor(G.w / 4); G.pick = true; return { pick: true }; }   // 早く呼んでも、森のめぐみをもらいそこねない
-    let b = 0; if (G.on) { b = bonusOf(G.w) + 12; G.coin += b; } G.w++; G.on = true; const t0 = G.wt = 0; G.q = G.next.map((e) => ({ ...e, t: e.t + t0 })); G.next = G.w < G.S.waves ? wave(G, G.w + 1) : null; return { b };
+  function call(G, auto) {   // 次の波をはじめる。まだ敵がいるうちに呼ぶと、コインがもらえる
+    if (!canCall(G)) return null; G.gap = -1; if (G.flow) bless(G); else if (G.on && boonAt(G)) { G.bn = Math.floor(G.w / 4); G.pick = true; return { pick: true }; }   // 早く呼んでも、森のめぐみをもらいそこねない
+    let b = 0; if (G.on) { b = bonusOf(G.w) + (auto ? 0 : 12); G.coin += b; } G.w++; G.on = true; const t0 = G.wt = 0; G.q = G.next.map((e) => ({ ...e, t: e.t + t0 })); G.next = G.w < G.S.waves ? wave(G, G.w + 1) : null; return { b };
   }
   function spawn(G, e, s) {
     const K = mon(e.k), f = { id: G.id++, k: e.k, K, hp: e.hp, max: e.hp, s: s === undefined ? -18 : s, p: e.p, coin: e.coin, v: K.v, r: K.r * (e.small || 1), ar: K.ar || 0, sh: K.sh || 0, slow: 0, slowT: 0, stun: 0, burn: 0, burnT: 0, poi: 0, poiT: 0, vuln: 0, vulnT: 0, mark: 0, boss: !!B[e.k], t: G.R() * 3, ab: 4, hit: 0, small: e.small || 0 }; const q = at(G.paths[f.p], f.s); f.x = q[0]; f.y = q[1]; G.foes.push(f); return f;
@@ -211,8 +211,12 @@
     for (const p of G.pools) { p.t -= dt; p.c -= dt; if (p.c <= 0) { p.c += 0.5; for (const f of G.foes) if (canHit(f, p.s.q) && hyp(f.x - p.x, f.y - p.y) < p.r + f.r * 0.4) { hurt(G, f, p.d * 0.5, p.s.q, ev, true); if (p.stun && !(f.stunC > 0) && G.R() < 0.22) { f.stun = Math.max(f.stun, f.boss ? 0.25 : 0.5); f.stunC = 2.5; } } } } G.pools = G.pools.filter((p) => p.t > 0);
     for (const f of G.foes) if (f.hp > 0 && f.s >= G.paths[f.p].len) { f.hp = 0; f.gone = 1; if (f.K.rich) { ev.push({ t: 'flee', f }); continue; } const n = f.boss ? 5 : 1; G.apple = Math.max(0, G.apple - n); G.lost += n; ev.push({ t: 'leak', f, n }); if (G.apple <= 0 && !G.over) { G.over = 'lose'; ev.push({ t: 'over' }); return ev; } }
     G.foes = G.foes.filter((f) => f.hp > 0);
+    if (G.flow && G.w < G.S.waves) {   // 「つづけて」：敵が出きったら、少しあとに次の波が来る。前の敵が残っていても止まらない
+      if (!G.q.length) { if (G.gap < 0) { G.gap = G.run ? TUNE.fg : TUNE.fs; if (bless(G)) ev.push({ t: 'gift' }); } G.gap -= dt; if (!G.foes.length) G.gap = Math.min(G.gap, 2.5); if (G.gap <= 0) { G.gap = 0; if (!G.before || G.before()) { const r = call(G, true); if (r) ev.push({ t: 'flow', w: G.w, b: r.b }); } } } return ev;
+    }
     if (!G.q.length && !G.foes.length) { G.on = false; G.shots = []; G.pools = []; const b = bonusOf(G.w); G.coin += b; if (!G.run && G.w >= G.S.waves) { G.over = 'win'; ev.push({ t: 'win' }); } else { ev.push({ t: 'clear', w: G.w, b }); if (boonAt(G)) { G.bn = Math.floor(G.w / 4); G.pick = true; } } } return ev;
   }
+  const bless = (G) => { if (!boonAt(G)) return false; G.bn = Math.floor(G.w / 4); G.gift = (G.gift || 0) + 1; return true; };   // 「つづけて」では、森のめぐみをためておける
   const boonAt = (G) => (G.run || G.S.n >= 8) && Math.floor(G.w / 4) > G.bn && G.w < G.S.waves;
   function move(G, f, dt, ev) {
     f.t += dt; if (f.hit > 0) f.hit -= dt; if (f.slowT > 0) f.slowT -= dt; if (f.vulnT > 0) f.vulnT -= dt; if (f.stunC > 0) f.stunC -= dt;
@@ -240,17 +244,17 @@
     return { k, o, ev };
   }
   // ---------- 森のめぐみ ----------
-  function offers(G) { const R = rng(G.seed * 3 + G.w * 41), els = BASE.filter((k) => open(G, k)), L = Object.keys(BOON).filter((k) => (T[k] ? els.includes(k) : true) && !(k === 'crit' && lvb(G, k) >= 3) && !(k === 'cheap' && lvb(G, k) >= 3) && !(k === 'rng' && lvb(G, k) >= 4) && !(k === 'slow' && lvb(G, k) >= 4) && !(k === 'coin' && lvb(G, k) >= 5)), o = []; while (o.length < 3) o.push(L.splice(Math.floor(R() * L.length), 1)[0]); return o; }
-  function take(G, k) { G.pick = false; if (k === 'apple') { G.apple += 4; G.max = Math.max(G.max, G.apple); } else if (k === 'gift') { const o = best(G, 90); if (o) return gift(G, o[0], o[1], true); G.coin += 150; } else G.boon[k] = lvb(G, k) + 1; G.ver++; return null; }
+  function offers(G) { const R = rng(G.seed * 3 + G.w * 41 + (G.gift || 0) * 7), els = BASE.filter((k) => open(G, k)), L = Object.keys(BOON).filter((k) => (T[k] ? els.includes(k) : true) && !(k === 'crit' && lvb(G, k) >= 3) && !(k === 'cheap' && lvb(G, k) >= 3) && !(k === 'rng' && lvb(G, k) >= 4) && !(k === 'slow' && lvb(G, k) >= 4) && !(k === 'coin' && lvb(G, k) >= 5)), o = []; while (o.length < 3) o.push(L.splice(Math.floor(R() * L.length), 1)[0]); return o; }
+  function take(G, k) { if (G.pick) G.pick = false; else if (G.gift) G.gift--; if (k === 'apple') { G.apple += 4; G.max = Math.max(G.max, G.apple); } else if (k === 'gift') { const o = best(G, 90); if (o) return gift(G, o[0], o[1], true); G.coin += 150; } else G.boon[k] = lvb(G, k) + 1; G.ver++; return null; }
   // 道がいちばん長くとどくマス（おくりものと、自動プレイで使う）
   function reach(G, i, j, r) { const x = i * C + 20, y = j * C + 20; let n = 0; for (const P of G.paths) for (let s = 10; s < P.len; s += 14) { const q = at(P, s); if (hyp(q[0] - x, q[1] - y) < r) n++; } return n; }
   function cover(G) { const L = []; for (let j = 0; j < G.rows; j++) for (let i = 0; i < COLS; i++) if (free(G, i, j)) L.push(reach(G, i, j, 95) / G.paths.length); return L.sort((a, b) => b - a).slice(0, 10).reduce((a, b) => a + b, 0) / 10; }
   function best(G, r, noise) { let b = null, bs = -1; for (let j = 0; j < G.rows; j++) for (let i = 0; i < COLS; i++) if (free(G, i, j)) { const s = reach(G, i, j, r) * (1 + (noise ? (Math.random() - 0.5) * noise : 0)) + (G.tiles[key(i, j)] ? 5 : 0); if (s > bs) { bs = s; b = [i, j]; } } return b; }
   const starsOf = (G) => (G.over !== 'win' ? 0 : G.lost === 0 ? 3 : G.lost <= 4 ? 2 : 1);
   // 途中の保存。戦っている間は、その波がはじまる前のようすを残す（ui.js が、波の前に呼ぶ）
-  const pack = (G) => ({ v: 1, n: G.S.n, run: G.run ? 1 : 0, place: G.S.place, seed: G.seed, rows: G.rows, help: G.help, spell: G.spell, w: G.w, c: Math.round(G.coin), a: G.apple, m: G.max, lo: G.lost, tr: G.tr, k: G.kills, sc: Math.round(G.sc), tw: G.tw.map((t) => [t.w.join('+'), t.lv, t.i, t.j]), rk: G.rocks.map((r) => [r.i, r.j]), bx: G.box ? 1 : 0, bo: G.boon, md: Object.keys(G.made), pk: G.pick ? 1 : 0 });
+  const pack = (G) => ({ v: 1, n: G.S.n, run: G.run ? 1 : 0, place: G.S.place, seed: G.seed, rows: G.rows, help: G.help, spell: G.spell, w: G.w, c: Math.round(G.coin), a: G.apple, m: G.max, lo: G.lost, tr: G.tr, k: G.kills, sc: Math.round(G.sc), tw: G.tw.map((t) => [t.w.join('+'), t.lv, t.i, t.j]), rk: G.rocks.map((r) => [r.i, r.j]), bx: G.box ? 1 : 0, bo: G.boon, md: Object.keys(G.made), pk: G.pick ? 1 : 0, fl: G.flow ? 1 : 0, gf: G.gift || 0 });
   const valid = (d) => !!d && d.v === 1 && d.n > 0 && d.a > 0 && !!PLACES[d.place] && !!HELP[d.help] && !!SPELL[d.spell] && Array.isArray(d.tw) && d.tw.every((t) => String(t[0]).split('+').every((k) => T[k]));
-  function unpack(d) { const G = newGame({ n: d.n, run: !!d.run, place: d.place, reach: d.n, seed: d.seed, rows: d.rows, help: d.help, spell: d.spell, tr: d.tr }); G.w = d.w; G.coin = d.c; G.apple = d.a; G.max = d.m; G.lost = d.lo || 0; G.kills = d.k || 0; G.sc = d.sc || 0; G.boon = { ...(d.bo || {}) }; G.rocks = G.rocks.filter((r) => d.rk.some((q) => q[0] === r.i && q[1] === r.j)); if (!d.bx) G.box = null; for (const k of d.md || []) G.made[k] = 1; for (const t of d.tw) add(G, t[0].split('+'), t[1], t[2], t[3]); G.pick = !!d.pk; G.bn = Math.floor(G.w / 4); G.next = G.w < G.S.waves ? wave(G, G.w + 1) : null; return G; }
+  function unpack(d) { const G = newGame({ n: d.n, run: !!d.run, place: d.place, reach: d.n, seed: d.seed, rows: d.rows, help: d.help, spell: d.spell, tr: d.tr }); G.w = d.w; G.coin = d.c; G.apple = d.a; G.max = d.m; G.lost = d.lo || 0; G.kills = d.k || 0; G.sc = d.sc || 0; G.boon = { ...(d.bo || {}) }; G.rocks = G.rocks.filter((r) => d.rk.some((q) => q[0] === r.i && q[1] === r.j)); if (!d.bx) G.box = null; for (const k of d.md || []) G.made[k] = 1; for (const t of d.tw) add(G, t[0].split('+'), t[1], t[2], t[3]); G.pick = !!d.pk; G.flow = !!d.fl; G.gift = +d.gf || 0; G.bn = Math.floor(G.w / 4); G.next = G.w < G.S.waves ? wave(G, G.w + 1) : null; return G; }
   const api = { TUNE, C, COLS, VW, TAU, T, BASE, COMBO, M, B, F, PLACES, PER, HELP, SPELL, BOON, MAXLV, placeOf, spec, newGame, fuse, nameOf, mon, at, key, towerAt, rockAt, boxAt, free, open, costOf, stat, rangeOf, ghost, sellOf, buy, moveTo, sell, dig, openBox, canCall, call, step, spellCd, cast, offers, take, reach, best, starsOf, pack, unpack, valid, wave, rng, cl, hyp };
   root.Fort = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);
